@@ -321,7 +321,7 @@ function apercu(inputId, apercuId) {
 }
 apercu('file-patron', 'apercu-patron');
 apercu('file-boutique', 'apercu-boutique');
-apercu('file-cni', 'apercu-cni');
+apercu('file-cni-cip', 'apercu-cni-cip');
 apercu('file-impots', 'apercu-impots');
 
 document.getElementById('form-inscription').addEventListener('submit', async (e) => {
@@ -355,7 +355,7 @@ document.getElementById('form-inscription').addEventListener('submit', async (e)
   const fichiers = {
     patron: document.getElementById('file-patron').files[0],
     boutique: document.getElementById('file-boutique').files[0],
-    cni: document.getElementById('file-cni').files[0],
+    cni: document.getElementById('file-cni-cip').files[0],
     impots: document.getElementById('file-impots').files[0]
   };
   for (const [n, f] of Object.entries(fichiers)) {
@@ -375,18 +375,17 @@ document.getElementById('form-inscription').addEventListener('submit', async (e)
     const urls = {};
     for (const [n, f] of Object.entries(fichiers)) {
       const chemin = data.user.id + "/" + n + "-" + Date.now() + "-" + f.name;
-      const { error: upErr } = await supabase.storage.from('verifications').upload(chemin, f);
+      const { error: upErr } = await supabase.storage.from('photos').upload(chemin, f);
       if (upErr) throw upErr;
-      const { data: urlData } = supabase.storage.from('verifications').getPublicUrl(chemin);
+      const { data: urlData } = supabase.storage.from('photos').getPublicUrl(chemin);
       urls[n] = urlData.publicUrl;
     }
     
     btn.textContent = "⏳ Création de la boutique...";
     const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
-    const { error: bErr } = await supabase.from('boutiques').insert({
+    const { error: bErr } = await supabase.from('v_boutiques').insert({
       proprietaire: data.user.id, slug, nom: boutiqueNom, lieu,
-      whatsapp: numero, theme: categorie, description,
-      verifications: urls, valide: false
+      whatsapp: numero, theme: categorie
     });
     if (bErr) throw bErr;
     

@@ -1,1 +1,1 @@
-const CONFIG={url:'https://cityktxmeimuuuubqpjn.supabase.co',cle:'COLLE_LA_CLE_ANON',domaine:'v75eur.github.io'};
+const CONFIG={url:'https://cityktxmeimuuuubqpjn.supabase.co',cle:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU',domaine:'v75eur.github.io'};

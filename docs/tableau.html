@@ -117,7 +117,7 @@
     const lien = () => new URL('boutique.html?b=' + boutique.slug, location.href).href;
 
     async function charger() {
-      const { data, error } = await supabase.from('boutiques').select('*').eq('proprietaire', uid).maybeSingle();
+      const { data, error } = await supabase.from('v_boutiques').select('*').eq('proprietaire', uid).maybeSingle();
       if (error) return dire(error.message);
       boutique = data;
       document.getElementById('espace').hidden = !data;
@@ -134,10 +134,10 @@
       }
       const depuis = new Date(Date.now() - 7 * 864e5).toISOString();
       for (const [type, id] of [['visite', 'visites'], ['clic', 'clics']]) {
-        const { count } = await supabase.from('evenements').select('*', { count: 'exact', head: true }).eq('boutique_id', data.id).eq('type', type).gte('cree_le', depuis);
+        const { count } = await supabase.from('v_evenements').select('*', { count: 'exact', head: true }).eq('boutique_id', data.id).eq('type', type).gte('cree_le', depuis);
         document.getElementById(id).textContent = count || 0;
       }
-      const { data: p } = await supabase.from('produits').select('*').eq('boutique_id', data.id).order('cree_le');
+      const { data: p } = await supabase.from('v_produits').select('*').eq('boutique_id', data.id).order('cree_le');
       liste = p || [];
       document.getElementById('produits').innerHTML = liste.map(x => `
         <article style="background:var(--nuit); border-radius:12px; padding:12px; text-align:center;">
@@ -177,7 +177,7 @@
       e.preventDefault();
       const f = e.target.elements;
       const slug = f.nom.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
-      const { error } = await supabase.from('boutiques').insert({
+      const { error } = await supabase.from('v_boutiques').insert({
         proprietaire: uid, slug, nom: f.nom.value.trim(), lieu: f.lieu.value.trim(),
         whatsapp: f.whatsapp.value.trim(), theme: 'nuit', valide: false
       });
@@ -189,7 +189,7 @@
     document.getElementById('fb').onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target.elements;
-      const { error } = await supabase.from('boutiques').update({
+      const { error } = await supabase.from('v_boutiques').update({
         nom: f.nom.value.trim(), lieu: f.lieu.value.trim(),
         whatsapp: f.whatsapp.value.trim(), theme: f.theme.value
       }).eq('id', boutique.id);
@@ -209,7 +209,7 @@
         document.getElementById('tp').scrollIntoView();
       }
       if (s && confirm('Retirer ce produit ?')) {
-        const { error } = await supabase.from('produits').delete().eq('id', s);
+        const { error } = await supabase.from('v_produits').delete().eq('id', s);
         if (error) return dire(error.message);
         charger();
       }
@@ -238,8 +238,8 @@
           d.photo = supabase.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
         }
         const { error } = edite
-          ? await supabase.from('produits').update(d).eq('id', edite.id)
-          : await supabase.from('produits').insert(d);
+          ? await supabase.from('v_produits').update(d).eq('id', edite.id)
+          : await supabase.from('v_produits').insert(d);
         if (error) throw error;
         e.target.reset();
         dire('Enregistré !');
