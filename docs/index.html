@@ -2,29 +2,106 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b3df5">
+<meta name="description" content="Crée ta boutique en ligne, partage un lien, reçois tes clients sur WhatsApp.">
 <title>Vitrino - Ta boutique dans un lien</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Les rideaux (gauche et droit) -->
-  <div class="rideau rideau-gauche" id="rideau-gauche"></div>
-  <div class="rideau rideau-droit" id="rideau-droit"></div>
-  
-  <!-- Le contenu (derrière les rideaux) -->
-  <div class="scene">
-    <div class="logo">
-      <span>V</span><span>i</span><span>t</span><span>r</span><span>i</span><span>n</span><span>o</span>
-    </div>
-    <div class="slogan">Ta boutique dans un lien</div>
-    
-    <div class="boutons">
-      <button class="btn-principal" onclick="ouvrirBoutique()">🎭 Ouvrir ma boutique</button>
-      <button class="btn-secondaire" onclick="alert('Bientôt : exemple de boutique')">👀 Voir un exemple</button>
-    </div>
-  </div>
 
-  <script src="js/app.js"></script>
+<header class="barre">
+  <a class="marque" href="#"><span class="icone">V</span>Vitrino</a>
+  <button class="btn petit" data-creer>Créer</button>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="badge">✨ Bientôt disponible</span>
+    <h1>Ta boutique <em>dans un lien</em></h1>
+    <p>Ajoute tes produits, partage ton lien et reçois tes clients directement sur WhatsApp.</p>
+    <div class="actions">
+      <button class="btn" data-creer>Créer ma boutique</button>
+      <a class="btn contour" href="#exemple">Voir un exemple</a>
+    </div>
+    <small>1 mois d'essai gratuit</small>
+  </section>
+
+  <section id="exemple" class="apparait">
+    <h2>Voici ce que verront tes clients</h2>
+    <div class="telephone">
+      <div class="entete">
+        <div class="avatar">A</div>
+        <div><strong>Chez Awa</strong><span>Mode et accessoires</span></div>
+      </div>
+      <div class="produits">
+        <article>
+          <div class="photo p1">👜<b>Nouveau</b></div>
+          <h3>Sac à main</h3>
+          <p>5 000 F</p>
+          <button class="commander" data-produit="Sac à main">Commander</button>
+        </article>
+        <article>
+          <div class="photo p2">👟<b class="promo">Promo</b></div>
+          <h3>Baskets</h3>
+          <p>8 500 F</p>
+          <button class="commander" data-produit="Baskets">Commander</button>
+        </article>
+        <article>
+          <div class="photo p3">⌚</div>
+          <h3>Montre</h3>
+          <p>6 000 F</p>
+          <button class="commander" data-produit="Montre">Commander</button>
+        </article>
+        <article>
+          <div class="photo p4">🕶️</div>
+          <h3>Lunettes</h3>
+          <p>2 500 F</p>
+          <button class="commander" data-produit="Lunettes">Commander</button>
+        </article>
+      </div>
+    </div>
+    <small class="note">Boutique de démonstration</small>
+  </section>
+
+  <section class="apparait">
+    <h2>Comment ça marche</h2>
+    <ol class="etapes">
+      <li><strong>Crée ta boutique</strong><span>Installe Vitrino et donne un nom à ta boutique.</span></li>
+      <li><strong>Ajoute tes produits</strong><span>Photos, prix et descriptions, modifiables à tout moment.</span></li>
+      <li><strong>Partage ton lien</strong><span>Statut WhatsApp, Facebook ou QR code.</span></li>
+    </ol>
+  </section>
+
+  <section class="apparait">
+    <h2>Pourquoi Vitrino</h2>
+    <div class="cartes">
+      <div><i>🔗</i><strong>Un seul lien</strong><span>Toute ta boutique au même endroit.</span></div>
+      <div><i>💬</i><strong>WhatsApp</strong><span>Le client commande avec un message déjà prêt.</span></div>
+      <div><i>📱</i><strong>Sur ton téléphone</strong><span>Tu gères tout toi-même.</span></div>
+      <div><i>🎬</i><strong>Vidéos</strong><span>Ajoute un lien YouTube, TikTok ou Facebook.</span></div>
+    </div>
+  </section>
+
+  <section class="final apparait">
+    <h2>Prêt à ouvrir ta vitrine ?</h2>
+    <button class="btn blanc" data-creer>Créer ma boutique</button>
+  </section>
+</main>
+
+<footer>© Vitrino · Ta boutique dans un lien</footer>
+
+<div class="voile" id="voile" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titre">
+    <h2 id="titre">Bientôt disponible 🚀</h2>
+    <p>L'inscription des vendeurs arrive. Tu installeras l'application Vitrino, puis tu créeras ta boutique.</p>
+    <button class="btn" id="fermer">D'accord</button>
+  </div>
+</div>
+
+<div class="bulle" id="bulle" hidden></div>
+
+<script src="js/app.js"></script>
 </body>
 </html>
