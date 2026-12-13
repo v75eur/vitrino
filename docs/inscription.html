@@ -7,350 +7,264 @@
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  .progression { display: flex; gap: 6px; margin-bottom: 24px; }
-  .progression div { flex: 1; height: 4px; border-radius: 2px; background: #e0ddfa; transition: background 0.3s; }
-  .progression div.actif { background: var(--violet); }
-  .progression div.fait { background: var(--violet); }
-
-  .etape { display: none; animation: fadeIn 0.3s ease; }
-  .etape.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
-  .nav-buttons { display: flex; gap: 12px; margin-top: 24px; }
-  .nav-buttons .btn { flex: 1; }
-  .nav-buttons .btn-secondaire { background: transparent; color: var(--violet); border: 2px solid var(--violet); }
-
-  .recap { background: #f7f6ff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  .recap p { margin-bottom: 8px; font-size: 14px; }
-  .recap b { color: var(--violet); }
-
-  .retour-haut { display: inline-flex; align-items: center; gap: 6px; color: var(--violet); font-weight: 600; text-decoration: none; margin-bottom: 16px; font-size: 14px; }
-
-  .apercu img { max-width: 100px; max-height: 100px; border-radius: 8px; border: 2px solid var(--violet); margin-top: 5px; }
-  .apercu .fichier { font-size: 13px; color: var(--violet); font-weight: 600; }
+  .form-container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+  .form-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .form-header h1 {
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .form-header p {
+    color: #66637a;
+    font-size: 15px;
+  }
+  .form-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 10px 40px rgba(91, 61, 245, 0.08);
+  }
+  .form-section {
+    margin-bottom: 28px;
+  }
+  .form-section h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #5b3df5;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .champ {
+    margin-bottom: 16px;
+  }
+  .champ label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #15132b;
+  }
+  .champ input, .champ select, .champ textarea {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #e9e6fb;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #fafafa;
+    transition: border 0.2s, background 0.2s;
+  }
+  .champ input:focus, .champ select:focus, .champ textarea:focus {
+    outline: none;
+    border-color: #5b3df5;
+    background: #fff;
+  }
+  .champ .aide {
+    font-size: 12px;
+    color: #999;
+    margin-top: 4px;
+    display: block;
+  }
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: #5b3df5;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s;
+    margin-top: 8px;
+  }
+  .btn-submit:active {
+    transform: scale(0.97);
+  }
+  .erreur {
+    color: #e53e3e;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: none;
+    padding: 12px;
+    background: #fde4e4;
+    border-radius: 10px;
+  }
+  .lien-connexion {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+    color: #66637a;
+  }
+  .lien-connexion a {
+    color: #5b3df5;
+    font-weight: 700;
+    text-decoration: none;
+  }
 </style>
 </head>
-<body>
-  <header class="barre">
-    <a href="index.html" class="retour-haut">← Retour</a>
-    <span class="marque"><span class="icone">V</span>Vitrino</span>
-  </header>
+<body style="background: #f7f6ff; font-family: system-ui, -apple-system, Roboto, sans-serif;">
 
-  <main>
-    <section class="hero" style="padding-top: 10px;">
-      <h1 style="font-size: 26px;">Ouvre ta boutique</h1>
-      
-      <!-- Barre de progression -->
-      <div class="progression">
-        <div id="prog1" class="actif"></div>
-        <div id="prog2"></div>
-        <div id="prog3"></div>
-        <div id="prog4"></div>
+<header class="header">
+  <a href="index.html" class="logo">Vitrino</a>
+</header>
+
+<div class="form-container">
+  <div class="form-header">
+    <h1>Ouvre ta boutique 🚀</h1>
+    <p>Remplis ce formulaire pour commencer à vendre.</p>
+  </div>
+
+  <div class="form-card">
+    <form id="form-inscription">
+      <!-- Section 1 : Compte -->
+      <div class="form-section">
+        <h2>👤 Ton compte</h2>
+        <div class="champ">
+          <label>Nom complet *</label>
+          <input type="text" id="nom" placeholder="Ex: Fatou Dossou" required>
+        </div>
+        <div class="champ">
+          <label>Numéro WhatsApp *</label>
+          <input type="tel" id="numero" placeholder="Ex: +229 01 97 00 00 00" required>
+          <span class="aide">Ce numéro servira aux clients pour te contacter.</span>
+        </div>
+        <div class="champ">
+          <label>Âge *</label>
+          <input type="number" id="age" placeholder="Ex: 25" min="16" required>
+          <span class="aide">Tu dois avoir au moins 16 ans.</span>
+        </div>
+        <div class="champ">
+          <label>Mot de passe *</label>
+          <input type="password" id="mdp" placeholder="Au moins 6 caractères" minlength="6" required>
+        </div>
+        <div class="champ">
+          <label>Confirmer le mot de passe *</label>
+          <input type="password" id="mdp2" placeholder="Répète le mot de passe" required>
+        </div>
       </div>
 
-      <form id="form-inscription">
-        <!-- ÉTAPE 1 : COMPTE -->
-        <div class="etape active" id="etape1">
-          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">👤 1. Ton compte</h2>
-          
-          <label>Nom complet *</label>
-          <input type="text" id="ins-nom" placeholder="Ex: Fatou Dossou" required>
-          
-          <label>Numéro WhatsApp *</label>
-          <input type="tel" id="ins-numero" placeholder="Ex: +229 01 97 00 00 00" required>
-          
-          <label>Âge *</label>
-          <input type="number" id="ins-age" placeholder="Ex: 25" min="16" max="99" required>
-          
-          <label>Mot de passe *</label>
-          <input type="password" id="ins-mdp" placeholder="Au moins 6 caractères" required minlength="6">
-          
-          <label>Confirmer le mot de passe *</label>
-          <input type="password" id="ins-mdp2" placeholder="Répète le mot de passe" required>
-
-          <div class="nav-buttons">
-            <button type="button" class="btn" onclick="etapeSuivante(2)">Suivant →</button>
-          </div>
-        </div>
-
-        <!-- ÉTAPE 2 : BOUTIQUE -->
-        <div class="etape" id="etape2">
-          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">🏪 2. Ta boutique</h2>
-          
+      <!-- Section 2 : Boutique -->
+      <div class="form-section">
+        <h2>🏪 Ta boutique</h2>
+        <div class="champ">
           <label>Nom de la boutique *</label>
-          <input type="text" id="ins-boutique-nom" placeholder="Ex: Chez Fatou" required>
-          
+          <input type="text" id="boutique-nom" placeholder="Ex: Chez Fatou, Awa Style..." required>
+        </div>
+        <div class="champ">
           <label>Lieu (ville / quartier) *</label>
-          <input type="text" id="ins-lieu" placeholder="Ex: Cotonou, Akpakpa" required>
-          
+          <input type="text" id="lieu" placeholder="Ex: Cotonou, Akpakpa" required>
+        </div>
+        <div class="champ">
           <label>Catégorie *</label>
-          <select id="ins-categorie" required>
-            <option value="">Choisir...</option>
+          <select id="categorie" required>
+            <option value="">Choisir une catégorie...</option>
             <option value="mode">👗 Mode & Vêtements</option>
             <option value="electronique">📱 Électronique</option>
-            <option value="beaute">💄 Beauté</option>
-            <option value="maison">🏠 Maison</option>
+            <option value="beaute">💄 Beauté & Cosmétiques</option>
+            <option value="maison">🏠 Maison & Décoration</option>
             <option value="alimentation">🍲 Alimentation</option>
             <option value="services">💼 Services</option>
             <option value="autre">📦 Autre</option>
           </select>
-          
+        </div>
+        <div class="champ">
           <label>Description (optionnel)</label>
-          <textarea id="ins-description" rows="3" placeholder="Décris ce que tu vends..."></textarea>
-
-          <div class="nav-buttons">
-            <button type="button" class="btn btn-secondaire" onclick="etapePrecedente(1)">← Précédent</button>
-            <button type="button" class="btn" onclick="etapeSuivante(3)">Suivant →</button>
-          </div>
+          <textarea id="description" rows="3" placeholder="Décris en quelques mots ce que tu vends..."></textarea>
         </div>
+      </div>
 
-        <!-- ÉTAPE 3 : CONFIRMATION -->
-        <div class="etape" id="etape3">
-          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">✅ 3. Confirmation</h2>
-          
-          <div class="recap" id="recap"></div>
-          
-          <p style="font-size: 13px; color: #888; margin-bottom: 16px;">
-            En cliquant sur "Créer ma boutique", tu acceptes les conditions d'utilisation et tu confirmes que les informations sont exactes.
-          </p>
+      <div id="erreur" class="erreur"></div>
 
-          <div id="ins-erreur" style="color: red; font-size: 14px; margin-bottom: 15px; display: none;"></div>
+      <button type="submit" class="btn-submit">🚀 Créer ma boutique</button>
+    </form>
 
-          <div class="nav-buttons">
-            <button type="button" class="btn btn-secondaire" onclick="etapePrecedente(2)">← Précédent</button>
-            <button type="submit" class="btn">🚀 Créer ma boutique</button>
-          </div>
-        </div>
-      
-        <!-- ÉTAPE 4 : VÉRIFICATION -->
-        <div class="etape" id="etape4">
-          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">🔒 4. Vérification</h2>
-          <p style="font-size: 13px; color: #888; margin-bottom: 16px;">
-            Pour éviter les arnaques, nous vérifions chaque boutique. Envoie ces documents (photo ou PDF, max 5 Mo).
-          </p>
+    <div class="lien-connexion">
+      Déjà un compte ? <a href="connexion.html">Se connecter</a>
+    </div>
+  </div>
+</div>
 
-          <label>📸 Photo du patron (selfie) *</label>
-          <input type="file" id="file-patron" accept="image/*" required>
-          <div class="apercu" id="apercu-patron" style="margin-bottom: 15px;"></div>
+<script>
+const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-          <label>🏪 Photo de la boutique (devanture) *</label>
-          <input type="file" id="file-boutique" accept="image/*" required>
-          <div class="apercu" id="apercu-boutique" style="margin-bottom: 15px;"></div>
+document.getElementById('form-inscription').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const erreurEl = document.getElementById('erreur');
+  erreurEl.style.display = 'none';
 
-          <label>🪪 Photo de la carte d'identité *</label>
-          <input type="file" id="file-cni" accept="image/*" required>
-          <div class="apercu" id="apercu-cni" style="margin-bottom: 15px;"></div>
+  const nom = document.getElementById('nom').value.trim();
+  const numero = document.getElementById('numero').value.trim();
+  const age = parseInt(document.getElementById('age').value);
+  const mdp = document.getElementById('mdp').value;
+  const mdp2 = document.getElementById('mdp2').value;
+  const boutiqueNom = document.getElementById('boutique-nom').value.trim();
+  const lieu = document.getElementById('lieu').value.trim();
+  const categorie = document.getElementById('categorie').value;
+  const description = document.getElementById('description').value.trim();
 
-          <label>📄 Justificatif d'impôts (photo ou PDF) *</label>
-          <input type="file" id="file-impots" accept="image/*,application/pdf" required>
-          <div class="apercu" id="apercu-impots" style="margin-bottom: 15px;"></div>
+  if (age < 16) {
+    erreurEl.textContent = "Tu dois avoir au moins 16 ans.";
+    erreurEl.style.display = 'block';
+    return;
+  }
+  if (mdp !== mdp2) {
+    erreurEl.textContent = "Les mots de passe ne correspondent pas.";
+    erreurEl.style.display = 'block';
+    return;
+  }
+  if (mdp.length < 6) {
+    erreurEl.textContent = "Le mot de passe doit faire au moins 6 caractères.";
+    erreurEl.style.display = 'block';
+    return;
+  }
 
-          <div id="ins-erreur-verif" style="color: red; font-size: 14px; margin-bottom: 15px; display: none;"></div>
+  const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
 
-          <div class="nav-buttons">
-            <button type="button" class="btn btn-secondaire" onclick="etapePrecedente(3)">← Précédent</button>
-            <button type="submit" class="btn">🚀 Envoyer et créer ma boutique</button>
-          </div>
-        </div>
-
-      </form>
-
-      <p style="margin-top: 20px; font-size: 14px; text-align: center;">
-        Déjà un compte ? <a href="connexion.html" style="color: var(--violet); font-weight: bold;">Se connecter</a>
-      </p>
-    </section>
-  </main>
-
-  <footer>© Vitrino · Ta boutique dans un lien</footer>
-
-  <script>
-    const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let etapeActuelle = 1;
-
-    function afficherEtape(n) {
-      document.querySelectorAll('.etape').forEach(e => e.classList.remove('active'));
-      document.getElementById('etape' + n).classList.add('active');
-      
-      for (let i = 1; i <= 3; i++) {
-        const p = document.getElementById('prog' + i);
-        p.className = '';
-        if (i < n) p.className = 'fait';
-        if (i === n) p.className = 'actif';
-      }
-      
-      if (n === 3) {
-        // Remplir le récapitulatif
-        document.getElementById('recap').innerHTML = `
-          <p><b>Nom :</b> ${document.getElementById('ins-nom').value}</p>
-          <p><b>WhatsApp :</b> ${document.getElementById('ins-numero').value}</p>
-          <p><b>Âge :</b> ${document.getElementById('ins-age').value} ans</p>
-          <p><b>Boutique :</b> ${document.getElementById('ins-boutique-nom').value}</p>
-          <p><b>Lieu :</b> ${document.getElementById('ins-lieu').value}</p>
-          <p><b>Catégorie :</b> ${document.getElementById('ins-categorie').value}</p>
-        `;
-      }
-      
-      etapeActuelle = n;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function etapeSuivante(n) {
-      // Validation de l'étape 1
-      if (etapeActuelle === 1) {
-        const nom = document.getElementById('ins-nom').value.trim();
-        const numero = document.getElementById('ins-numero').value.trim();
-        const age = parseInt(document.getElementById('ins-age').value);
-        const mdp = document.getElementById('ins-mdp').value;
-        const mdp2 = document.getElementById('ins-mdp2').value;
-        
-        if (!nom || !numero || !age || !mdp) {
-          alert("Remplis tous les champs obligatoires.");
-          return;
-        }
-        if (age < 16) {
-          alert("Tu dois avoir au moins 16 ans.");
-          return;
-        }
-        if (mdp.length < 6) {
-          alert("Le mot de passe doit faire au moins 6 caractères.");
-          return;
-        }
-        if (mdp !== mdp2) {
-          alert("Les mots de passe ne correspondent pas.");
-          return;
-        }
-      }
-      
-      // Validation de l'étape 2
-      if (etapeActuelle === 2) {
-        const boutiqueNom = document.getElementById('ins-boutique-nom').value.trim();
-        const lieu = document.getElementById('ins-lieu').value.trim();
-        const categorie = document.getElementById('ins-categorie').value;
-        
-        if (!boutiqueNom || !lieu || !categorie) {
-          alert("Remplis tous les champs obligatoires.");
-          return;
-        }
-      }
-      
-      afficherEtape(n);
-    }
-
-    function etapePrecedente(n) {
-      afficherEtape(n);
-    }
-
-
-    // Aperçu des fichiers
-    function afficherApercu(inputId, apercuId) {
-      const input = document.getElementById(inputId);
-      const apercu = document.getElementById(apercuId);
-      apercu.innerHTML = "";
-      input.addEventListener('change', function() {
-        apercu.innerHTML = "";
-        if (this.files && this.files[0]) {
-          const fichier = this.files[0];
-          if (fichier.type.startsWith('image/')) {
-            const img = document.createElement('img');
-            img.src = URL.createObjectURL(fichier);
-            apercu.appendChild(img);
-          } else {
-            const p = document.createElement('p');
-            p.className = 'fichier';
-            p.textContent = '📄 ' + fichier.name;
-            apercu.appendChild(p);
-          }
-        }
-      });
-    }
-    
-    afficherApercu('file-patron', 'apercu-patron');
-    afficherApercu('file-boutique', 'apercu-boutique');
-    afficherApercu('file-cni', 'apercu-cni');
-    afficherApercu('file-impots', 'apercu-impots');
-
-    // Soumission finale
-    document.getElementById('form-inscription').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      const nom = document.getElementById('ins-nom').value.trim();
-      const numero = document.getElementById('ins-numero').value.trim();
-      const age = parseInt(document.getElementById('ins-age').value);
-      const mdp = document.getElementById('ins-mdp').value;
-      const boutiqueNom = document.getElementById('ins-boutique-nom').value.trim();
-      const lieu = document.getElementById('ins-lieu').value.trim();
-      const categorie = document.getElementById('ins-categorie').value;
-      const description = document.getElementById('ins-description').value.trim();
-      const erreurEl = document.getElementById('ins-erreur');
-
-      const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
-
-      try {
-        // 1. Créer le compte Auth
-        const { data: authData, error: authError } = await supabase.auth.signUp({
-          email: email,
-          password: mdp,
-          options: { data: { nom: nom, telephone: numero, age: age } }
-        });
-
-        if (authError) throw authError;
-        if (!authData.user) throw new Error("Erreur de création du compte.");
-
-        const userId = authData.user.id;
-
-        // 2. Uploader les fichiers dans Supabase Storage
-        const fichiers = {
-          patron: document.getElementById('file-patron').files[0],
-          boutique: document.getElementById('file-boutique').files[0],
-          cni: document.getElementById('file-cni').files[0],
-          impots: document.getElementById('file-impots').files[0]
-        };
-
-        const urls = {};
-
-        for (const [nom, fichier] of Object.entries(fichiers)) {
-          if (!fichier) throw new Error("Le fichier " + nom + " est manquant.");
-          const chemin = `${userId}/${nom}-${Date.now()}-${fichier.name}`;
-          const { data: uploadData, error: uploadError } = await supabase.storage
-            .from('verifications')
-            .upload(chemin, fichier, { cacheControl: '3600', upsert: false });
-
-          if (uploadError) throw uploadError;
-
-          const { data: urlData } = supabase.storage
-            .from('verifications')
-            .getPublicUrl(chemin);
-          
-          urls[nom] = urlData.publicUrl;
-        }
-
-        // 3. Créer la boutique avec les URLs des vérifications
-        const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
-        const { error: boutError } = await supabase.from('boutiques').insert({
-          proprietaire: userId,
-          slug: slug,
-          nom: boutiqueNom,
-          lieu: lieu,
-          whatsapp: numero,
-          theme: categorie,
-          verifications: urls,
-          valide: false
-        });
-
-        if (boutError) throw boutError;
-
-        alert("🎉 Compte et boutique créés ! Ta boutique est en attente de validation par l'administrateur.");
-        window.location.href = "index.html";
-
-      } catch (err) {
-        erreurEl.textContent = "Erreur : " + err.message;
-        erreurEl.style.display = 'block';
-        console.error(err);
-      }
+  try {
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: email,
+      password: mdp,
+      options: { data: { nom: nom, telephone: numero, age: age } }
     });
-  </script>
+
+    if (authError) throw authError;
+    if (!authData.user) throw new Error("Erreur de création du compte.");
+
+    const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+    const { error: boutError } = await supabase.from('boutiques').insert({
+      proprietaire: authData.user.id,
+      slug: slug,
+      nom: boutiqueNom,
+      lieu: lieu,
+      whatsapp: numero,
+      theme: categorie,
+      description: description,
+      valide: false
+    });
+
+    if (boutError) throw boutError;
+
+    alert("🎉 Compte et boutique créés ! Ta boutique est en attente de validation.");
+    window.location.href = "index.html";
+
+  } catch (err) {
+    erreurEl.textContent = "Erreur : " + err.message;
+    erreurEl.style.display = 'block';
+    console.error(err);
+  }
+});
+</script>
 </body>
 </html>
