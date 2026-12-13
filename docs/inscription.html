@@ -6,6 +6,16 @@
 <title>Inscription - Vitrino</title>
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  .form-section { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .form-section h2 { font-size: 18px; margin-bottom: 15px; color: var(--violet); text-align: left; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--encre); }
+  input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: var(--violet); }
+  .aide { font-size: 12px; color: #888; margin-top: -10px; margin-bottom: 15px; display: block; }
+  .erreur { color: red; font-size: 14px; margin-bottom: 15px; display: none; }
+  .btn-large { width: 100%; padding: 16px; font-size: 17px; }
+</style>
 </head>
 <body>
   <header class="barre">
@@ -14,25 +24,65 @@
 
   <main>
     <section class="hero" style="padding-top: 20px;">
-      <h1 style="font-size: 32px;">Crée ta boutique</h1>
-      <p>Remplis ce formulaire pour commencer.</p>
+      <h1 style="font-size: 28px;">Ouvre ta boutique</h1>
+      <p style="margin-bottom: 20px;">Remplis ces informations pour commencer à vendre.</p>
 
-      <form id="form-inscription" style="margin-top: 30px; text-align: left;">
-        <label>Numéro WhatsApp</label>
-        <input type="tel" id="ins-numero" placeholder="+229 01 00 00 00 00" required style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; margin-bottom:15px; font-size:16px;">
+      <form id="form-inscription">
+        <!-- ÉTAPE 1 : COMPTE -->
+        <div class="form-section">
+          <h2>👤 1. Ton compte</h2>
+          
+          <label>Nom complet *</label>
+          <input type="text" id="ins-nom" placeholder="Ex: Fatou Dossou" required>
+          
+          <label>Numéro WhatsApp *</label>
+          <input type="tel" id="ins-numero" placeholder="Ex: +229 01 97 00 00 00" required>
+          <span class="aide">Ce numéro sera utilisé pour te contacter et pour tes clients.</span>
+          
+          <label>Âge *</label>
+          <input type="number" id="ins-age" placeholder="Ex: 25" min="16" max="99" required>
+          <span class="aide">Tu dois avoir au moins 16 ans pour vendre sur Vitrino.</span>
+          
+          <label>Mot de passe *</label>
+          <input type="password" id="ins-mdp" placeholder="Au moins 6 caractères" required minlength="6">
+          
+          <label>Confirmer le mot de passe *</label>
+          <input type="password" id="ins-mdp2" placeholder="Répète le mot de passe" required>
+        </div>
 
-        <label>Mot de passe</label>
-        <input type="password" id="ins-mdp" placeholder="Au moins 6 caractères" required minlength="6" style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; margin-bottom:15px; font-size:16px;">
+        <!-- ÉTAPE 2 : BOUTIQUE -->
+        <div class="form-section">
+          <h2>🏪 2. Ta boutique</h2>
+          
+          <label>Nom de la boutique *</label>
+          <input type="text" id="ins-boutique-nom" placeholder="Ex: Chez Fatou, Awa Style..." required>
+          <span class="aide">C'est ce que les clients verront en premier.</span>
+          
+          <label>Lieu (ville / quartier) *</label>
+          <input type="text" id="ins-lieu" placeholder="Ex: Cotonou, Akpakpa" required>
+          
+          <label>Catégorie de produits *</label>
+          <select id="ins-categorie" required>
+            <option value="">Choisir une catégorie...</option>
+            <option value="mode">👗 Mode & Vêtements</option>
+            <option value="electronique">📱 Électronique</option>
+            <option value="beaute">💄 Beauté & Cosmétiques</option>
+            <option value="maison">🏠 Maison & Décoration</option>
+            <option value="alimentation">🍲 Alimentation</option>
+            <option value="services">💼 Services</option>
+            <option value="autre">📦 Autre</option>
+          </select>
+          
+          <label>Description de ta boutique (optionnel)</label>
+          <textarea id="ins-description" rows="3" placeholder="Décris en quelques mots ce que tu vends..."></textarea>
+        </div>
 
-        <label>Confirmer le mot de passe</label>
-        <input type="password" id="ins-mdp2" placeholder="Répète le mot de passe" required style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; margin-bottom:15px; font-size:16px;">
+        <div id="ins-erreur" class="erreur"></div>
 
-        <div id="ins-erreur" style="color:red; font-size:14px; margin-bottom:15px; display:none;"></div>
-
-        <button type="submit" class="btn" style="width:100%;">Créer mon compte</button>
+        <button type="submit" class="btn btn-large">🚀 Créer ma boutique</button>
       </form>
 
-      <p style="margin-top: 20px; font-size: 14px;">
+      <p style="margin-top: 20px; font-size: 14px; text-align: center;">
         Déjà un compte ? <a href="connexion.html" style="color: var(--violet); font-weight: bold;">Se connecter</a>
       </p>
     </section>
@@ -41,55 +91,78 @@
   <footer>© Vitrino · Ta boutique dans un lien</footer>
 
   <script>
-    // Configuration Supabase
     const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDg4NzIsImV4cCI6MjExMjcyNDg3Mn0.mGj-HFoDa-cjCly24wFRQrP_6p5myUkXK566Kd5iwww";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Gestion du formulaire
     document.getElementById('form-inscription').addEventListener('submit', async (e) => {
       e.preventDefault();
       
+      const nom = document.getElementById('ins-nom').value.trim();
       const numero = document.getElementById('ins-numero').value.trim();
+      const age = parseInt(document.getElementById('ins-age').value);
       const mdp = document.getElementById('ins-mdp').value;
       const mdp2 = document.getElementById('ins-mdp2').value;
+      const boutiqueNom = document.getElementById('ins-boutique-nom').value.trim();
+      const lieu = document.getElementById('ins-lieu').value.trim();
+      const categorie = document.getElementById('ins-categorie').value;
+      const description = document.getElementById('ins-description').value.trim();
       const erreurEl = document.getElementById('ins-erreur');
 
       // Validation
+      if (age < 16) {
+        erreurEl.textContent = "Tu dois avoir au moins 16 ans.";
+        erreurEl.style.display = 'block';
+        return;
+      }
       if (mdp !== mdp2) {
         erreurEl.textContent = "Les mots de passe ne correspondent pas.";
         erreurEl.style.display = 'block';
         return;
       }
-
       if (mdp.length < 6) {
         erreurEl.textContent = "Le mot de passe doit faire au moins 6 caractères.";
         erreurEl.style.display = 'block';
         return;
       }
 
-      // On crée un email fictif basé sur le numéro (Supabase Auth exige un email)
+      // Créer l'email fictif à partir du numéro
       const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
-      const password = mdp;
 
       try {
-        const { data, error } = await supabase.auth.signUp({
+        // 1. Créer le compte Auth
+        const { data: authData, error: authError } = await supabase.auth.signUp({
           email: email,
-          password: password,
+          password: mdp,
           options: {
-            data: { telephone: numero }
+            data: { nom: nom, telephone: numero, age: age }
           }
         });
 
-        if (error) throw error;
+        if (authError) throw authError;
+        if (!authData.user) throw new Error("Erreur de création du compte.");
 
-        // Succès : on redirige vers la page de création de boutique
-        alert("Compte créé avec succès ! Redirection vers la création de boutique...");
-        window.location.href = "creer-boutique.html";
+        // 2. Créer la boutique
+        const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+        const { error: boutError } = await supabase.from('boutiques').insert({
+          proprietaire: authData.user.id,
+          slug: slug,
+          nom: boutiqueNom,
+          lieu: lieu,
+          whatsapp: numero,
+          theme: categorie
+        });
+
+        if (boutError) throw boutError;
+
+        // 3. Succès
+        alert("🎉 Compte et boutique créés avec succès ! Tu vas être redirigé vers ton tableau de bord.");
+        window.location.href = "tableau.html";
 
       } catch (err) {
         erreurEl.textContent = "Erreur : " + err.message;
         erreurEl.style.display = 'block';
+        console.error(err);
       }
     });
   </script>
