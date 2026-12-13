@@ -5,6 +5,10 @@
       <stop offset="100%" style="stop-color:#22c55e;stop-opacity:1" />
     </linearGradient>
   </defs>
+  <!-- Carré arrondi de fond -->
   <rect x="10" y="10" width="80" height="80" rx="20" fill="url(#grad)" />
-  <path d="M 30 35 L 50 65 L 70 35" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Le "L" stylisé (maillon de chaîne) -->
+  <path d="M 35 30 L 35 65 L 65 65" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Le "a" de lien (petit point / maillon) -->
+  <circle cx="60" cy="35" r="6" fill="#ffffff" />
 </svg>
