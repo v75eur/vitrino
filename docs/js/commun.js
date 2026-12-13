@@ -2,7 +2,12 @@ const sb = window.supabase ? window.supabase.createClient(CONFIG.url, CONFIG.cle
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const prix = n => Number(n).toLocaleString('fr-FR') + ' F';
-function numero(v){let n=v.replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===10&&n.startsWith('01'))n='229'+n;return n}
+function numero(v){
+  let n = String(v || '').replace(/[^0-9]/g, '');
+  if (n.startsWith('229')) n = n.slice(3);
+  if (n.length === 8 && !n.startsWith('01')) n = '01' + n;
+  return n;
+}
 const email = v => numero(v) + '@' + CONFIG.domaine;
 const slugifier = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'boutique';
 function dire(texte){let b=$('.bulle');if(!b){b=document.createElement('div');b.className='bulle';document.body.append(b)}b.textContent=texte;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,4000)}
