@@ -1,40 +1,366 @@
-:root{--papier:#f6f1e7;--blanc:#fffdf8;--encre:#14231d;--vert:#12372a;--orange:#ff6a2b;--gris:#5f6b63;--ligne:#ded5c4}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-body{font-family:Figtree,system-ui,sans-serif;background:var(--papier);color:var(--encre);line-height:1.5}
-h1,h2,h3,.marque{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08}
-h1{font-size:clamp(40px,13vw,58px)}h2{font-size:28px;margin-bottom:18px}h3{font-size:17px}
-main,.haut{max-width:520px;margin:0 auto}
-main{padding:0 20px 48px}section{padding:32px 0}
-.haut{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}
-.marque{display:flex;gap:8px;align-items:center;font-size:21px;font-weight:800;color:var(--encre);text-decoration:none}
-.marque img{width:30px;height:30px}
-a{color:var(--vert)}
-.auvent{height:30px;background:repeating-linear-gradient(90deg,var(--orange) 0 40px,var(--blanc) 40px 80px);-webkit-mask:radial-gradient(20px at 20px 10px,#000 98%,transparent) 0 0/40px 100%,linear-gradient(#000 0 0) top/100% 11px no-repeat;mask:radial-gradient(20px at 20px 10px,#000 98%,transparent) 0 0/40px 100%,linear-gradient(#000 0 0) top/100% 11px no-repeat}
-.intro{font-size:18px;color:var(--gris);margin:18px 0 24px}
-.btn{display:block;width:100%;border:2px solid var(--vert);border-radius:8px;background:var(--vert);color:var(--blanc);padding:15px;font:700 16px Figtree,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px}
-.btn.vide{background:none;color:var(--vert)}.btn:disabled{opacity:.5}.btn:active{transform:translateY(2px)}
-.lien{background:none;border:0;font:600 14px Figtree,system-ui,sans-serif;color:var(--vert);text-decoration:underline;padding:8px;cursor:pointer}
-.adresse{margin-top:22px;border:1px dashed var(--encre);border-radius:8px;padding:12px;text-align:center;font-weight:600}
-.adresse b{color:var(--orange)}
-.liste{list-style:none;counter-reset:n}
-.liste li{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--ligne)}
-.liste li::before{counter-increment:n;content:counter(n);font:800 30px 'Bricolage Grotesque',sans-serif;color:var(--orange);min-width:24px}
-.liste span{display:block;color:var(--gris);font-size:15px}
-.bande{background:var(--vert);color:var(--blanc);border-radius:14px;padding:28px 22px;margin-top:20px}
-.bande .btn{background:var(--orange);border-color:var(--orange);color:var(--encre)}
-label{display:block;font-weight:600;font-size:14px;margin-top:14px}
-input,select,textarea{display:block;width:100%;margin-top:6px;padding:13px;border:1.5px solid var(--ligne);border-radius:8px;background:var(--blanc);font:16px Figtree,system-ui,sans-serif;color:var(--encre)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--vert)}
-.grille{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
-.produit img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--ligne)}
-.produit h3{margin-top:8px}.produit p{font-size:13px;color:var(--gris)}.produit strong{display:block;font-size:18px}
-.produit .btn{padding:10px;font-size:14px}
-.etiquette{display:inline-block;background:var(--orange);color:var(--encre);font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;margin-top:6px}
-.chiffres{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--ligne);margin-top:18px}
-.chiffres div{padding:14px 0;font-size:13px;color:var(--gris)}.chiffres b{display:block;font-size:30px;color:var(--encre)}
-.porte{position:fixed;inset:0;z-index:30;background:var(--papier);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:8px}
-.bulle{position:fixed;z-index:40;left:16px;right:16px;bottom:16px;background:var(--encre);color:var(--blanc);padding:14px;border-radius:8px;text-align:center}
-body[data-theme=nuit]{--papier:#111614;--blanc:#1b221f;--encre:#f2efe6;--gris:#a9b3ac;--ligne:#2e3833;--vert:#8fd6b4}
-body[data-theme=nuit] .btn:not(.vide){color:#111614}
-body[data-theme=terre]{--papier:#fbe9dc;--vert:#7a2e14;--ligne:#e8c9b4}
+/* =========================================
+   VITRINO - Marché de Nuit
+   ========================================= */
+
+:root {
+  --nuit: #0f172a;
+  --nuit-clair: #1e293b;
+  --or: #fbbf24;
+  --orange: #f97316;
+  --ambre: #f59e0b;
+  --blanc: #f8fafc;
+  --gris: #94a3b8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--nuit);
+  color: var(--blanc);
+  line-height: 1.5;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Lucioles */
+.lucioles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.luciole {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--or);
+  box-shadow: 0 0 10px var(--or), 0 0 20px var(--orange);
+  animation: flotter 15s infinite ease-in-out;
+  opacity: 0;
+}
+
+@keyframes flotter {
+  0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) translateX(50px); opacity: 0; }
+}
+
+/* En-tête */
+.entete {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-v {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--orange), var(--or));
+  color: var(--nuit);
+  font-weight: 900;
+  font-size: 22px;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+}
+
+.logo-texte {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--blanc);
+  letter-spacing: -0.5px;
+}
+
+.lien-connexion {
+  color: var(--or);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 40px 20px 60px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.etiquette {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid var(--or);
+  color: var(--or);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+}
+
+.hero h1 span {
+  background: linear-gradient(135deg, var(--orange), var(--or));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  font-size: 18px;
+  color: var(--gris);
+  margin-bottom: 30px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.btn {
+  display: block;
+  padding: 16px 24px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  font-family: inherit;
+}
+
+.btn-principal {
+  background: linear-gradient(135deg, var(--orange), var(--or));
+  color: var(--nuit);
+  box-shadow: 0 10px 30px rgba(249, 115, 22, 0.3);
+}
+
+.btn-principal:active {
+  transform: scale(0.97);
+}
+
+.btn-secondaire {
+  background: transparent;
+  color: var(--blanc);
+  border: 1px solid var(--nuit-clair);
+}
+
+.btn-secondaire:active {
+  background: var(--nuit-clair);
+}
+
+/* Aperçu */
+.apercu {
+  position: relative;
+  z-index: 10;
+  padding: 40px 20px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.apercu h2 {
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 24px;
+  letter-spacing: -0.5px;
+}
+
+.telephone {
+  background: var(--nuit-clair);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(251, 191, 36, 0.1);
+}
+
+.entete-boutique {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange), var(--or));
+  color: var(--nuit);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.nom-boutique {
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.lieu-boutique {
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.produits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.produit {
+  background: var(--nuit);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+  border: 1px solid rgba(251, 191, 36, 0.1);
+}
+
+.photo-produit {
+  font-size: 40px;
+  margin-bottom: 8px;
+}
+
+.nom-produit {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.prix-produit {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--or);
+}
+
+/* Étapes */
+.etapes {
+  position: relative;
+  z-index: 10;
+  padding: 40px 20px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.etapes h2 {
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 24px;
+  letter-spacing: -0.5px;
+}
+
+.etape {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: var(--nuit-clair);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.05);
+}
+
+.numero {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--orange), var(--or));
+  color: var(--nuit);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.titre {
+  font-weight: 800;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.desc {
+  font-size: 14px;
+  color: var(--gris);
+}
+
+/* Final */
+.final {
+  position: relative;
+  z-index: 10;
+  padding: 40px 20px 60px;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.final h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.final p {
+  color: var(--gris);
+  margin-bottom: 24px;
+}
+
+.final .btn {
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+/* Footer */
+footer {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 20px;
+  color: var(--gris);
+  font-size: 13px;
+  border-top: 1px solid var(--nuit-clair);
+}
