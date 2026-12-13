@@ -164,7 +164,7 @@
         </div>
         <div class="champ">
           <label>Mot de passe *</label>
-          <input type="password" id="mdp" placeholder="Au moins 6 caractères" minlength="6" required>
+          <input type="password" id="mdp" placeholder="Au moins 6 caractères" minlength="8" required>
         </div>
         <div class="champ">
           <label>Confirmer le mot de passe *</label>
@@ -350,7 +350,11 @@ document.getElementById('form-inscription').addEventListener('submit', async (e)
 
   if (age < 16) return erreur("Tu dois avoir au moins 16 ans.");
   if (mdp !== mdp2) return erreur("Les mots de passe ne correspondent pas.");
-  if (mdp.length < 6) return erreur("Le mot de passe doit faire au moins 6 caractères.");
+  // Vérification forte : 8 caractères min, 1 majuscule, 1 minuscule, 1 chiffre, 1 symbole
+  const mdpFort = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+  if (!mdpFort.test(mdp)) {
+    return erreur("Mot de passe trop faible. Il faut au moins 8 caractères, une majuscule, une minuscule, un chiffre et un symbole (@$!%*?&).");
+  }
 
   const fichiers = {
     patron: document.getElementById('file-patron').files[0],
