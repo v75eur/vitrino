@@ -46,11 +46,20 @@
     <button class="btn">Enregistrer</button>
   </form>
 </section>
+
+<!-- Écran de proposition d'installation -->
+<div id="proposition-installation" class="porte" hidden>
+  <img src="img/logo.svg" alt="" width="84" height="84">
+  <h2>Installe Vitrino</h2>
+  <p>Pour générer ton lien et partager ta boutique, installe l'application. C'est plus rapide et plus fiable.</p>
+  <button class="btn" id="btn-installer">Installer Vitrino</button>
+  <button class="lien" id="btn-plus-tard">Plus tard</button>
+</div>
+
 </main>
 <script src="js/config.js"></script>
 <script src="js/commun.js"></script>
 <script>
-porte();
 let uid, boutique, liste=[], edite=null;
 const lien = () => new URL('boutique.html?b='+boutique.slug, location.href).href;
 async function charger(){
@@ -127,9 +136,29 @@ $('#fb').onsubmit=async e=>{
   }catch(err){dire(err.message)}
 };
 $('#partager').onclick=async()=>{
+  // Si l'utilisateur n'a pas encore vu la proposition d'installation, on l'affiche
+  if (!localStorage.getItem('vitrino_installation_vue')) {
+    document.getElementById('proposition-installation').hidden = false;
+    return;
+  }
+  // Sinon, on partage directement
   if(navigator.share) return navigator.share({title:boutique.nom,url:lien()}).catch(()=>{});
   await navigator.clipboard.writeText(lien());dire('Lien copié.');
 };
+
+// Gestion de l'écran de proposition d'installation
+const ecranInstall = document.getElementById('proposition-installation');
+if (ecranInstall) {
+  document.getElementById('btn-installer').onclick = () => {
+    if (window.installer) window.installer();
+    localStorage.setItem('vitrino_installation_vue', '1');
+    ecranInstall.hidden = true;
+  };
+  document.getElementById('btn-plus-tard').onclick = () => {
+    localStorage.setItem('vitrino_installation_vue', '1');
+    ecranInstall.hidden = true;
+  };
+}
 $('#sortir').onclick=async()=>{await sb.auth.signOut();location.href='connexion.html'};
 sb.auth.getSession().then(({data})=>{
   if(!data.session) return location.replace('connexion.html');
