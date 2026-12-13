@@ -1,28 +1,26 @@
-// Rediriger les boutons "Créer" vers la page d'inscription
-document.querySelectorAll('[data-creer]').forEach(b =>
-  b.addEventListener('click', () => { window.location.href = 'inscription.html'; })
-);
-
-// Boutons "Commander" (démo)
-const bulle = document.getElementById('bulle');
-let minuteur;
-document.querySelectorAll('.commander').forEach(b =>
-  b.addEventListener('click', () => {
-    if (!bulle) return;
-    bulle.textContent = 'Démo : WhatsApp s\'ouvrirait avec « Bonjour, je veux : ' + b.dataset.produit + ' »';
-    bulle.hidden = false;
-    clearTimeout(minuteur);
-    minuteur = setTimeout(() => { bulle.hidden = true; }, 3500);
-  })
-);
-
-// Animations au scroll
+// Animation au scroll
 if ('IntersectionObserver' in window) {
-  document.documentElement.classList.add('js');
-  const oeil = new IntersectionObserver(entrees => {
-    entrees.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('vu'); oeil.unobserve(e.target); }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
     });
   }, { threshold: 0.1 });
-  document.querySelectorAll('.apparait').forEach(s => oeil.observe(s));
+
+  document.querySelectorAll('section').forEach(section => {
+    section.style.opacity = '0';
+    section.style.transform = 'translateY(24px)';
+    section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(section);
+  });
 }
+
+// Boutons "Commander" (démo)
+document.querySelectorAll('.btn-commander').forEach(btn => {
+  btn.addEventListener('click', () => {
+    alert('Démo : WhatsApp s\'ouvrirait avec « Bonjour, je veux commander ce produit »');
+  });
+});
