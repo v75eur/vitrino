@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vitrino - Ta boutique dans un lien</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Fond animé -->
+  <div class="fond-anime"></div>
+  
+  <!-- Particules flottantes -->
+  <div id="particules"></div>
+
+  <!-- Contenu principal -->
+  <div class="conteneur">
+    <!-- Logo / Nom -->
+    <div class="logo">
+      <span class="lettre">V</span><span class="lettre">i</span><span class="lettre">t</span><span class="lettre">r</span><span class="lettre">i</span><span class="lettre">n</span><span class="lettre">o</span>
+    </div>
+    
+    <!-- Slogan -->
+    <div class="slogan" id="slogan"></div>
+    
+    <!-- Boutons -->
+    <div class="boutons">
+      <button class="btn-principal" onclick="alert('Bientot disponible : inscription vendeur')">
+        🚀 Créer ma boutique
+      </button>
+      <button class="btn-secondaire" onclick="document.getElementById('exemple').scrollIntoView({behavior:'smooth'})">
+        👀 Voir une boutique d'exemple
+      </button>
+    </div>
+
+    <!-- Aperçu de boutique (exemple) -->
+    <div id="exemple" class="exemple">
+      <h2>Exemple de boutique</h2>
+      <div class="boutique-card">
+        <div class="boutique-header">
+          <div class="boutique-avatar">🧵</div>
+          <div>
+            <div class="boutique-nom">Chez Fatou</div>
+            <div class="boutique-lieu">Cotonou, Bénin</div>
+          </div>
+        </div>
+        <div class="produits">
+          <div class="produit">
+            <div class="produit-photo">👗</div>
+            <div class="produit-nom">Robe wax</div>
+            <div class="produit-prix">15 000 F</div>
+          </div>
+          <div class="produit">
+            <div class="produit-photo">👖</div>
+            <div class="produit-nom">Pantalon</div>
+            <div class="produit-prix">10 000 F</div>
+          </div>
+          <div class="produit">
+            <div class="produit-photo">👟</div>
+            <div class="produit-nom">Baskets</div>
+            <div class="produit-prix">25 000 F</div>
+          </div>
+        </div>
+        <button class="btn-commander" onclick="alert('Bientot disponible : commande WhatsApp')">
+          💬 Commander sur WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>Propulsé par <b>Vitrino</b> · Fait au Bénin 🇧🇯</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
