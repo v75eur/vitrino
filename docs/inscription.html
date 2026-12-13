@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Liensh@p - Créer ma boutique</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .form-container { max-width: 600px; margin: 0 auto; padding: 100px 24px 60px; }
+  .form-header { text-align: center; margin-bottom: 40px; }
+  .form-header h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+  .form-header p { color: var(--texte-clair); font-size: 16px; }
+  
+  .form-card {
+    background: white; border: 1px solid var(--bordure); border-radius: var(--radius);
+    padding: 32px; box-shadow: var(--ombre);
+  }
+  
+  .form-section { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--bordure); }
+  .form-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .form-section h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--texte); display: flex; align-items: center; gap: 8px; }
+  
+  .champ { margin-bottom: 20px; }
+  .champ label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--texte); }
+  .champ input, .champ select, .champ textarea {
+    width: 100%; padding: 14px 16px; border: 1px solid var(--bordure); border-radius: 10px;
+    font-size: 16px; font-family: inherit; background: var(--fond-alt); transition: all 0.2s;
+  }
+  .champ input:focus, .champ select:focus, .champ textarea:focus {
+    outline: none; border-color: var(--primaire); background: white; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
+  }
+  .champ .aide { display: block; font-size: 12px; color: var(--texte-clair); margin-top: 6px; }
+  
+  .btn-submit { width: 100%; margin-top: 10px; }
+  .lien-bas { text-align: center; margin-top: 24px; font-size: 15px; color: var(--texte-clair); }
+  .lien-bas a { color: var(--primaire); font-weight: 600; text-decoration: none; }
+  
+  .erreur { color: #dc2626; font-size: 14px; margin-bottom: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; display: none; }
+</style>
+</head>
+<body>
+  <header>
+    <a class="logo-container" href="index.html">
+      <img src="img/logo.svg" alt="Logo Liensh@p">
+      <span class="logo-texte">Liensh@p</span>
+    </a>
+    <a href="connexion.html" class="lien-connexion">Connexion</a>
+  </header>
+
+  <div class="form-container">
+    <div class="form-header">
+      <h1>Ouvre ta boutique</h1>
+      <p>C'est gratuit et libre pour tous.</p>
+    </div>
+
+    <div class="form-card">
+      <form id="form-inscription">
+        
+        <div class="form-section">
+          <h2>👤 Tes informations</h2>
+          <div class="champ">
+            <label>Nom complet *</label>
+            <input type="text" id="nom" placeholder="Ex: Fatou Dossou" required>
+          </div>
+          <div class="champ">
+            <label>Numéro WhatsApp *</label>
+            <input type="tel" id="numero" placeholder="Ex: 01 97 00 00 00" required>
+            <span class="aide">Tes clients te contacteront sur ce numéro.</span>
+          </div>
+          <div class="champ">
+            <label>Mot de passe *</label>
+            <input type="password" id="mdp" placeholder="Au moins 8 caractères" required>
+            <span class="aide">Doit contenir une majuscule, une minuscule et un chiffre.</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>🏪 Ta boutique</h2>
+          <div class="champ">
+            <label>Nom de la boutique *</label>
+            <input type="text" id="boutique-nom" placeholder="Ex: Chez Fatou" required>
+          </div>
+          <div class="champ">
+            <label>Ville / Quartier *</label>
+            <input type="text" id="lieu" placeholder="Ex: Cotonou, Akpakpa" required>
+          </div>
+          <div class="champ">
+            <label>Catégorie *</label>
+            <select id="categorie" required>
+              <option value="">Choisir...</option>
+              <option value="mode">Mode & Vêtements</option>
+              <option value="electronique">Électronique</option>
+              <option value="beaute">Beauté</option>
+              <option value="maison">Maison</option>
+              <option value="alimentation">Alimentation</option>
+              <option value="services">Services</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+          <div class="champ">
+            <label>Description (optionnel)</label>
+            <textarea id="description" rows="3" placeholder="Décris ce que tu vends..."></textarea>
+          </div>
+        </div>
+
+        <div id="erreur" class="erreur"></div>
+        <button type="submit" class="btn btn-principal btn-submit" id="btn-submit">Créer ma boutique</button>
+      </form>
+
+      <div class="lien-bas">
+        Déjà un compte ? <a href="connexion.html">Se connecter</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('form-inscription').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const erreurEl = document.getElementById('erreur');
+      const btn = document.getElementById('btn-submit');
+      erreurEl.style.display = 'none';
+
+      const nom = document.getElementById('nom').value.trim();
+      const numero = document.getElementById('numero').value.trim();
+      const mdp = document.getElementById('mdp').value;
+      const boutiqueNom = document.getElementById('boutique-nom').value.trim();
+      const lieu = document.getElementById('lieu').value.trim();
+      const categorie = document.getElementById('categorie').value;
+      const description = document.getElementById('description').value.trim();
+
+      function afficherErreur(msg) {
+        erreurEl.textContent = msg;
+        erreurEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = "Créer ma boutique";
+        window.scrollTo(0, 0);
+      }
+
+      // Validation basique
+      if (mdp.length < 8) return afficherErreur("Le mot de passe doit faire au moins 8 caractères.");
+      if (!/[A-Z]/.test(mdp)) return afficherErreur("Le mot de passe doit contenir une majuscule.");
+      if (!/[a-z]/.test(mdp)) return afficherErreur("Le mot de passe doit contenir une minuscule.");
+      if (!/[0-9]/.test(mdp)) return afficherErreur("Le mot de passe doit contenir un chiffre.");
+
+      btn.disabled = true;
+      btn.textContent = "Création en cours...";
+
+      // Ici, on connectera Supabase plus tard
+      setTimeout(() => {
+        alert("Formulaire validé ! La connexion à la base de données sera ajoutée à l'étape suivante.");
+        btn.disabled = false;
+        btn.textContent = "Créer ma boutique";
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
