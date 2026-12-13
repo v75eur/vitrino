@@ -205,10 +205,10 @@
       <!-- Section 3 -->
       <div class="section">
         <h2>🔒 Vérification (anti-arnaque)</h2>
-        <p style="font-size: 13px; color: #64748b; margin-bottom: 20px; line-height: 1.6;">
+        <p style="font-size: 13px; color: var(--gris); margin-bottom: 20px; line-height: 1.6;">
           Pour protéger les clients, nous vérifions chaque boutique. Documents confidentiels.
         </p>
-        
+
         <div class="champ">
           <label>📸 Photo du patron (selfie) *</label>
           <div class="upload">
@@ -219,7 +219,7 @@
           </div>
           <div class="apercu" id="apercu-patron"></div>
         </div>
-        
+
         <div class="champ">
           <label>🏪 Photo de la boutique *</label>
           <div class="upload">
@@ -230,18 +230,49 @@
           </div>
           <div class="apercu" id="apercu-boutique"></div>
         </div>
-        
+
         <div class="champ">
-          <label>🪪 Carte d'identité *</label>
-          <div class="upload">
-            <input type="file" id="file-cni" accept="image/*" required>
-            <div class="icone">🪪</div>
-            <div class="texte">Ajouter une photo</div>
-            <div class="sous-texte">Recto ou recto-verso</div>
-          </div>
-          <div class="apercu" id="apercu-cni"></div>
+          <label>🪪 Type de carte d'identité *</label>
+          <select id="type-cni" required>
+            <option value="">-- Choisir le type de carte --</option>
+            <option value="cip">CIP (une seule face)</option>
+            <option value="biometrique">Carte biométrique (recto + verso)</option>
+          </select>
         </div>
-        
+
+        <div class="champ" id="bloc-cni-cip" style="display:none;">
+          <label>🪪 Photo de la CIP *</label>
+          <div class="upload">
+            <input type="file" id="file-cni-cip" accept="image/*">
+            <div class="icone">🪪</div>
+            <div class="texte">Ajouter la photo de la CIP</div>
+            <div class="sous-texte">JPG, PNG (max 5 Mo)</div>
+          </div>
+          <div class="apercu" id="apercu-cni-cip"></div>
+        </div>
+
+        <div class="champ" id="bloc-cni-recto" style="display:none;">
+          <label>🪪 Carte biométrique (recto) *</label>
+          <div class="upload">
+            <input type="file" id="file-cni-recto" accept="image/*">
+            <div class="icone">🪪</div>
+            <div class="texte">Ajouter la photo du recto</div>
+            <div class="sous-texte">JPG, PNG (max 5 Mo)</div>
+          </div>
+          <div class="apercu" id="apercu-cni-recto"></div>
+        </div>
+
+        <div class="champ" id="bloc-cni-verso" style="display:none;">
+          <label>🪪 Carte biométrique (verso) *</label>
+          <div class="upload">
+            <input type="file" id="file-cni-verso" accept="image/*">
+            <div class="icone">🪪</div>
+            <div class="texte">Ajouter la photo du verso</div>
+            <div class="sous-texte">JPG, PNG (max 5 Mo)</div>
+          </div>
+          <div class="apercu" id="apercu-cni-verso"></div>
+        </div>
+
         <div class="champ">
           <label>📄 Justificatif d'impôts *</label>
           <div class="upload">
@@ -252,9 +283,7 @@
           </div>
           <div class="apercu" id="apercu-impots"></div>
         </div>
-      </div>
-
-      <div id="erreur" class="erreur"></div>
+      </div><div id="erreur" class="erreur"></div>
       <button type="submit" class="btn" id="btn-submit">🚀 Créer ma boutique</button>
     </form>
 
