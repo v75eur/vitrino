@@ -3,59 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connexion - Vitrino</title>
+<meta name="theme-color" content="#12372a">
+<title>Connexion</title>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-  .form-container { max-width: 420px; margin: 0 auto; padding: 60px 20px; }
-  .form-card { background: #fff; border-radius: 20px; padding: 32px 24px; box-shadow: 0 10px 40px rgba(91, 61, 245, 0.08); }
-  .form-header { text-align: center; margin-bottom: 28px; }
-  .form-header h1 { font-size: 26px; letter-spacing: -0.5px; margin-bottom: 8px; }
-  .form-header p { color: #66637a; font-size: 15px; }
-  .champ { margin-bottom: 18px; }
-  .champ label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #15132b; }
-  .champ input { width: 100%; padding: 14px; border: 2px solid #e9e6fb; border-radius: 12px; font-size: 16px; background: #fafafa; }
-  .champ input:focus { outline: none; border-color: #5b3df5; background: #fff; }
-  .btn-submit { width: 100%; padding: 16px; background: #5b3df5; color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .erreur { color: #e53e3e; font-size: 14px; margin-bottom: 16px; display: none; padding: 12px; background: #fde4e4; border-radius: 10px; }
-  .lien-inscription { text-align: center; margin-top: 20px; font-size: 14px; color: #66637a; }
-  .lien-inscription a { color: #5b3df5; font-weight: 700; text-decoration: none; }
-</style>
 </head>
-<body style="background: #f7f6ff; font-family: system-ui, sans-serif;">
-<header class="header">
-  <a href="index.html" class="logo"><img src="img/logo.svg" alt="V" class="logo-img">Vitrino</a>
-</header>
-<div class="form-container">
-  <div class="form-card">
-    <div class="form-header"><h1>Se connecter</h1><p>Accède à ta boutique.</p></div>
-    <form id="form-connexion">
-      <div class="champ"><label>Numéro WhatsApp</label><input type="tel" id="numero" required></div>
-      <div class="champ"><label>Mot de passe</label><input type="password" id="mdp" required></div>
-      <div id="erreur" class="erreur"></div>
-      <button type="submit" class="btn-submit">Se connecter</button>
-    </form>
-    <div class="lien-inscription">Pas de compte ? <a href="inscription.html">S'inscrire</a></div>
-  </div>
-</div>
+<body>
+<header class="haut"><a class="marque" href="index.html"><img src="img/logo.svg" alt="">Vitrino</a></header>
+<main>
+<h1>Content de te revoir.</h1>
+<form id="f">
+  <label>Numéro WhatsApp<input name="tel" type="tel" required placeholder="+229 01 00 00 00 00"></label>
+  <label>Mot de passe<input name="mdp" type="password" required></label>
+  <button class="btn">Se connecter</button>
+</form>
+<a class="btn vide" href="inscription.html">Créer ma boutique</a>
+</main>
+<script src="js/config.js"></script>
+<script src="js/commun.js"></script>
 <script>
-const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-document.getElementById('form-connexion').addEventListener('submit', async (e) => {
+sb.auth.getSession().then(({data})=>{if(data.session)location.replace('tableau.html')});
+$('#f').onsubmit = async e => {
   e.preventDefault();
-  const erreurEl = document.getElementById('erreur');
-  erreurEl.style.display = 'none';
-  const numero = document.getElementById('numero').value.trim();
-  const mdp = document.getElementById('mdp').value;
-  const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
-  try {
-    const { error } = await supabase.auth.signInWithPassword({ email, password: mdp });
-    if (error) throw error;
-    window.location.href = "tableau.html";
-  } catch (err) { erreurEl.textContent = "Erreur : " + err.message; erreurEl.style.display = 'block'; }
-});
+  const f=e.target;
+  const {error}=await sb.auth.signInWithPassword({email:email(f.tel.value),password:f.mdp.value});
+  if(error) return dire('Numéro ou mot de passe incorrect.');
+  location.href='tableau.html';
+};
 </script>
-</body>
-</html>
+</body></html>

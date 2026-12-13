@@ -3,50 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#5b3df5">
+<meta name="theme-color" content="#12372a">
 <title>Vitrino - Ta boutique dans un lien</title>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="header">
-  <a href="index.html" class="logo"><img src="img/logo.svg" alt="V" class="logo-img">Vitrino</a>
-  <a href="inscription.html" class="btn-header">Créer ma boutique</a>
-</header>
+<header class="haut"><a class="marque" href="index.html"><img src="img/logo.svg" alt="">Vitrino</a><a href="connexion.html">Se connecter</a></header><div class="auvent"></div>
 <main>
-  <section class="hero">
-    <h1>Ta boutique <span>dans un lien</span></h1>
-    <p>Ajoute tes produits, partage ton lien et reçois tes clients directement sur WhatsApp.</p>
-    <a href="inscription.html" class="btn-principal">Créer ma boutique</a>
-    <a href="#demo" class="btn-secondaire">Voir un exemple</a>
-  </section>
-  <section id="demo" class="demo">
-    <h2>Voici ce que voient tes clients</h2>
-    <div class="telephone">
-      <div class="entete">
-        <div class="avatar">A</div>
-        <div><div class="nom">Chez Awa</div><div class="lieu">Cotonou, Bénin</div></div>
-      </div>
-      <div class="produits">
-        <div class="produit"><div class="photo">👜</div><div class="nom">Sac à main</div><div class="prix">5 000 F</div><button class="btn-commander">Commander</button></div>
-        <div class="produit"><div class="photo">👟</div><div class="nom">Baskets</div><div class="prix">8 500 F</div><button class="btn-commander">Commander</button></div>
-        <div class="produit"><div class="photo">⌚</div><div class="nom">Montre</div><div class="prix">6 000 F</div><button class="btn-commander">Commander</button></div>
-        <div class="produit"><div class="photo">🕶️</div><div class="nom">Lunettes</div><div class="prix">2 500 F</div><button class="btn-commander">Commander</button></div>
-      </div>
-    </div>
-  </section>
-  <section class="etapes">
-    <h2>Comment ça marche</h2>
-    <div class="etape"><div class="numero">1</div><div><div class="titre">Crée ta boutique</div><div class="desc">Donne un nom à ta boutique et ajoute tes produits.</div></div></div>
-    <div class="etape"><div class="numero">2</div><div><div class="titre">Ajoute tes produits</div><div class="desc">Photos, prix et descriptions, modifiables à tout moment.</div></div></div>
-    <div class="etape"><div class="numero">3</div><div><div class="titre">Partage ton lien</div><div class="desc">Sur WhatsApp, Facebook, ou avec un QR code.</div></div></div>
-  </section>
-  <section class="final">
-    <h2>Prêt à ouvrir ta vitrine ?</h2>
-    <a href="inscription.html" class="btn-principal">Créer ma boutique</a>
-  </section>
+<section>
+  <h1>Ta boutique tient dans un lien.</h1>
+  <p class="intro">Montre tes produits, partage une adresse, reçois les commandes sur WhatsApp.</p>
+  <a class="btn" href="inscription.html">Créer ma boutique</a>
+  <a class="btn vide" href="boutique.html?b=demo">Voir une boutique</a>
+  <p class="adresse">vitrino / <b>chez-awa</b></p>
+</section>
+<section>
+  <h2>Trois gestes</h2>
+  <ol class="liste">
+    <li><div><h3>Nomme ta boutique</h3><span>Un nom, un lieu, ton numéro.</span></div></li>
+    <li><div><h3>Photographie tes articles</h3><span>Six produits, avec leur prix.</span></div></li>
+    <li><div><h3>Envoie ton lien</h3><span>Statut WhatsApp, Facebook, messages.</span></div></li>
+  </ol>
+</section>
+<section class="bande">
+  <h2>Ton téléphone suffit.</h2>
+  <p>Un mois d'essai gratuit.</p>
+  <button class="btn" data-installer>Installer Vitrino</button>
+</section>
 </main>
-<footer>© Vitrino · Ta boutique dans un lien</footer>
-<script src="js/app.js"></script>
-</body>
-</html>
+<script src="js/config.js"></script>
+<script src="js/commun.js"></script>
+</body></html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12372a">
+<title>Ma boutique</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="haut"><a class="marque" href="index.html"><img src="img/logo.svg" alt="">Vitrino</a><button class="lien" id="sortir">Sortir</button></header>
+<main>
+<h2 id="titre">Ma boutique</h2>
+<p id="etat"></p>
+<div id="espace" hidden>
+  <button class="btn" id="partager">Partager mon lien</button>
+  <a class="btn vide" id="voir">Voir ma boutique</a>
+  <div class="chiffres"><div><b id="visites">0</b>visites (7 jours)</div><div><b id="clics">0</b>clics Commander</div></div>
+  <section>
+    <h2>Mes produits</h2>
+    <div class="grille" id="produits"></div>
+    <form id="fp">
+      <h3 id="tp" style="margin-top:24px">Ajouter un produit</h3>
+      <label>Photo<input name="photo" type="file" accept="image/*"></label>
+      <label>Nom<input name="nom" required maxlength="50"></label>
+      <label>Prix (F)<input name="prix" type="number" min="0" required></label>
+      <label>Description<textarea name="description" rows="2" maxlength="200"></textarea></label>
+      <label>Lien vidéo (facultatif)<input name="video" type="url" placeholder="https://"></label>
+      <label>Étiquette<select name="etiquette"><option value="">Aucune</option><option>Nouveau</option><option>Promo</option><option>Épuisé</option></select></label>
+      <button class="btn">Enregistrer</button>
+      <button type="reset" class="lien">Annuler</button>
+    </form>
+  </section>
+</div>
+<section>
+  <h2>Réglages</h2>
+  <form id="fb">
+    <label>Nom de la boutique<input name="nom" required maxlength="40"></label>
+    <label>Ville, quartier<input name="lieu" required maxlength="60"></label>
+    <label>Numéro WhatsApp<input name="whatsapp" type="tel" required></label>
+    <label>Design<select name="theme"><option value="clair">Clair</option><option value="nuit">Nuit</option><option value="terre">Terre</option></select></label>
+    <button class="btn">Enregistrer</button>
+  </form>
+</section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/commun.js"></script>
+<script>
+porte();
+let uid, boutique, liste=[], edite=null;
+const lien = () => new URL('boutique.html?b='+boutique.slug, location.href).href;
+async function charger(){
+  const {data,error}=await sb.from('v_boutiques').select('*').eq('proprietaire',uid).maybeSingle();
+  if(error) return dire(error.message);
+  boutique=data;
+  $('#espace').hidden=!data;
+  if(!data){$('#etat').textContent='Remplis les réglages pour créer ta boutique.';return}
+  $('#titre').textContent=data.nom;
+  for(const c of ['nom','lieu','whatsapp','theme']) $('#fb').elements[c].value=data[c];
+  $('#voir').href=lien();
+  const {data:a}=await sb.from('v_abonnements').select('*').eq('boutique_id',data.id).maybeSingle();
+  $('#etat').textContent=!a||!a.valide?'En attente de validation.':'En ligne jusqu’au '+new Date(a.date_fin).toLocaleDateString('fr-FR');
+  const depuis=new Date(Date.now()-7*864e5).toISOString();
+  for(const [type,id] of [['visite','#visites'],['clic','#clics']]){
+    const {count}=await sb.from('v_evenements').select('*',{count:'exact',head:true}).eq('boutique_id',data.id).eq('type',type).gte('cree_le',depuis);
+    $(id).textContent=count||0;
+  }
+  const {data:p}=await sb.from('v_produits').select('*').eq('boutique_id',data.id).order('cree_le');
+  liste=p||[];
+  $('#produits').innerHTML=liste.map(x=>`<article class="produit"><img src="${esc(x.photo)}" alt=""><h3>${esc(x.nom)}</h3><strong>${prix(x.prix)}</strong><button class="lien" data-m="${x.id}">Modifier</button><button class="lien" data-s="${x.id}">Retirer</button></article>`).join('');
+}
+async function compresser(f){
+  const img=await createImageBitmap(f), r=Math.min(1,900/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=img.width*r;c.height=img.height*r;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.72));
+}
+const effacerPhoto = url => {const p=(url||'').split('/photos/')[1]; if(p) return sb.storage.from('photos').remove([p])};
+$('#produits').onclick=async e=>{
+  const {m,s}=e.target.dataset;
+  if(m){
+    edite=liste.find(x=>x.id===m);
+    for(const c of ['nom','prix','description','video','etiquette']) $('#fp').elements[c].value=edite[c]??'';
+    $('#tp').textContent='Modifier le produit';$('#tp').scrollIntoView();
+  }
+  if(s&&confirm('Retirer ce produit ?')){
+    const x=liste.find(x=>x.id===s);
+    const {error}=await sb.from('v_produits').delete().eq('id',s);
+    if(error) return dire(error.message);
+    await effacerPhoto(x.photo);charger();
+  }
+};
+$('#fp').onreset=()=>{edite=null;$('#tp').textContent='Ajouter un produit'};
+$('#fp').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target, b=f.querySelector('.btn'), fichier=f.elements.photo.files[0];
+  if(!edite&&!fichier) return dire('Ajoute une photo.');
+  if(!edite&&liste.length>=6) return dire('6 produits au maximum.');
+  b.disabled=true;
+  try{
+    const d={nom:f.elements.nom.value.trim(),prix:Number(f.elements.prix.value),description:f.elements.description.value.trim(),video:f.elements.video.value.trim(),etiquette:f.elements.etiquette.value,boutique_id:boutique.id};
+    if(fichier){
+      const chemin=uid+'/'+Date.now()+'.jpg';
+      const {error}=await sb.storage.from('photos').upload(chemin,await compresser(fichier),{contentType:'image/jpeg'});
+      if(error) throw error;
+      d.photo=sb.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
+    }
+    const {error}=edite?await sb.from('v_produits').update(d).eq('id',edite.id):await sb.from('v_produits').insert(d);
+    if(error) throw error;
+    if(edite&&fichier) await effacerPhoto(edite.photo);
+    f.reset();dire('Enregistré.');charger();
+  }catch(err){dire(err.message)}
+  b.disabled=false;
+};
+$('#fb').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target.elements;
+  const d={nom:f.nom.value.trim(),lieu:f.lieu.value.trim(),whatsapp:numero(f.whatsapp.value),theme:f.theme.value};
+  try{
+    if(boutique){const {error}=await sb.from('v_boutiques').update(d).eq('id',boutique.id);if(error)throw error}
+    else await creerBoutique(uid,d);
+    dire('Enregistré.');charger();
+  }catch(err){dire(err.message)}
+};
+$('#partager').onclick=async()=>{
+  if(navigator.share) return navigator.share({title:boutique.nom,url:lien()}).catch(()=>{});
+  await navigator.clipboard.writeText(lien());dire('Lien copié.');
+};
+$('#sortir').onclick=async()=>{await sb.auth.signOut();location.href='connexion.html'};
+sb.auth.getSession().then(({data})=>{
+  if(!data.session) return location.replace('connexion.html');
+  uid=data.session.user.id;charger();
+});
+</script>
+</body></html>

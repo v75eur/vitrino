@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12372a">
+<title>Boutique</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="auvent"></div>
+<main>
+<section><h1 id="nom">Un instant…</h1><p class="intro" id="lieu"></p></section>
+<div class="grille" id="produits"></div>
+<section><a class="marque" href="index.html"><img src="img/logo.svg" alt="">Propulsé par Vitrino</a></section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/commun.js"></script>
+<script>
+const dessin=(fond,trace)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125"><rect width="100" height="125" fill="${fond}"/><path d="${trace}" fill="none" stroke="#14231d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
+const demo={b:{nom:'Chez Awa',lieu:'Mode et accessoires',whatsapp:'',theme:'clair'},p:[
+  {nom:'Sac à main',prix:5000,etiquette:'Nouveau',photo:dessin('#f3c9a8','M28 55h44l5 40H23zM38 55c0-24 24-24 24 0')},
+  {nom:'Montre',prix:6000,photo:dessin('#cfe0d3','M50 45a18 18 0 1 0 .1 0M41 47l3-18h12l3 18M41 79l3 18h12l3-18M50 54v10h8')},
+  {nom:'Lunettes',prix:2500,etiquette:'Promo',photo:dessin('#f6dc8f','M16 58h28v12a12 12 0 0 1-28 0zM56 58h28v12a12 12 0 0 1-28 0zM44 62h12')},
+  {nom:'Robe',prix:8500,photo:dessin('#e7c1cf','M40 30l10 8 10-8 8 18-8 8 14 44H26l14-44-8-8z')}]};
+(async()=>{
+  const slug=new URLSearchParams(location.search).get('b');
+  let b,p,essai=slug==='demo';
+  if(essai)({b,p}=demo);
+  else{
+    ({data:b}=await sb.from('v_boutiques').select('*').eq('slug',slug).maybeSingle());
+    if(!b){$('#nom').textContent='Boutique indisponible';return}
+    ({data:p}=await sb.from('v_produits').select('*').eq('boutique_id',b.id).order('cree_le'));
+  }
+  const noter=type=>{if(!essai)sb.from('v_evenements').insert({boutique_id:b.id,type}).then(()=>{})};
+  const wa=t=>'https://wa.me/'+numero(b.whatsapp)+'?text='+encodeURIComponent(t);
+  document.body.dataset.theme=b.theme;document.title=b.nom;
+  $('#nom').textContent=b.nom;$('#lieu').textContent=b.lieu;
+  $('#produits').innerHTML=(p||[]).map(x=>`<article class="produit"><img src="${esc(x.photo)}" alt="${esc(x.nom)}">${x.etiquette?`<span class="etiquette">${esc(x.etiquette)}</span>`:''}<h3>${esc(x.nom)}</h3><p>${esc(x.description)}</p><strong>${prix(x.prix)}</strong>${x.etiquette==='Épuisé'?'':`<a class="btn" target="_blank" rel="noopener" href="${wa('Bonjour, je veux : '+x.nom+' à '+prix(x.prix))}">Commander</a>`}${String(x.video||'').startsWith('https://')?`<a class="lien" target="_blank" rel="noopener" href="${esc(x.video)}">Voir la vidéo</a>`:`<a class="lien" target="_blank" rel="noopener" href="${wa('Bonjour, avez-vous une vidéo de : '+x.nom+' ?')}">Demander une vidéo</a>`}</article>`).join('');
+  noter('visite');
+  $('#produits').onclick=e=>{
+    const a=e.target.closest('a');if(!a)return;
+    if(essai){e.preventDefault();return dire('Démo : WhatsApp s’ouvrirait ici.')}
+    if(a.classList.contains('btn'))noter('clic');
+  };
+})();
+</script>
+</body></html>
