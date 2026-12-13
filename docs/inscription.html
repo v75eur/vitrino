@@ -7,79 +7,116 @@
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  .form-section { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-  .form-section h2 { font-size: 18px; margin-bottom: 15px; color: var(--violet); text-align: left; }
-  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--encre); }
-  input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 15px; font-size: 16px; font-family: inherit; }
-  input:focus, select:focus { outline: none; border-color: var(--violet); }
-  .aide { font-size: 12px; color: #888; margin-top: -10px; margin-bottom: 15px; display: block; }
-  .erreur { color: red; font-size: 14px; margin-bottom: 15px; display: none; }
-  .btn-large { width: 100%; padding: 16px; font-size: 17px; }
+  .progression { display: flex; gap: 6px; margin-bottom: 24px; }
+  .progression div { flex: 1; height: 4px; border-radius: 2px; background: #e0ddfa; transition: background 0.3s; }
+  .progression div.actif { background: var(--violet); }
+  .progression div.fait { background: var(--violet); }
+
+  .etape { display: none; animation: fadeIn 0.3s ease; }
+  .etape.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .nav-buttons { display: flex; gap: 12px; margin-top: 24px; }
+  .nav-buttons .btn { flex: 1; }
+  .nav-buttons .btn-secondaire { background: transparent; color: var(--violet); border: 2px solid var(--violet); }
+
+  .recap { background: #f7f6ff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .recap p { margin-bottom: 8px; font-size: 14px; }
+  .recap b { color: var(--violet); }
+
+  .retour-haut { display: inline-flex; align-items: center; gap: 6px; color: var(--violet); font-weight: 600; text-decoration: none; margin-bottom: 16px; font-size: 14px; }
 </style>
 </head>
 <body>
   <header class="barre">
-    <a class="marque" href="index.html"><span class="icone">V</span>Vitrino</a>
+    <a href="index.html" class="retour-haut">← Retour</a>
+    <span class="marque"><span class="icone">V</span>Vitrino</span>
   </header>
 
   <main>
-    <section class="hero" style="padding-top: 20px;">
-      <h1 style="font-size: 28px;">Ouvre ta boutique</h1>
-      <p style="margin-bottom: 20px;">Remplis ces informations pour commencer à vendre.</p>
+    <section class="hero" style="padding-top: 10px;">
+      <h1 style="font-size: 26px;">Ouvre ta boutique</h1>
+      
+      <!-- Barre de progression -->
+      <div class="progression">
+        <div id="prog1" class="actif"></div>
+        <div id="prog2"></div>
+        <div id="prog3"></div>
+      </div>
 
       <form id="form-inscription">
         <!-- ÉTAPE 1 : COMPTE -->
-        <div class="form-section">
-          <h2>👤 1. Ton compte</h2>
+        <div class="etape active" id="etape1">
+          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">👤 1. Ton compte</h2>
           
           <label>Nom complet *</label>
           <input type="text" id="ins-nom" placeholder="Ex: Fatou Dossou" required>
           
           <label>Numéro WhatsApp *</label>
           <input type="tel" id="ins-numero" placeholder="Ex: +229 01 97 00 00 00" required>
-          <span class="aide">Ce numéro sera utilisé pour te contacter et pour tes clients.</span>
           
           <label>Âge *</label>
           <input type="number" id="ins-age" placeholder="Ex: 25" min="16" max="99" required>
-          <span class="aide">Tu dois avoir au moins 16 ans pour vendre sur Vitrino.</span>
           
           <label>Mot de passe *</label>
           <input type="password" id="ins-mdp" placeholder="Au moins 6 caractères" required minlength="6">
           
           <label>Confirmer le mot de passe *</label>
           <input type="password" id="ins-mdp2" placeholder="Répète le mot de passe" required>
+
+          <div class="nav-buttons">
+            <button type="button" class="btn" onclick="etapeSuivante(2)">Suivant →</button>
+          </div>
         </div>
 
         <!-- ÉTAPE 2 : BOUTIQUE -->
-        <div class="form-section">
-          <h2>🏪 2. Ta boutique</h2>
+        <div class="etape" id="etape2">
+          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">🏪 2. Ta boutique</h2>
           
           <label>Nom de la boutique *</label>
-          <input type="text" id="ins-boutique-nom" placeholder="Ex: Chez Fatou, Awa Style..." required>
-          <span class="aide">C'est ce que les clients verront en premier.</span>
+          <input type="text" id="ins-boutique-nom" placeholder="Ex: Chez Fatou" required>
           
           <label>Lieu (ville / quartier) *</label>
           <input type="text" id="ins-lieu" placeholder="Ex: Cotonou, Akpakpa" required>
           
-          <label>Catégorie de produits *</label>
+          <label>Catégorie *</label>
           <select id="ins-categorie" required>
-            <option value="">Choisir une catégorie...</option>
+            <option value="">Choisir...</option>
             <option value="mode">👗 Mode & Vêtements</option>
             <option value="electronique">📱 Électronique</option>
-            <option value="beaute">💄 Beauté & Cosmétiques</option>
-            <option value="maison">🏠 Maison & Décoration</option>
+            <option value="beaute">💄 Beauté</option>
+            <option value="maison">🏠 Maison</option>
             <option value="alimentation">🍲 Alimentation</option>
             <option value="services">💼 Services</option>
             <option value="autre">📦 Autre</option>
           </select>
           
-          <label>Description de ta boutique (optionnel)</label>
-          <textarea id="ins-description" rows="3" placeholder="Décris en quelques mots ce que tu vends..."></textarea>
+          <label>Description (optionnel)</label>
+          <textarea id="ins-description" rows="3" placeholder="Décris ce que tu vends..."></textarea>
+
+          <div class="nav-buttons">
+            <button type="button" class="btn btn-secondaire" onclick="etapePrecedente(1)">← Précédent</button>
+            <button type="button" class="btn" onclick="etapeSuivante(3)">Suivant →</button>
+          </div>
         </div>
 
-        <div id="ins-erreur" class="erreur"></div>
+        <!-- ÉTAPE 3 : CONFIRMATION -->
+        <div class="etape" id="etape3">
+          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">✅ 3. Confirmation</h2>
+          
+          <div class="recap" id="recap"></div>
+          
+          <p style="font-size: 13px; color: #888; margin-bottom: 16px;">
+            En cliquant sur "Créer ma boutique", tu acceptes les conditions d'utilisation et tu confirmes que les informations sont exactes.
+          </p>
 
-        <button type="submit" class="btn btn-large">🚀 Créer ma boutique</button>
+          <div id="ins-erreur" style="color: red; font-size: 14px; margin-bottom: 15px; display: none;"></div>
+
+          <div class="nav-buttons">
+            <button type="button" class="btn btn-secondaire" onclick="etapePrecedente(2)">← Précédent</button>
+            <button type="submit" class="btn">🚀 Créer ma boutique</button>
+          </div>
+        </div>
       </form>
 
       <p style="margin-top: 20px; font-size: 14px; text-align: center;">
@@ -95,6 +132,82 @@
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    let etapeActuelle = 1;
+
+    function afficherEtape(n) {
+      document.querySelectorAll('.etape').forEach(e => e.classList.remove('active'));
+      document.getElementById('etape' + n).classList.add('active');
+      
+      for (let i = 1; i <= 3; i++) {
+        const p = document.getElementById('prog' + i);
+        p.className = '';
+        if (i < n) p.className = 'fait';
+        if (i === n) p.className = 'actif';
+      }
+      
+      if (n === 3) {
+        // Remplir le récapitulatif
+        document.getElementById('recap').innerHTML = `
+          <p><b>Nom :</b> ${document.getElementById('ins-nom').value}</p>
+          <p><b>WhatsApp :</b> ${document.getElementById('ins-numero').value}</p>
+          <p><b>Âge :</b> ${document.getElementById('ins-age').value} ans</p>
+          <p><b>Boutique :</b> ${document.getElementById('ins-boutique-nom').value}</p>
+          <p><b>Lieu :</b> ${document.getElementById('ins-lieu').value}</p>
+          <p><b>Catégorie :</b> ${document.getElementById('ins-categorie').value}</p>
+        `;
+      }
+      
+      etapeActuelle = n;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function etapeSuivante(n) {
+      // Validation de l'étape 1
+      if (etapeActuelle === 1) {
+        const nom = document.getElementById('ins-nom').value.trim();
+        const numero = document.getElementById('ins-numero').value.trim();
+        const age = parseInt(document.getElementById('ins-age').value);
+        const mdp = document.getElementById('ins-mdp').value;
+        const mdp2 = document.getElementById('ins-mdp2').value;
+        
+        if (!nom || !numero || !age || !mdp) {
+          alert("Remplis tous les champs obligatoires.");
+          return;
+        }
+        if (age < 16) {
+          alert("Tu dois avoir au moins 16 ans.");
+          return;
+        }
+        if (mdp.length < 6) {
+          alert("Le mot de passe doit faire au moins 6 caractères.");
+          return;
+        }
+        if (mdp !== mdp2) {
+          alert("Les mots de passe ne correspondent pas.");
+          return;
+        }
+      }
+      
+      // Validation de l'étape 2
+      if (etapeActuelle === 2) {
+        const boutiqueNom = document.getElementById('ins-boutique-nom').value.trim();
+        const lieu = document.getElementById('ins-lieu').value.trim();
+        const categorie = document.getElementById('ins-categorie').value;
+        
+        if (!boutiqueNom || !lieu || !categorie) {
+          alert("Remplis tous les champs obligatoires.");
+          return;
+        }
+      }
+      
+      afficherEtape(n);
+    }
+
+    function etapePrecedente(n) {
+      afficherEtape(n);
+    }
+
+    // Soumission finale
     document.getElementById('form-inscription').addEventListener('submit', async (e) => {
       e.preventDefault();
       
@@ -102,47 +215,24 @@
       const numero = document.getElementById('ins-numero').value.trim();
       const age = parseInt(document.getElementById('ins-age').value);
       const mdp = document.getElementById('ins-mdp').value;
-      const mdp2 = document.getElementById('ins-mdp2').value;
       const boutiqueNom = document.getElementById('ins-boutique-nom').value.trim();
       const lieu = document.getElementById('ins-lieu').value.trim();
       const categorie = document.getElementById('ins-categorie').value;
       const description = document.getElementById('ins-description').value.trim();
       const erreurEl = document.getElementById('ins-erreur');
 
-      // Validation
-      if (age < 16) {
-        erreurEl.textContent = "Tu dois avoir au moins 16 ans.";
-        erreurEl.style.display = 'block';
-        return;
-      }
-      if (mdp !== mdp2) {
-        erreurEl.textContent = "Les mots de passe ne correspondent pas.";
-        erreurEl.style.display = 'block';
-        return;
-      }
-      if (mdp.length < 6) {
-        erreurEl.textContent = "Le mot de passe doit faire au moins 6 caractères.";
-        erreurEl.style.display = 'block';
-        return;
-      }
-
-      // Créer l'email fictif à partir du numéro
       const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
 
       try {
-        // 1. Créer le compte Auth
         const { data: authData, error: authError } = await supabase.auth.signUp({
           email: email,
           password: mdp,
-          options: {
-            data: { nom: nom, telephone: numero, age: age }
-          }
+          options: { data: { nom: nom, telephone: numero, age: age } }
         });
 
         if (authError) throw authError;
         if (!authData.user) throw new Error("Erreur de création du compte.");
 
-        // 2. Créer la boutique
         const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
         const { error: boutError } = await supabase.from('boutiques').insert({
           proprietaire: authData.user.id,
@@ -155,8 +245,7 @@
 
         if (boutError) throw boutError;
 
-        // 3. Succès
-        alert("🎉 Compte et boutique créés avec succès ! Tu vas être redirigé vers ton tableau de bord.");
+        alert("🎉 Compte et boutique créés avec succès !");
         window.location.href = "tableau.html";
 
       } catch (err) {
