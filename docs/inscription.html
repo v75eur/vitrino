@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription - Vitrino</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="barre">
+    <a class="marque" href="index.html"><span class="icone">V</span>Vitrino</a>
+  </header>
+
+  <main>
+    <section class="hero" style="padding-top: 20px;">
+      <h1 style="font-size: 32px;">Crée ta boutique</h1>
+      <p>Remplis ce formulaire pour commencer.</p>
+
+      <form id="form-inscription" style="margin-top: 30px; text-align: left;">
+        <label>Numéro WhatsApp</label>
+        <input type="tel" id="ins-numero" placeholder="+229 01 00 00 00 00" required style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; margin-bottom:15px; font-size:16px;">
+
+        <label>Mot de passe</label>
+        <input type="password" id="ins-mdp" placeholder="Au moins 6 caractères" required minlength="6" style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; margin-bottom:15px; font-size:16px;">
+
+        <label>Confirmer le mot de passe</label>
+        <input type="password" id="ins-mdp2" placeholder="Répète le mot de passe" required style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; margin-bottom:15px; font-size:16px;">
+
+        <div id="ins-erreur" style="color:red; font-size:14px; margin-bottom:15px; display:none;"></div>
+
+        <button type="submit" class="btn" style="width:100%;">Créer mon compte</button>
+      </form>
+
+      <p style="margin-top: 20px; font-size: 14px;">
+        Déjà un compte ? <a href="connexion.html" style="color: var(--violet); font-weight: bold;">Se connecter</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>© Vitrino · Ta boutique dans un lien</footer>
+
+  <script>
+    // Configuration Supabase
+    const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Gestion du formulaire
+    document.getElementById('form-inscription').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const numero = document.getElementById('ins-numero').value.trim();
+      const mdp = document.getElementById('ins-mdp').value;
+      const mdp2 = document.getElementById('ins-mdp2').value;
+      const erreurEl = document.getElementById('ins-erreur');
+
+      // Validation
+      if (mdp !== mdp2) {
+        erreurEl.textContent = "Les mots de passe ne correspondent pas.";
+        erreurEl.style.display = 'block';
+        return;
+      }
+
+      if (mdp.length < 6) {
+        erreurEl.textContent = "Le mot de passe doit faire au moins 6 caractères.";
+        erreurEl.style.display = 'block';
+        return;
+      }
+
+      // On crée un email fictif basé sur le numéro (Supabase Auth exige un email)
+      const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
+      const password = mdp;
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: { telephone: numero }
+          }
+        });
+
+        if (error) throw error;
+
+        // Succès : on redirige vers la page de création de boutique
+        alert("Compte créé avec succès ! Redirection vers la création de boutique...");
+        window.location.href = "creer-boutique.html";
+
+      } catch (err) {
+        erreurEl.textContent = "Erreur : " + err.message;
+        erreurEl.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
