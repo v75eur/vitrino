@@ -1,4 +1,3 @@
-// Animation au scroll
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -9,7 +8,6 @@ if ('IntersectionObserver' in window) {
       }
     });
   }, { threshold: 0.1 });
-
   document.querySelectorAll('section').forEach(section => {
     section.style.opacity = '0';
     section.style.transform = 'translateY(24px)';
@@ -17,8 +15,6 @@ if ('IntersectionObserver' in window) {
     observer.observe(section);
   });
 }
-
-// Boutons "Commander" (démo)
 document.querySelectorAll('.btn-commander').forEach(btn => {
   btn.addEventListener('click', () => {
     alert('Démo : WhatsApp s\'ouvrirait avec « Bonjour, je veux commander ce produit »');
