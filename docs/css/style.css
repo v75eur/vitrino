@@ -1,0 +1,93 @@
+:root {
+  --fond: #ffffff;
+  --texte: #111827;
+  --texte-clair: #6b7280;
+  --primaire: #15803d;
+  --primaire-hover: #166534;
+  --bordure: #e5e7eb;
+  --fond-alt: #f9fafb;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px; max-width: 1000px; margin: 0 auto;
+  border-bottom: 1px solid var(--bordure);
+}
+.logo { font-size: 20px; font-weight: 700; color: var(--texte); text-decoration: none; letter-spacing: -0.5px; }
+.lien-connexion { color: var(--texte-clair); text-decoration: none; font-size: 15px; font-weight: 500; }
+.lien-connexion:hover { color: var(--texte); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 60px 24px; }
+
+.hero { text-align: center; margin-bottom: 80px; }
+.hero h1 { font-size: 48px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; margin-bottom: 20px; }
+.hero h1 span { color: var(--primaire); }
+.hero p { font-size: 18px; color: var(--texte-clair); max-width: 500px; margin: 0 auto 32px; }
+
+.actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+.btn {
+  display: inline-block; padding: 14px 28px; border-radius: 8px; font-size: 16px;
+  font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.btn-principal { background: var(--primaire); color: white; }
+.btn-principal:hover { background: var(--primaire-hover); }
+.btn-secondaire { background: white; color: var(--texte); border-color: var(--bordure); }
+.btn-secondaire:hover { background: var(--fond-alt); }
+
+.apercu { margin-bottom: 80px; }
+.apercu h2 { font-size: 24px; font-weight: 700; text-align: center; margin-bottom: 32px; }
+.telephone {
+  max-width: 400px; margin: 0 auto; background: white;
+  border: 1px solid var(--bordure); border-radius: 16px; padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+.entete-boutique { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%; background: #f3f4f6;
+  color: var(--texte); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 18px;
+}
+.nom-boutique { font-weight: 700; font-size: 16px; }
+.lieu-boutique { font-size: 14px; color: var(--texte-clair); }
+.produits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.produit {
+  background: var(--fond-alt); border-radius: 12px; padding: 16px;
+  text-align: center; border: 1px solid var(--bordure);
+}
+.photo-produit { font-size: 32px; margin-bottom: 8px; }
+.nom-produit { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.prix-produit { font-size: 14px; font-weight: 700; color: var(--primaire); }
+
+.etapes { margin-bottom: 80px; }
+.etapes h2 { font-size: 24px; font-weight: 700; text-align: center; margin-bottom: 32px; }
+.etape {
+  display: flex; gap: 20px; align-items: flex-start;
+  background: white; border: 1px solid var(--bordure); border-radius: 12px;
+  padding: 24px; margin-bottom: 16px; max-width: 600px; margin-left: auto; margin-right: auto;
+}
+.numero {
+  flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--primaire); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px;
+}
+.titre { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+.desc { font-size: 15px; color: var(--texte-clair); }
+
+.final { text-align: center; padding: 40px 0; border-top: 1px solid var(--bordure); }
+.final h2 { font-size: 24px; margin-bottom: 12px; }
+.final p { color: var(--texte-clair); margin-bottom: 24px; }
+
+footer { text-align: center; padding: 24px; color: var(--texte-clair); font-size: 14px; border-top: 1px solid var(--bordure); }
