@@ -1,0 +1,145 @@
+/* =========================================
+   VITRINO - Style Application Mobile
+   ========================================= */
+
+:root {
+  --nuit: #0f172a;
+  --nuit-clair: #1e293b;
+  --or: #fbbf24;
+  --orange: #f97316;
+  --blanc: #f8fafc;
+  --gris: #94a3b8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden; /* Empêche le scroll global */
+}
+
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--nuit);
+  color: var(--blanc);
+  line-height: 1.6;
+  position: relative;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Conteneur principal (scrollable) */
+.app {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px;
+  padding-bottom: 100px; /* Espace pour le dock */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* En-tête fixe */
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.1);
+}
+
+/* Dock (barre de navigation en bas) */
+.dock {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 12px 10px;
+  background: rgba(30, 41, 59, 0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(251, 191, 36, 0.1);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+}
+
+.dock a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--gris);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.dock a.on {
+  color: var(--or);
+}
+
+.dock a .icone {
+  font-size: 22px;
+}
+
+/* Transitions entre pages */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--nuit);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.page-transition.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.page-transition .loader-v {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--orange), var(--or));
+  color: var(--nuit);
+  font-weight: 900;
+  font-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.5);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.page-transition .loader-texte {
+  color: var(--or);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
