@@ -25,6 +25,9 @@
   .recap b { color: var(--violet); }
 
   .retour-haut { display: inline-flex; align-items: center; gap: 6px; color: var(--violet); font-weight: 600; text-decoration: none; margin-bottom: 16px; font-size: 14px; }
+
+  .apercu img { max-width: 100px; max-height: 100px; border-radius: 8px; border: 2px solid var(--violet); margin-top: 5px; }
+  .apercu .fichier { font-size: 13px; color: var(--violet); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -42,6 +45,7 @@
         <div id="prog1" class="actif"></div>
         <div id="prog2"></div>
         <div id="prog3"></div>
+        <div id="prog4"></div>
       </div>
 
       <form id="form-inscription">
@@ -117,6 +121,38 @@
             <button type="submit" class="btn">🚀 Créer ma boutique</button>
           </div>
         </div>
+      
+        <!-- ÉTAPE 4 : VÉRIFICATION -->
+        <div class="etape" id="etape4">
+          <h2 style="font-size: 18px; text-align: left; margin-bottom: 15px;">🔒 4. Vérification</h2>
+          <p style="font-size: 13px; color: #888; margin-bottom: 16px;">
+            Pour éviter les arnaques, nous vérifions chaque boutique. Envoie ces documents (photo ou PDF, max 5 Mo).
+          </p>
+
+          <label>📸 Photo du patron (selfie) *</label>
+          <input type="file" id="file-patron" accept="image/*" required>
+          <div class="apercu" id="apercu-patron" style="margin-bottom: 15px;"></div>
+
+          <label>🏪 Photo de la boutique (devanture) *</label>
+          <input type="file" id="file-boutique" accept="image/*" required>
+          <div class="apercu" id="apercu-boutique" style="margin-bottom: 15px;"></div>
+
+          <label>🪪 Photo de la carte d'identité *</label>
+          <input type="file" id="file-cni" accept="image/*" required>
+          <div class="apercu" id="apercu-cni" style="margin-bottom: 15px;"></div>
+
+          <label>📄 Justificatif d'impôts (photo ou PDF) *</label>
+          <input type="file" id="file-impots" accept="image/*,application/pdf" required>
+          <div class="apercu" id="apercu-impots" style="margin-bottom: 15px;"></div>
+
+          <div id="ins-erreur-verif" style="color: red; font-size: 14px; margin-bottom: 15px; display: none;"></div>
+
+          <div class="nav-buttons">
+            <button type="button" class="btn btn-secondaire" onclick="etapePrecedente(3)">← Précédent</button>
+            <button type="submit" class="btn">🚀 Envoyer et créer ma boutique</button>
+          </div>
+        </div>
+
       </form>
 
       <p style="margin-top: 20px; font-size: 14px; text-align: center;">
@@ -207,6 +243,35 @@
       afficherEtape(n);
     }
 
+
+    // Aperçu des fichiers
+    function afficherApercu(inputId, apercuId) {
+      const input = document.getElementById(inputId);
+      const apercu = document.getElementById(apercuId);
+      apercu.innerHTML = "";
+      input.addEventListener('change', function() {
+        apercu.innerHTML = "";
+        if (this.files && this.files[0]) {
+          const fichier = this.files[0];
+          if (fichier.type.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(fichier);
+            apercu.appendChild(img);
+          } else {
+            const p = document.createElement('p');
+            p.className = 'fichier';
+            p.textContent = '📄 ' + fichier.name;
+            apercu.appendChild(p);
+          }
+        }
+      });
+    }
+    
+    afficherApercu('file-patron', 'apercu-patron');
+    afficherApercu('file-boutique', 'apercu-boutique');
+    afficherApercu('file-cni', 'apercu-cni');
+    afficherApercu('file-impots', 'apercu-impots');
+
     // Soumission finale
     document.getElementById('form-inscription').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -224,6 +289,7 @@
       const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
 
       try {
+        // 1. Créer le compte Auth
         const { data: authData, error: authError } = await supabase.auth.signUp({
           email: email,
           password: mdp,
@@ -233,20 +299,51 @@
         if (authError) throw authError;
         if (!authData.user) throw new Error("Erreur de création du compte.");
 
+        const userId = authData.user.id;
+
+        // 2. Uploader les fichiers dans Supabase Storage
+        const fichiers = {
+          patron: document.getElementById('file-patron').files[0],
+          boutique: document.getElementById('file-boutique').files[0],
+          cni: document.getElementById('file-cni').files[0],
+          impots: document.getElementById('file-impots').files[0]
+        };
+
+        const urls = {};
+
+        for (const [nom, fichier] of Object.entries(fichiers)) {
+          if (!fichier) throw new Error("Le fichier " + nom + " est manquant.");
+          const chemin = `${userId}/${nom}-${Date.now()}-${fichier.name}`;
+          const { data: uploadData, error: uploadError } = await supabase.storage
+            .from('verifications')
+            .upload(chemin, fichier, { cacheControl: '3600', upsert: false });
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabase.storage
+            .from('verifications')
+            .getPublicUrl(chemin);
+          
+          urls[nom] = urlData.publicUrl;
+        }
+
+        // 3. Créer la boutique avec les URLs des vérifications
         const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
         const { error: boutError } = await supabase.from('boutiques').insert({
-          proprietaire: authData.user.id,
+          proprietaire: userId,
           slug: slug,
           nom: boutiqueNom,
           lieu: lieu,
           whatsapp: numero,
-          theme: categorie
+          theme: categorie,
+          verifications: urls,
+          valide: false
         });
 
         if (boutError) throw boutError;
 
-        alert("🎉 Compte et boutique créés avec succès !");
-        window.location.href = "tableau.html";
+        alert("🎉 Compte et boutique créés ! Ta boutique est en attente de validation par l'administrateur.");
+        window.location.href = "index.html";
 
       } catch (err) {
         erreurEl.textContent = "Erreur : " + err.message;
