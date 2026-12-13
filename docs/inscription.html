@@ -3,42 +3,370 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12372a">
-<title>Créer ma boutique</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>Inscription - Vitrino</title>
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    line-height: 1.5;
+    padding: 40px 20px;
+  }
+  .conteneur { max-width: 480px; margin: 0 auto; }
+  
+  /* En-tête */
+  .entete { text-align: center; margin-bottom: 32px; }
+  .logo { 
+    display: inline-flex; align-items: center; gap: 10px; 
+    text-decoration: none; margin-bottom: 20px;
+  }
+  .logo-v {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #f97316, #fbbf24);
+    color: #0f172a; font-weight: 900; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-texte { font-size: 22px; font-weight: 800; color: #0f172a; }
+  h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .sous-titre { color: #64748b; font-size: 15px; }
+  
+  /* Formulaire */
+  .carte {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 28px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  }
+  .section { margin-bottom: 28px; }
+  .section h2 {
+    font-size: 16px; font-weight: 800;
+    color: #f97316; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .champ { margin-bottom: 20px; }
+  .champ label {
+    display: block; font-size: 14px;
+    font-weight: 600; margin-bottom: 8px; color: #0f172a;
+  }
+  .champ input, .champ select, .champ textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #f8fafc;
+    transition: all 0.2s;
+  }
+  .champ input:focus, .champ select:focus, .champ textarea:focus {
+    outline: none;
+    border-color: #f97316;
+    background: #fff;
+  }
+  .champ .aide {
+    display: block;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 6px;
+  }
+  
+  /* Upload */
+  .upload {
+    position: relative;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f8fafc;
+  }
+  .upload:hover { border-color: #f97316; background: #fff7ed; }
+  .upload input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+  .upload .icone { font-size: 32px; margin-bottom: 8px; }
+  .upload .texte { font-size: 14px; font-weight: 600; color: #f97316; }
+  .upload .sous-texte { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .apercu { margin-top: 12px; text-align: center; }
+  .apercu img {
+    max-width: 100px; max-height: 100px;
+    border-radius: 8px; border: 2px solid #f97316;
+    object-fit: cover;
+  }
+  .apercu .fichier {
+    font-size: 13px; color: #f97316; font-weight: 600;
+    padding: 8px; background: #fff7ed; border-radius: 8px;
+    display: inline-block;
+  }
+  
+  /* Bouton */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #f97316, #fbbf24);
+    color: #0f172a;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  
+  /* Erreur */
+  .erreur {
+    color: #dc2626; font-size: 14px;
+    margin-bottom: 16px; padding: 12px;
+    background: #fee2e2; border-radius: 10px;
+    display: none;
+  }
+  
+  /* Lien */
+  .lien-bas { text-align: center; margin-top: 24px; font-size: 14px; color: #64748b; }
+  .lien-bas a { color: #f97316; font-weight: 700; text-decoration: none; }
+</style>
 </head>
 <body>
-<header class="haut"><a class="marque" href="index.html"><img src="img/logo.svg" alt="">Vitrino</a><a href="connexion.html">Se connecter</a></header>
-<main>
-<h1>Ouvre ta boutique.</h1>
-<form id="f">
-  <label>Nom de la boutique<input name="nom" required maxlength="40"></label>
-  <label>Ville, quartier<input name="lieu" required maxlength="60"></label>
-  <label>Numéro WhatsApp avec l'indicatif<input name="tel" type="tel" required placeholder="+229 01 00 00 00 00"></label>
-  <label>Mot de passe (6 caractères au moins)<input name="mdp" type="password" required minlength="6"></label>
-  <button class="btn">Créer ma boutique</button>
-</form>
-</main>
-<script src="js/config.js"></script>
-<script src="js/commun.js"></script>
+<div class="conteneur">
+  <div class="entete">
+    <a class="logo" href="index.html">
+      <span class="logo-v">V</span>
+      <span class="logo-texte">Vitrino</span>
+    </a>
+    <h1>Ouvre ta boutique</h1>
+    <p class="sous-titre">Remplis ce formulaire pour commencer à vendre.</p>
+  </div>
+
+  <div class="carte">
+    <form id="form-inscription">
+      <!-- Section 1 -->
+      <div class="section">
+        <h2>👤 Ton compte</h2>
+        <div class="champ">
+          <label>Nom complet *</label>
+          <input type="text" id="nom" placeholder="Ex: Fatou Dossou" required>
+        </div>
+        <div class="champ">
+          <label>Numéro WhatsApp *</label>
+          <input type="tel" id="numero" placeholder="Ex: +229 01 97 00 00 00" required>
+          <span class="aide">Servira aux clients pour te contacter.</span>
+        </div>
+        <div class="champ">
+          <label>Âge *</label>
+          <input type="number" id="age" placeholder="Ex: 25" min="16" required>
+        </div>
+        <div class="champ">
+          <label>Mot de passe *</label>
+          <input type="password" id="mdp" placeholder="Au moins 6 caractères" minlength="6" required>
+        </div>
+        <div class="champ">
+          <label>Confirmer le mot de passe *</label>
+          <input type="password" id="mdp2" placeholder="Répète le mot de passe" required>
+        </div>
+      </div>
+
+      <!-- Section 2 -->
+      <div class="section">
+        <h2>🏪 Ta boutique</h2>
+        <div class="champ">
+          <label>Nom de la boutique *</label>
+          <input type="text" id="boutique-nom" placeholder="Ex: Chez Fatou" required>
+        </div>
+        <div class="champ">
+          <label>Lieu (ville / quartier) *</label>
+          <input type="text" id="lieu" placeholder="Ex: Cotonou, Akpakpa" required>
+        </div>
+        <div class="champ">
+          <label>Catégorie *</label>
+          <select id="categorie" required>
+            <option value="">Choisir...</option>
+            <option value="mode">👗 Mode & Vêtements</option>
+            <option value="electronique">📱 Électronique</option>
+            <option value="beaute">💄 Beauté</option>
+            <option value="maison">🏠 Maison</option>
+            <option value="alimentation">🍲 Alimentation</option>
+            <option value="services">💼 Services</option>
+            <option value="autre">📦 Autre</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label>Description (optionnel)</label>
+          <textarea id="description" rows="3" placeholder="Décris ce que tu vends..."></textarea>
+        </div>
+      </div>
+
+      <!-- Section 3 -->
+      <div class="section">
+        <h2>🔒 Vérification (anti-arnaque)</h2>
+        <p style="font-size: 13px; color: #64748b; margin-bottom: 20px; line-height: 1.6;">
+          Pour protéger les clients, nous vérifions chaque boutique. Documents confidentiels.
+        </p>
+        
+        <div class="champ">
+          <label>📸 Photo du patron (selfie) *</label>
+          <div class="upload">
+            <input type="file" id="file-patron" accept="image/*" required>
+            <div class="icone">🤳</div>
+            <div class="texte">Ajouter une photo</div>
+            <div class="sous-texte">JPG, PNG (max 5 Mo)</div>
+          </div>
+          <div class="apercu" id="apercu-patron"></div>
+        </div>
+        
+        <div class="champ">
+          <label>🏪 Photo de la boutique *</label>
+          <div class="upload">
+            <input type="file" id="file-boutique" accept="image/*" required>
+            <div class="icone">🏬</div>
+            <div class="texte">Ajouter une photo</div>
+            <div class="sous-texte">On doit voir la devanture</div>
+          </div>
+          <div class="apercu" id="apercu-boutique"></div>
+        </div>
+        
+        <div class="champ">
+          <label>🪪 Carte d'identité *</label>
+          <div class="upload">
+            <input type="file" id="file-cni" accept="image/*" required>
+            <div class="icone">🪪</div>
+            <div class="texte">Ajouter une photo</div>
+            <div class="sous-texte">Recto ou recto-verso</div>
+          </div>
+          <div class="apercu" id="apercu-cni"></div>
+        </div>
+        
+        <div class="champ">
+          <label>📄 Justificatif d'impôts *</label>
+          <div class="upload">
+            <input type="file" id="file-impots" accept="image/*,application/pdf" required>
+            <div class="icone">📄</div>
+            <div class="texte">Ajouter un document</div>
+            <div class="sous-texte">Photo ou PDF (max 5 Mo)</div>
+          </div>
+          <div class="apercu" id="apercu-impots"></div>
+        </div>
+      </div>
+
+      <div id="erreur" class="erreur"></div>
+      <button type="submit" class="btn" id="btn-submit">🚀 Créer ma boutique</button>
+    </form>
+
+    <div class="lien-bas">
+      Déjà un compte ? <a href="connexion.html">Se connecter</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-porte();
-$('#f').onsubmit = async e => {
+const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function apercu(inputId, apercuId) {
+  const input = document.getElementById(inputId);
+  const el = document.getElementById(apercuId);
+  input.addEventListener('change', function() {
+    el.innerHTML = "";
+    if (this.files && this.files[0]) {
+      const f = this.files[0];
+      if (f.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(f);
+        el.appendChild(img);
+      } else {
+        const p = document.createElement('div');
+        p.className = 'fichier';
+        p.textContent = '📄 ' + f.name;
+        el.appendChild(p);
+      }
+    }
+  });
+}
+apercu('file-patron', 'apercu-patron');
+apercu('file-boutique', 'apercu-boutique');
+apercu('file-cni', 'apercu-cni');
+apercu('file-impots', 'apercu-impots');
+
+document.getElementById('form-inscription').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f=e.target, b=f.querySelector('button'), tel=numero(f.tel.value);
-  if(tel.length<10) return dire('Numéro incomplet : ajoute l’indicatif du pays.');
-  b.disabled=true;
-  try{
-    const {data,error}=await sb.auth.signUp({email:email(tel),password:f.mdp.value});
-    if(error) throw error;
-    if(!data.session) throw new Error('Désactive « Confirm email » dans Supabase.');
-    await creerBoutique(data.user.id,{nom:f.nom.value.trim(),lieu:f.lieu.value.trim(),whatsapp:tel});
-    location.href='tableau.html';
-  }catch(err){dire(err.message);b.disabled=false}
-};
+  const erreurEl = document.getElementById('erreur');
+  const btn = document.getElementById('btn-submit');
+  erreurEl.style.display = 'none';
+
+  const nom = document.getElementById('nom').value.trim();
+  const numero = document.getElementById('numero').value.trim();
+  const age = parseInt(document.getElementById('age').value);
+  const mdp = document.getElementById('mdp').value;
+  const mdp2 = document.getElementById('mdp2').value;
+  const boutiqueNom = document.getElementById('boutique-nom').value.trim();
+  const lieu = document.getElementById('lieu').value.trim();
+  const categorie = document.getElementById('categorie').value;
+  const description = document.getElementById('description').value.trim();
+
+  function erreur(msg) {
+    erreurEl.textContent = msg;
+    erreurEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = "🚀 Créer ma boutique";
+    window.scrollTo(0, 0);
+  }
+
+  if (age < 16) return erreur("Tu dois avoir au moins 16 ans.");
+  if (mdp !== mdp2) return erreur("Les mots de passe ne correspondent pas.");
+  if (mdp.length < 6) return erreur("Le mot de passe doit faire au moins 6 caractères.");
+
+  const fichiers = {
+    patron: document.getElementById('file-patron').files[0],
+    boutique: document.getElementById('file-boutique').files[0],
+    cni: document.getElementById('file-cni').files[0],
+    impots: document.getElementById('file-impots').files[0]
+  };
+  for (const [n, f] of Object.entries(fichiers)) {
+    if (!f) return erreur("Le fichier '" + n + "' est obligatoire.");
+    if (f.size > 5 * 1024 * 1024) return erreur("Le fichier '" + n + "' dépasse 5 Mo.");
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Envoi en cours...";
+
+  try {
+    const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
+    const { data, error } = await supabase.auth.signUp({ email, password: mdp });
+    if (error) throw error;
+    
+    btn.textContent = "⏳ Upload des photos...";
+    const urls = {};
+    for (const [n, f] of Object.entries(fichiers)) {
+      const chemin = data.user.id + "/" + n + "-" + Date.now() + "-" + f.name;
+      const { error: upErr } = await supabase.storage.from('verifications').upload(chemin, f);
+      if (upErr) throw upErr;
+      const { data: urlData } = supabase.storage.from('verifications').getPublicUrl(chemin);
+      urls[n] = urlData.publicUrl;
+    }
+    
+    btn.textContent = "⏳ Création de la boutique...";
+    const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+    const { error: bErr } = await supabase.from('boutiques').insert({
+      proprietaire: data.user.id, slug, nom: boutiqueNom, lieu,
+      whatsapp: numero, theme: categorie, description,
+      verifications: urls, valide: false
+    });
+    if (bErr) throw bErr;
+    
+    alert("🎉 Compte créé ! Ta boutique est en attente de validation.");
+    window.location.href = "index.html";
+  } catch (err) {
+    erreur("Erreur : " + err.message);
+  }
+});
 </script>
-</body></html>
+</body>
+</html>

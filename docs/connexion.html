@@ -3,35 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12372a">
-<title>Connexion</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>Connexion - Vitrino</title>
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    line-height: 1.5;
+    padding: 40px 20px;
+  }
+  .conteneur { max-width: 420px; margin: 0 auto; }
+  .entete { text-align: center; margin-bottom: 32px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 20px; }
+  .logo-v {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #f97316, #fbbf24);
+    color: #0f172a; font-weight: 900; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-texte { font-size: 22px; font-weight: 800; color: #0f172a; }
+  h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .sous-titre { color: #64748b; font-size: 15px; }
+  
+  .carte {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 28px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  }
+  .champ { margin-bottom: 20px; }
+  .champ label {
+    display: block; font-size: 14px;
+    font-weight: 600; margin-bottom: 8px; color: #0f172a;
+  }
+  .champ input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #f8fafc;
+    transition: all 0.2s;
+  }
+  .champ input:focus {
+    outline: none;
+    border-color: #f97316;
+    background: #fff;
+  }
+  .btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #f97316, #fbbf24);
+    color: #0f172a;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .erreur {
+    color: #dc2626; font-size: 14px;
+    margin-bottom: 16px; padding: 12px;
+    background: #fee2e2; border-radius: 10px;
+    display: none;
+  }
+  .lien-bas { text-align: center; margin-top: 24px; font-size: 14px; color: #64748b; }
+  .lien-bas a { color: #f97316; font-weight: 700; text-decoration: none; }
+</style>
 </head>
 <body>
-<header class="haut"><a class="marque" href="index.html"><img src="img/logo.svg" alt="">Vitrino</a></header>
-<main>
-<h1>Content de te revoir.</h1>
-<form id="f">
-  <label>Numéro WhatsApp<input name="tel" type="tel" required placeholder="+229 01 00 00 00 00"></label>
-  <label>Mot de passe<input name="mdp" type="password" required></label>
-  <button class="btn">Se connecter</button>
-</form>
-<a class="btn vide" href="inscription.html">Créer ma boutique</a>
-</main>
-<script src="js/config.js"></script>
-<script src="js/commun.js"></script>
+<div class="conteneur">
+  <div class="entete">
+    <a class="logo" href="index.html">
+      <span class="logo-v">V</span>
+      <span class="logo-texte">Vitrino</span>
+    </a>
+    <h1>Se connecter</h1>
+    <p class="sous-titre">Accède à ta boutique.</p>
+  </div>
+
+  <div class="carte">
+    <form id="form-connexion">
+      <div class="champ">
+        <label>Numéro WhatsApp</label>
+        <input type="tel" id="numero" placeholder="+229 01 97 00 00 00" required>
+      </div>
+      <div class="champ">
+        <label>Mot de passe</label>
+        <input type="password" id="mdp" placeholder="Ton mot de passe" required>
+      </div>
+      <div id="erreur" class="erreur"></div>
+      <button type="submit" class="btn">Se connecter</button>
+    </form>
+    <div class="lien-bas">
+      Pas de compte ? <a href="inscription.html">S'inscrire</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-sb.auth.getSession().then(({data})=>{if(data.session)location.replace('tableau.html')});
-$('#f').onsubmit = async e => {
+const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById('form-connexion').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f=e.target;
-  const {error}=await sb.auth.signInWithPassword({email:email(f.tel.value),password:f.mdp.value});
-  if(error) return dire('Numéro ou mot de passe incorrect.');
-  location.href='tableau.html';
-};
+  const erreurEl = document.getElementById('erreur');
+  erreurEl.style.display = 'none';
+  const numero = document.getElementById('numero').value.trim();
+  const mdp = document.getElementById('mdp').value;
+  const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email, password: mdp });
+    if (error) throw error;
+    window.location.href = "tableau.html";
+  } catch (err) {
+    erreurEl.textContent = "Numéro ou mot de passe incorrect.";
+    erreurEl.style.display = 'block';
+  }
+});
 </script>
-</body></html>
+</body>
+</html>
