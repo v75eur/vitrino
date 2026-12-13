@@ -7,109 +7,37 @@
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  .form-container {
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 40px 20px 60px;
-  }
-  .form-header {
-    text-align: center;
-    margin-bottom: 32px;
-  }
-  .form-header h1 {
-    font-size: 28px;
-    letter-spacing: -0.5px;
-    margin-bottom: 8px;
-  }
-  .form-header p {
-    color: #66637a;
-    font-size: 15px;
-  }
-  .form-card {
-    background: #fff;
-    border-radius: 20px;
-    padding: 28px 24px;
-    box-shadow: 0 10px 40px rgba(91, 61, 245, 0.08);
-  }
-  .form-section {
-    margin-bottom: 28px;
-  }
-  .form-section h2 {
-    font-size: 16px;
-    font-weight: 700;
-    color: #5b3df5;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .champ {
-    margin-bottom: 16px;
-  }
-  .champ label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: #15132b;
-  }
-  .champ input, .champ select, .champ textarea {
-    width: 100%;
-    padding: 14px;
-    border: 2px solid #e9e6fb;
-    border-radius: 12px;
-    font-size: 16px;
-    font-family: inherit;
-    background: #fafafa;
-    transition: border 0.2s, background 0.2s;
-  }
-  .champ input:focus, .champ select:focus, .champ textarea:focus {
-    outline: none;
-    border-color: #5b3df5;
-    background: #fff;
-  }
-  .champ .aide {
-    font-size: 12px;
-    color: #999;
-    margin-top: 4px;
-    display: block;
-  }
-  .btn-submit {
-    width: 100%;
-    padding: 16px;
-    background: #5b3df5;
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.2s;
-    margin-top: 8px;
-  }
-  .btn-submit:active {
-    transform: scale(0.97);
-  }
-  .erreur {
-    color: #e53e3e;
-    font-size: 14px;
-    margin-bottom: 16px;
-    display: none;
-    padding: 12px;
-    background: #fde4e4;
-    border-radius: 10px;
-  }
-  .lien-connexion {
-    text-align: center;
-    margin-top: 24px;
-    font-size: 14px;
-    color: #66637a;
-  }
-  .lien-connexion a {
-    color: #5b3df5;
-    font-weight: 700;
-    text-decoration: none;
-  }
+  .form-container { max-width: 480px; margin: 0 auto; padding: 40px 20px 60px; }
+  .form-header { text-align: center; margin-bottom: 32px; }
+  .form-header h1 { font-size: 28px; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .form-header p { color: #66637a; font-size: 15px; }
+  .form-card { background: #fff; border-radius: 20px; padding: 28px 24px; box-shadow: 0 10px 40px rgba(91, 61, 245, 0.08); }
+  .form-section { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f5; }
+  .form-section:last-of-type { border-bottom: none; }
+  .form-section h2 { font-size: 16px; font-weight: 700; color: #5b3df5; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .champ { margin-bottom: 16px; }
+  .champ label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #15132b; }
+  .champ input, .champ select, .champ textarea { width: 100%; padding: 14px; border: 2px solid #e9e6fb; border-radius: 12px; font-size: 16px; font-family: inherit; background: #fafafa; transition: border 0.2s, background 0.2s; }
+  .champ input:focus, .champ select:focus, .champ textarea:focus { outline: none; border-color: #5b3df5; background: #fff; }
+  .champ .aide { font-size: 12px; color: #999; margin-top: 4px; display: block; }
+  
+  /* Upload de fichiers */
+  .upload-zone { border: 2px dashed #d0cce8; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: #fafafa; position: relative; overflow: hidden; }
+  .upload-zone:hover { border-color: #5b3df5; background: #f7f6ff; }
+  .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-zone .icone { font-size: 32px; margin-bottom: 8px; }
+  .upload-zone .texte { font-size: 14px; font-weight: 600; color: #5b3df5; }
+  .upload-zone .sous-texte { font-size: 12px; color: #999; margin-top: 4px; }
+  .apercu { margin-top: 10px; text-align: center; }
+  .apercu img { max-width: 120px; max-height: 120px; border-radius: 8px; border: 2px solid #5b3df5; object-fit: cover; }
+  .apercu .fichier { font-size: 13px; color: #5b3df5; font-weight: 600; padding: 8px; background: #f0f0ff; border-radius: 8px; display: inline-block; }
+
+  .btn-submit { width: 100%; padding: 16px; background: #5b3df5; color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.2s; margin-top: 8px; }
+  .btn-submit:active { transform: scale(0.97); }
+  .btn-submit:disabled { opacity: 0.5; cursor: wait; }
+  .erreur { color: #e53e3e; font-size: 14px; margin-bottom: 16px; display: none; padding: 12px; background: #fde4e4; border-radius: 10px; }
+  .lien-connexion { text-align: center; margin-top: 24px; font-size: 14px; color: #66637a; }
+  .lien-connexion a { color: #5b3df5; font-weight: 700; text-decoration: none; }
 </style>
 </head>
 <body style="background: #f7f6ff; font-family: system-ui, -apple-system, Roboto, sans-serif;">
@@ -129,41 +57,18 @@
       <!-- Section 1 : Compte -->
       <div class="form-section">
         <h2>👤 Ton compte</h2>
-        <div class="champ">
-          <label>Nom complet *</label>
-          <input type="text" id="nom" placeholder="Ex: Fatou Dossou" required>
-        </div>
-        <div class="champ">
-          <label>Numéro WhatsApp *</label>
-          <input type="tel" id="numero" placeholder="Ex: +229 01 97 00 00 00" required>
-          <span class="aide">Ce numéro servira aux clients pour te contacter.</span>
-        </div>
-        <div class="champ">
-          <label>Âge *</label>
-          <input type="number" id="age" placeholder="Ex: 25" min="16" required>
-          <span class="aide">Tu dois avoir au moins 16 ans.</span>
-        </div>
-        <div class="champ">
-          <label>Mot de passe *</label>
-          <input type="password" id="mdp" placeholder="Au moins 6 caractères" minlength="6" required>
-        </div>
-        <div class="champ">
-          <label>Confirmer le mot de passe *</label>
-          <input type="password" id="mdp2" placeholder="Répète le mot de passe" required>
-        </div>
+        <div class="champ"><label>Nom complet *</label><input type="text" id="nom" placeholder="Ex: Fatou Dossou" required></div>
+        <div class="champ"><label>Numéro WhatsApp *</label><input type="tel" id="numero" placeholder="Ex: +229 01 97 00 00 00" required><span class="aide">Ce numéro servira aux clients pour te contacter.</span></div>
+        <div class="champ"><label>Âge *</label><input type="number" id="age" placeholder="Ex: 25" min="16" required><span class="aide">Tu dois avoir au moins 16 ans.</span></div>
+        <div class="champ"><label>Mot de passe *</label><input type="password" id="mdp" placeholder="Au moins 6 caractères" minlength="6" required></div>
+        <div class="champ"><label>Confirmer le mot de passe *</label><input type="password" id="mdp2" placeholder="Répète le mot de passe" required></div>
       </div>
 
       <!-- Section 2 : Boutique -->
       <div class="form-section">
         <h2>🏪 Ta boutique</h2>
-        <div class="champ">
-          <label>Nom de la boutique *</label>
-          <input type="text" id="boutique-nom" placeholder="Ex: Chez Fatou, Awa Style..." required>
-        </div>
-        <div class="champ">
-          <label>Lieu (ville / quartier) *</label>
-          <input type="text" id="lieu" placeholder="Ex: Cotonou, Akpakpa" required>
-        </div>
+        <div class="champ"><label>Nom de la boutique *</label><input type="text" id="boutique-nom" placeholder="Ex: Chez Fatou, Awa Style..." required></div>
+        <div class="champ"><label>Lieu (ville / quartier) *</label><input type="text" id="lieu" placeholder="Ex: Cotonou, Akpakpa" required></div>
         <div class="champ">
           <label>Catégorie *</label>
           <select id="categorie" required>
@@ -177,15 +82,64 @@
             <option value="autre">📦 Autre</option>
           </select>
         </div>
+        <div class="champ"><label>Description (optionnel)</label><textarea id="description" rows="3" placeholder="Décris ce que tu vends..."></textarea></div>
+      </div>
+
+      <!-- Section 3 : Vérification -->
+      <div class="form-section">
+        <h2>🔒 Vérification (anti-arnaque)</h2>
+        <p style="font-size: 13px; color: #666; margin-bottom: 16px; line-height: 1.5;">
+          Pour protéger les clients et valider ta boutique, nous avons besoin de vérifier ton identité et ton activité. Ces documents restent <b>confidentiels</b> et ne sont vus que par l'administrateur.
+        </p>
+
         <div class="champ">
-          <label>Description (optionnel)</label>
-          <textarea id="description" rows="3" placeholder="Décris en quelques mots ce que tu vends..."></textarea>
+          <label>📸 Photo du patron (selfie) *</label>
+          <div class="upload-zone">
+            <input type="file" id="file-patron" accept="image/*" required>
+            <div class="icone">🤳</div>
+            <div class="texte">Ajouter une photo de toi</div>
+            <div class="sous-texte">Format JPG, PNG (max 5 Mo)</div>
+          </div>
+          <div class="apercu" id="apercu-patron"></div>
+        </div>
+
+        <div class="champ">
+          <label>🏪 Photo de la boutique (devanture) *</label>
+          <div class="upload-zone">
+            <input type="file" id="file-boutique" accept="image/*" required>
+            <div class="icone">🏬</div>
+            <div class="texte">Ajouter une photo de la boutique</div>
+            <div class="sous-texte">On doit voir l'enseigne ou la devanture</div>
+          </div>
+          <div class="apercu" id="apercu-boutique"></div>
+        </div>
+
+        <div class="champ">
+          <label>🪪 Carte d'identité *</label>
+          <div class="upload-zone">
+            <input type="file" id="file-cni" accept="image/*" required>
+            <div class="icone">🪪</div>
+            <div class="texte">Ajouter une photo de ta CNI</div>
+            <div class="sous-texte">Recto ou recto-verso</div>
+          </div>
+          <div class="apercu" id="apercu-cni"></div>
+        </div>
+
+        <div class="champ">
+          <label>📄 Justificatif d'impôts *</label>
+          <div class="upload-zone">
+            <input type="file" id="file-impots" accept="image/*,application/pdf" required>
+            <div class="icone">📄</div>
+            <div class="texte">Ajouter une preuve de paiement d'impôts</div>
+            <div class="sous-texte">Photo ou PDF (max 5 Mo)</div>
+          </div>
+          <div class="apercu" id="apercu-impots"></div>
         </div>
       </div>
 
       <div id="erreur" class="erreur"></div>
 
-      <button type="submit" class="btn-submit">🚀 Créer ma boutique</button>
+      <button type="submit" class="btn-submit" id="btn-submit">🚀 Créer ma boutique</button>
     </form>
 
     <div class="lien-connexion">
@@ -199,9 +153,36 @@ const SUPABASE_URL = "https://cityktxmeimuuuubqpjn.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpdHlrdHhtZWltdXV1dWJxcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2MDk4NzIsImV4cCI6MjA4MTE4NTg3Mn0.3Y6q7xJ8mN2vK5pL9wR4tF1sD0gH3jB6cA8eI7oM5nU";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Aperçu des fichiers
+function afficherApercu(inputId, apercuId) {
+  const input = document.getElementById(inputId);
+  const apercu = document.getElementById(apercuId);
+  input.addEventListener('change', function() {
+    apercu.innerHTML = "";
+    if (this.files && this.files[0]) {
+      const fichier = this.files[0];
+      if (fichier.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(fichier);
+        apercu.appendChild(img);
+      } else {
+        const p = document.createElement('div');
+        p.className = 'fichier';
+        p.textContent = '📄 ' + fichier.name;
+        apercu.appendChild(p);
+      }
+    }
+  });
+}
+afficherApercu('file-patron', 'apercu-patron');
+afficherApercu('file-boutique', 'apercu-boutique');
+afficherApercu('file-cni', 'apercu-cni');
+afficherApercu('file-impots', 'apercu-impots');
+
 document.getElementById('form-inscription').addEventListener('submit', async (e) => {
   e.preventDefault();
   const erreurEl = document.getElementById('erreur');
+  const btn = document.getElementById('btn-submit');
   erreurEl.style.display = 'none';
 
   const nom = document.getElementById('nom').value.trim();
@@ -214,54 +195,73 @@ document.getElementById('form-inscription').addEventListener('submit', async (e)
   const categorie = document.getElementById('categorie').value;
   const description = document.getElementById('description').value.trim();
 
-  if (age < 16) {
-    erreurEl.textContent = "Tu dois avoir au moins 16 ans.";
-    erreurEl.style.display = 'block';
-    return;
-  }
-  if (mdp !== mdp2) {
-    erreurEl.textContent = "Les mots de passe ne correspondent pas.";
-    erreurEl.style.display = 'block';
-    return;
-  }
-  if (mdp.length < 6) {
-    erreurEl.textContent = "Le mot de passe doit faire au moins 6 caractères.";
-    erreurEl.style.display = 'block';
-    return;
+  // Validation
+  if (age < 16) return afficherErreur("Tu dois avoir au moins 16 ans.");
+  if (mdp !== mdp2) return afficherErreur("Les mots de passe ne correspondent pas.");
+  if (mdp.length < 6) return afficherErreur("Le mot de passe doit faire au moins 6 caractères.");
+
+  // Vérifier que les 4 fichiers sont là
+  const fichiers = {
+    patron: document.getElementById('file-patron').files[0],
+    boutique: document.getElementById('file-boutique').files[0],
+    cni: document.getElementById('file-cni').files[0],
+    impots: document.getElementById('file-impots').files[0]
+  };
+
+  for (const [nom, f] of Object.entries(fichiers)) {
+    if (!f) return afficherErreur("Le fichier '" + nom + "' est obligatoire.");
+    if (f.size > 5 * 1024 * 1024) return afficherErreur("Le fichier '" + nom + "' dépasse 5 Mo.");
   }
 
-  const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
+  function afficherErreur(msg) {
+    erreurEl.textContent = msg;
+    erreurEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = "🚀 Créer ma boutique";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Envoi en cours...";
 
   try {
+    // 1. Créer le compte
+    const email = numero.replace(/[^0-9]/g, '') + "@vitrino.app";
     const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: email,
-      password: mdp,
+      email: email, password: mdp,
       options: { data: { nom: nom, telephone: numero, age: age } }
     });
-
     if (authError) throw authError;
     if (!authData.user) throw new Error("Erreur de création du compte.");
 
+    const userId = authData.user.id;
+
+    // 2. Uploader les fichiers
+    btn.textContent = "⏳ Upload des photos...";
+    const urls = {};
+    for (const [nomFichier, fichier] of Object.entries(fichiers)) {
+      const chemin = userId + "/" + nomFichier + "-" + Date.now() + "-" + fichier.name;
+      const { error: uploadError } = await supabase.storage.from('verifications').upload(chemin, fichier);
+      if (uploadError) throw uploadError;
+      const { data: urlData } = supabase.storage.from('verifications').getPublicUrl(chemin);
+      urls[nomFichier] = urlData.publicUrl;
+    }
+
+    // 3. Créer la boutique
+    btn.textContent = "⏳ Création de la boutique...";
     const slug = boutiqueNom.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
     const { error: boutError } = await supabase.from('boutiques').insert({
-      proprietaire: authData.user.id,
-      slug: slug,
-      nom: boutiqueNom,
-      lieu: lieu,
-      whatsapp: numero,
-      theme: categorie,
-      description: description,
-      valide: false
+      proprietaire: userId, slug: slug, nom: boutiqueNom, lieu: lieu,
+      whatsapp: numero, theme: categorie, description: description,
+      verifications: urls, valide: false
     });
-
     if (boutError) throw boutError;
 
-    alert("🎉 Compte et boutique créés ! Ta boutique est en attente de validation.");
+    alert("🎉 Compte créé ! Ta boutique est en attente de validation par l'administrateur.\n\nTu recevras une notification dès qu'elle sera validée.");
     window.location.href = "index.html";
 
   } catch (err) {
-    erreurEl.textContent = "Erreur : " + err.message;
-    erreurEl.style.display = 'block';
+    afficherErreur("Erreur : " + err.message);
     console.error(err);
   }
 });
