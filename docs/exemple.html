@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Liensh@p - Boutique exemple</title>
+<title>Linksh@p - Boutique exemple</title>
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
@@ -48,8 +48,8 @@
 <body>
   <header>
     <a class="logo-container" href="index.html">
-      <img src="img/logo.svg" alt="Logo Liensh@p">
-      <span class="logo-texte">Liensh@p</span>
+      <img src="img/logo.svg" alt="Logo Linksh@p">
+      <span class="logo-texte">Linksh@p</span>
     </a>
     <a href="index.html" class="lien-connexion">← Retour</a>
   </header>
@@ -142,7 +142,7 @@
     <a href="https://wa.me/22997000000" target="_blank" class="numero">+229 97 00 00 00</a>
   </div>
 
-  <footer><p>&copy; 2026 Liensh@p</p></footer>
+  <footer><p>&copy; 2026 Linksh@p</p></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -167,7 +167,7 @@
 
     async function partagerBoutique() {
       if (navigator.share) {
-        try { await navigator.share({ title: 'Chez Awa - Liensh@p', url: location.href }); } catch(e) {}
+        try { await navigator.share({ title: 'Chez Awa - Linksh@p', url: location.href }); } catch(e) {}
       } else { copierLien(); }
     }
     window.partagerBoutique = partagerBoutique;
@@ -250,7 +250,7 @@
         const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff', scale: 2 });
         canvas.toBlob(blob => {
           const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = 'liensh-location.png'; a.click();
+          const a = document.createElement('a'); a.href = url; a.download = 'linksh-location.png'; a.click();
           URL.revokeObjectURL(url);
           statut.textContent = "Image enregistrée !";
         }, 'image/png');
@@ -265,15 +265,15 @@
       try {
         const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff', scale: 2 });
         canvas.toBlob(async blob => {
-          const file = new File([blob], 'liensh-location.png', { type: 'image/png' });
+          const file = new File([blob], 'linksh-location.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
-              await navigator.share({ files: [file], title: 'Localisation Liensh@p', text: 'Chez Awa à Cotonou' });
+              await navigator.share({ files: [file], title: 'Localisation Linksh@p', text: 'Chez Awa à Cotonou' });
               statut.textContent = "Partagé !";
             } catch (err) { if (err.name !== 'AbortError') statut.textContent = "Partage annulé."; }
           } else {
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = 'liensh-location.png'; a.click();
+            const a = document.createElement('a'); a.href = url; a.download = 'linksh-location.png'; a.click();
             URL.revokeObjectURL(url);
             statut.textContent = "Partage non supporté, image téléchargée.";
           }

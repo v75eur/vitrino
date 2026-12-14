@@ -1,20 +1,20 @@
 // ================= TRANSITION LIENSHP@ =================
 (function() {
   const overlay = document.createElement('div');
-  overlay.id = 'liensh-transition';
+  overlay.id = 'linksh-transition';
   overlay.innerHTML = `
     <style>
-      #liensh-transition { position: fixed; inset: 0; z-index: 99999; background: #fff;
+      #linksh-transition { position: fixed; inset: 0; z-index: 99999; background: #fff;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 16px; opacity: 0; visibility: hidden; pointer-events: none;
         transition: opacity 0.25s ease, visibility 0.25s ease; }
-      #liensh-transition.active { opacity: 1; visibility: visible; pointer-events: all; }
-      #liensh-transition img { width: 56px; height: 56px; animation: liensh-spin 0.9s linear infinite; }
-      #liensh-transition span { font-family: 'Inter', sans-serif; font-size: 19px; font-weight: 800; color: #15803d; letter-spacing: -0.5px; }
-      @keyframes liensh-spin { 100% { transform: rotate(360deg); } }
+      #linksh-transition.active { opacity: 1; visibility: visible; pointer-events: all; }
+      #linksh-transition img { width: 56px; height: 56px; animation: linksh-spin 0.9s linear infinite; }
+      #linksh-transition span { font-family: 'Inter', sans-serif; font-size: 19px; font-weight: 800; color: #15803d; letter-spacing: -0.5px; }
+      @keyframes linksh-spin { 100% { transform: rotate(360deg); } }
     </style>
     <img src="img/logo.svg" alt="Chargement">
-    <span>Liensh@p</span>
+    <span>Linksh@p</span>
   `;
   document.body.appendChild(overlay);
 

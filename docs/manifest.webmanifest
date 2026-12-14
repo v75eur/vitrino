@@ -1,6 +1,6 @@
 {
-  "name": "Liensh@p",
-  "short_name": "Liensh@p",
+  "name": "Linksh@p",
+  "short_name": "Linksh@p",
   "description": "Ta boutique en ligne, sans complication.",
   "start_url": "./index.html",
   "display": "standalone",
