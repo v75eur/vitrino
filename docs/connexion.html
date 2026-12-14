@@ -45,7 +45,7 @@
       btn.disabled = true; btn.textContent = "Connexion...";
       try {
         const numero = document.getElementById('numero').value.replace(/\D/g, '');
-        const email = numero + '@linkshp.app';
+        const email = numero + '@linkshp.com';
         const mdp = document.getElementById('mdp').value;
         const { error } = await window.sb.auth.signInWithPassword({ email, password: mdp });
         if (error) throw new Error(error.message);
