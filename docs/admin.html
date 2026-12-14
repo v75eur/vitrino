@@ -126,11 +126,7 @@
     </div>
 
     
-    <div class="carte" style="max-width:1200px; margin: 0 auto 20px;">
-      <h2 style="font-size:18px; margin-bottom:12px;">💾 Stockage Supabase</h2>
-      <div id="stockage-global" style="font-size:14px; color:var(--texte-clair); margin-bottom:16px;">Chargement...</div>
-      <div id="stockage-vendeurs"></div>
-    </div>
+    
     <div id="vendeurs-liste"></div>
   </div>
 
@@ -161,7 +157,7 @@
       if (data === true) {
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
-        chargerVendeurs(); chargerStockage();
+        chargerVendeurs();
       } else {
         erreurEl.textContent = "Mot de passe incorrect.";
         erreurEl.style.display = 'block';
@@ -321,13 +317,13 @@
       await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.approuver = approuver;
 
     async function refuser(id) {
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.refuser = refuser;
 
@@ -335,14 +331,14 @@
       await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.suspendre = suspendre;
 
     async function supprimer(id) {
       if (!confirm('Supprimer ce vendeur ?')) return;
       await window.sb.from('vendeurs').delete().eq('id', id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.supprimer = supprimer;
 
@@ -351,7 +347,7 @@
       await window.sb.from('vendeurs').update({ statut: 'bloque', bloque: true }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.bloquer = bloquer;
 
@@ -369,7 +365,7 @@
       }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.suspendreTemporairement = suspendreTemporairement;
 
@@ -383,7 +379,7 @@
       }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.reactiver = reactiver;
 
@@ -395,7 +391,7 @@
       const numero = prompt('Numéro WhatsApp :', v.numero);
       if (numero === null) return;
       await window.sb.from('vendeurs').update({ nom: nom.trim(), numero: numero.trim() }).eq('id', id);
-      chargerVendeurs(); chargerStockage();
+      chargerVendeurs();
     }
     window.modifierVendeur = modifierVendeur;
 
@@ -432,33 +428,7 @@
     }
     window.changerQuota = changerQuota;
 
-    async function chargerStockage() {
-      const globalEl = document.getElementById('stockage-global');
-      const listeEl = document.getElementById('stockage-vendeurs');
-      if (!window.sb) return;
-
-      // Stockage global (somme de tous les fichiers)
-      const { data: glob } = await window.sb.rpc('stockage_par_vendeur');
-      if (!glob) { globalEl.textContent = 'Erreur de chargement.'; return; }
-
-      const totalMo = glob.reduce((acc, v) => acc + parseFloat(v.total_mo || 0), 0);
-      const resteMo = Math.max(0, 1024 - totalMo);
-      globalEl.innerHTML = `Total utilisé : <strong>${totalMo.toFixed(2)} Mo</strong> / 1024 Mo (1 Go) · Reste : <strong>${resteMo.toFixed(2)} Mo</strong>`;
-
-      listeEl.innerHTML = glob.map(v => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--bordure); font-size:14px;">
-          <div><strong>${v.nom || 'Vendeur inconnu'}</strong></div>
-          <div style="text-align:right;">
-            <strong style="color:var(--primaire);">${v.total_mo} Mo</strong>
-            <div style="font-size:11px; color:var(--texte-clair);">
-              Selfie ${v.selfie_mo} · CIP ${v.cip_mo} · Devanture ${v.devanture_mo} · Produits ${v.produits_mo}
-            </div>
-          </div>
-        </div>
-      `).join('') || '<p style="color:var(--texte-clair);">Aucun fichier.</p>';
-    }
-    window.chargerStockage = chargerStockage;
-
+    
     function voirBoutique(slug) {
       if (!slug) return alert('Aucune boutique.');
       window.open('boutique.html?b=' + slug, '_blank');
