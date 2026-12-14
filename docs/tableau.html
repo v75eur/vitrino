@@ -7,149 +7,21 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
-<style>
-  .dashboard-container { max-width: 700px; margin: 0 auto; padding: 100px 20px 60px; }
-  .dashboard-header { text-align: center; margin-bottom: 32px; }
-  .dashboard-header h1 { font-size: 28px; font-weight: 800; }
-  .dashboard-header p { color: var(--texte-clair); font-size: 15px; }
-
-  .carte {
-    background: white; border: 1px solid var(--bordure); border-radius: var(--radius);
-    padding: 24px; margin-bottom: 20px; box-shadow: var(--ombre);
-  }
-  .carte h2 { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
-
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-  .stat-box { background: var(--fond-alt); padding: 16px; border-radius: 12px; text-align: center; }
-  .stat-box b { font-size: 28px; color: var(--primaire); display: block; }
-  .stat-box span { font-size: 12px; color: var(--texte-clair); }
-
-  .champ { margin-bottom: 16px; }
-  .champ label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-  .champ input, .champ select, .champ textarea {
-    width: 100%; padding: 12px 14px; border: 1px solid var(--bordure); border-radius: 10px;
-    font-size: 16px; font-family: inherit; background: var(--fond-alt);
-  }
-  .champ input:focus, .champ select:focus, .champ textarea:focus {
-    outline: none; border-color: var(--primaire); background: white;
-  }
-
-  .produits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-  .produit-mini { background: var(--fond-alt); border-radius: 12px; padding: 12px; text-align: center; }
-  .produit-mini img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
-  .produit-mini h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-  .produit-mini .prix { font-size: 15px; font-weight: 800; color: var(--primaire); }
-  .produit-mini .actions { display: flex; gap: 6px; margin-top: 8px; justify-content: center; }
-  .produit-mini button { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--bordure); background: white; cursor: pointer; }
-
-  .upload {
-    position: relative; border: 2px dashed var(--bordure); border-radius: 10px;
-    padding: 20px; text-align: center; cursor: pointer; background: var(--fond-alt);
-  }
-  .upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .upload .texte { font-size: 14px; font-weight: 600; color: var(--primaire); }
-
-  .erreur { color: #dc2626; font-size: 14px; margin-bottom: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; display: none; }
-  .succes { color: #15803d; font-size: 14px; margin-bottom: 16px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: none; }
-</style>
 </head>
 <body>
   <header>
     <a class="logo-container" href="index.html">
-      <img src="img/logo.svg" alt="Logo Liensh@p">
+      <img src="img/logo.svg" alt="Logo">
       <span class="logo-texte">Liensh@p</span>
     </a>
-    <a href="#" id="sortir" class="lien-connexion" onclick="alert('La déconnexion sera connectée à Supabase.'); return false;">Sortir</a>
+    <a href="#" class="lien-connexion">Sortir</a>
   </header>
-
-  <div class="dashboard-container">
-    <div class="dashboard-header">
-      <h1 id="titre">Ma boutique</h1>
-      <p id="etat">Chargement...</p>
+  <main>
+    <div class="carte">
+      <h2 style="font-size:20px; margin-bottom:8px;">Ma boutique</h2>
+      <p style="color:var(--texte-clair);">Le tableau de bord vendeur sera connecté à Supabase à l'étape suivante.</p>
     </div>
-
-    <div id="creation" class="carte" style="display:none;">
-      <h2>Créer ma boutique</h2>
-      <form id="fc">
-        <div class="champ"><label>Nom de la boutique *</label><input name="nom" required></div>
-        <div class="champ"><label>Ville, quartier *</label><input name="lieu" required></div>
-        <div class="champ"><label>Numéro WhatsApp *</label><input name="whatsapp" type="tel" required></div>
-        <button type="submit" class="btn btn-principal" style="width:100%;">Créer ma boutique</button>
-      </form>
-    </div>
-
-    <div id="espace" style="display:none;">
-      <div class="carte">
-        <h2>Ma boutique</h2>
-        <button class="btn btn-principal" id="partager" style="width:100%; margin-bottom:12px;">Partager mon lien</button>
-        <a class="btn btn-secondaire" id="voir" style="width:100%; display:block; text-align:center;">Voir ma boutique</a>
-        <div class="stats-grid">
-          <div class="stat-box"><b id="visites">0</b><span>visites (7j)</span></div>
-          <div class="stat-box"><b id="clics">0</b><span>clics (7j)</span></div>
-        </div>
-      </div>
-
-      <div class="carte">
-        <h2>Mes produits</h2>
-        <div class="produits-grid" id="produits"></div>
-
-        <form id="fp">
-          <h3 id="tp" style="font-size:16px; margin-bottom:12px;">Ajouter un produit</h3>
-          <div class="champ">
-            <label>Photo</label>
-            <div class="upload">
-              <input type="file" name="photo" accept="image/*">
-              <div class="texte">Ajouter une photo</div>
-            </div>
-          </div>
-          <div class="champ"><label>Nom *</label><input name="nom" required></div>
-          <div class="champ"><label>Prix (F) *</label><input name="prix" type="number" min="0" required></div>
-          <div class="champ"><label>Description</label><textarea name="description" rows="2"></textarea></div>
-          <div class="champ"><label>Lien vidéo (optionnel)</label><input name="video" type="url" placeholder="https://"></div>
-          <div class="champ">
-            <label>Étiquette</label>
-            <select name="etiquette">
-              <option value="">Aucune</option>
-              <option>Nouveau</option>
-              <option>Promo</option>
-              <option>Épuisé</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-principal" style="width:100%;">Enregistrer</button>
-          <button type="reset" class="btn btn-secondaire" style="width:100%; margin-top:8px;">Annuler</button>
-        </form>
-      </div>
-
-      <div class="carte">
-        <h2>Réglages de la boutique</h2>
-        <form id="fb">
-          <div class="champ"><label>Nom de la boutique</label><input name="nom" required></div>
-          <div class="champ"><label>Ville, quartier</label><input name="lieu" required></div>
-          <div class="champ"><label>Numéro WhatsApp</label><input name="whatsapp" type="tel" required></div>
-          <div class="champ">
-            <label>Design</label>
-            <select name="theme">
-              <option value="clair">Clair</option>
-              <option value="nuit">Nuit</option>
-              <option value="terre">Terre</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-principal" style="width:100%;">Enregistrer</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Ce script est provisoire, il sera connecté à Supabase plus tard
-    document.getElementById('creation').style.display = 'block';
-    document.getElementById('etat').textContent = "Crée ta boutique pour commencer.";
-    
-    document.getElementById('fc').addEventListener('submit', function(e) {
-      e.preventDefault();
-      alert("Formulaire validé ! La connexion à Supabase sera ajoutée ensuite.");
-    });
-  </script>
-  <script src="js/transition.js"></script>
+  </main>
+  <script src="js/app.js"></script>
 </body>
 </html>

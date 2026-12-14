@@ -7,76 +7,8 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<style>
-  .form-container { max-width: 600px; margin: 0 auto; padding: 90px 16px 60px; }
-  .form-header { text-align: center; margin-bottom: 24px; }
-  .form-header h1 { font-size: 28px; font-weight: 800; letter-spacing: -1px; margin-bottom: 6px; }
-  .form-header p { color: var(--texte-clair); font-size: 15px; }
-
-  /* Barre de progression */
-  .progress-container { margin-bottom: 24px; }
-  .progress-steps { display: flex; justify-content: space-between; margin-bottom: 8px; }
-  .progress-step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
-  .progress-circle {
-    width: 32px; height: 32px; border-radius: 50%; background: var(--bordure);
-    color: var(--texte-clair); font-weight: 800; font-size: 14px;
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.3s; z-index: 1;
-  }
-  .progress-step.active .progress-circle { background: var(--primaire); color: white; }
-  .progress-step.done .progress-circle { background: var(--primaire); color: white; }
-  .progress-label { font-size: 11px; font-weight: 600; margin-top: 6px; color: var(--texte-clair); text-align: center; }
-  .progress-step.active .progress-label { color: var(--primaire); }
-  .progress-bar-bg { height: 4px; background: var(--bordure); border-radius: 2px; margin-top: -22px; margin-bottom: 22px; }
-  .progress-bar-fill { height: 100%; background: var(--primaire); border-radius: 2px; width: 33%; transition: width 0.4s ease; }
-
-  .form-card { background: white; border: 1px solid var(--bordure); border-radius: var(--radius); padding: 24px; box-shadow: var(--ombre); }
-  .etape { display: none; }
-  .etape.active { display: block; animation: fadeIn 0.3s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-  .champ { margin-bottom: 18px; }
-  .champ label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-  .champ input, .champ select, .champ textarea {
-    width: 100%; padding: 14px 16px; border: 1px solid var(--bordure); border-radius: 10px;
-    font-size: 16px; font-family: inherit; background: var(--fond-alt);
-  }
-  .champ input:focus, .champ select:focus, .champ textarea:focus {
-    outline: none; border-color: var(--primaire); background: white;
-    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
-  }
-  .champ .aide { display: block; font-size: 12px; color: var(--texte-clair); margin-top: 4px; }
-
-  .upload {
-    position: relative; border: 2px dashed var(--bordure); border-radius: 12px;
-    padding: 20px; text-align: center; cursor: pointer; background: var(--fond-alt);
-  }
-  .upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .upload .texte { font-size: 14px; font-weight: 600; color: var(--primaire); }
-  .upload .sous-texte { font-size: 12px; color: var(--texte-clair); margin-top: 4px; }
-  .apercu { margin-top: 10px; text-align: center; }
-  .apercu img { max-width: 100%; max-height: 160px; border-radius: 10px; border: 2px solid var(--primaire); object-fit: cover; }
-
-  #carte { height: 260px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; }
-
-  .force-container { margin-top: 8px; display: flex; gap: 4px; height: 4px; }
-  .force-bar { flex: 1; background: #e2e8f0; border-radius: 2px; transition: background 0.3s; }
-  .force-bar.faible { background: #ef4444; }
-  .force-bar.moyen { background: #f59e0b; }
-  .force-bar.fort { background: #22c55e; }
-  .force-texte { font-size: 12px; margin-top: 4px; font-weight: 600; }
-
-  .actions-nav { display: flex; gap: 10px; margin-top: 20px; }
-  .actions-nav .btn { flex: 1; }
-  .btn { display: block; width: 100%; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; }
-  .btn-principal { background: var(--primaire); color: white; }
-  .btn-secondaire { background: var(--fond-alt); color: var(--texte); border: 1px solid var(--bordure); }
-
-  .erreur { color: #dc2626; font-size: 14px; margin-bottom: 12px; padding: 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; display: none; }
-  .recap { background: var(--fond-alt); border-radius: 12px; padding: 16px; font-size: 14px; line-height: 1.8; }
-  .recap b { color: var(--texte); }
-</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>#carte{height:240px;width:100%;border-radius:12px;border:1px solid var(--bordure);margin-top:8px;}</style>
 </head>
 <body>
   <header>
@@ -93,98 +25,56 @@
       <p>Gratuit et libre pour tous.</p>
     </div>
 
-    <!-- Barre de progression -->
     <div class="progress-container">
       <div class="progress-steps">
-        <div class="progress-step active" data-step="1">
-          <div class="progress-circle">1</div>
-          <div class="progress-label">Compte</div>
-        </div>
-        <div class="progress-step" data-step="2">
-          <div class="progress-circle">2</div>
-          <div class="progress-label">Boutique</div>
-        </div>
-        <div class="progress-step" data-step="3">
-          <div class="progress-circle">3</div>
-          <div class="progress-label">Vérification</div>
-        </div>
+        <div class="progress-step active" data-step="1"><div class="progress-circle">1</div><div class="progress-label">Compte</div></div>
+        <div class="progress-step" data-step="2"><div class="progress-circle">2</div><div class="progress-label">Boutique</div></div>
+        <div class="progress-step" data-step="3"><div class="progress-circle">3</div><div class="progress-label">Vérification</div></div>
       </div>
       <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
     </div>
 
     <div class="form-card">
       <div id="erreur" class="erreur"></div>
-
       <form id="form-inscription">
 
-        <!-- ÉTAPE 1 : Compte -->
+        <!-- Étape 1 -->
         <div class="etape active" id="etape-1">
-          <div class="champ">
-            <label>Nom complet *</label>
-            <input type="text" id="nom" placeholder="Ex: Fatou Dossou" required>
-          </div>
-          <div class="champ">
-            <label>Numéro WhatsApp *</label>
-            <input type="tel" id="numero" placeholder="Ex: 01 97 00 00 00" required>
-            <span class="aide">Tes clients te contacteront sur ce numéro.</span>
-          </div>
+          <div class="champ"><label>Nom complet *</label><input type="text" id="nom" required></div>
+          <div class="champ"><label>Numéro WhatsApp *</label><input type="tel" id="numero" required></div>
           <div class="champ">
             <label>Mot de passe *</label>
-            <input type="password" id="mdp" placeholder="Au moins 8 caractères" required oninput="verifierForce()">
-            <div class="force-container">
-              <div class="force-bar" id="bar1"></div>
-              <div class="force-bar" id="bar2"></div>
-              <div class="force-bar" id="bar3"></div>
-            </div>
+            <input type="password" id="mdp" required oninput="verifierForce()">
+            <div class="force-container"><div class="force-bar" id="bar1"></div><div class="force-bar" id="bar2"></div><div class="force-bar" id="bar3"></div></div>
             <div class="force-texte" id="force-texte" style="color: var(--texte-clair);">Entrez un mot de passe</div>
           </div>
-          <div class="champ">
-            <label>Confirmer le mot de passe *</label>
-            <input type="password" id="mdp2" placeholder="Répète le mot de passe" required>
-          </div>
-          <div class="actions-nav">
-            <button type="button" class="btn btn-principal" onclick="suivant(1)">Suivant →</button>
-          </div>
+          <div class="champ"><label>Confirmer *</label><input type="password" id="mdp2" required></div>
+          <div class="actions-nav"><button type="button" class="btn btn-principal" onclick="suivant(1)">Suivant →</button></div>
         </div>
 
-        <!-- ÉTAPE 2 : Boutique -->
+        <!-- Étape 2 -->
         <div class="etape" id="etape-2">
-          <div class="champ">
-            <label>Nom de la boutique *</label>
-            <input type="text" id="boutique-nom" placeholder="Ex: Chez Fatou" required>
-          </div>
-          <div class="champ">
-            <label>Catégorie *</label>
-            <select id="categorie" required>
-              <option value="">Choisir...</option>
-              <option value="mode">Mode & Vêtements</option>
-              <option value="electronique">Électronique</option>
-              <option value="beaute">Beauté</option>
-              <option value="maison">Maison</option>
-              <option value="alimentation">Alimentation</option>
-              <option value="services">Services</option>
-              <option value="autre">Autre</option>
-            </select>
-          </div>
-          <div class="champ">
-            <label>Description (optionnel)</label>
-            <textarea id="description" rows="2" placeholder="Décris ce que tu vends..."></textarea>
-          </div>
+          <div class="champ"><label>Nom de la boutique *</label><input type="text" id="boutique-nom" required></div>
+          <div class="champ"><label>Catégorie *</label><select id="categorie" required>
+            <option value="">Choisir...</option>
+            <option value="mode">Mode & Vêtements</option>
+            <option value="electronique">Électronique</option>
+            <option value="beaute">Beauté</option>
+            <option value="maison">Maison</option>
+            <option value="alimentation">Alimentation</option>
+            <option value="services">Services</option>
+            <option value="autre">Autre</option>
+          </select></div>
+          <div class="champ"><label>Description</label><textarea id="description" rows="2"></textarea></div>
           <div class="champ">
             <label>Photo de la boutique *</label>
-            <div class="upload">
-              <input type="file" id="file-boutique" accept="image/*" required>
-              <div class="texte">Ajouter une photo de la devanture</div>
-              <div class="sous-texte">JPG, PNG (max 5 Mo)</div>
-            </div>
+            <div class="upload"><input type="file" id="file-boutique" accept="image/*" required><div class="texte">Ajouter une photo</div><div class="sous-texte">JPG, PNG (max 5 Mo)</div></div>
             <div class="apercu" id="apercu-boutique"></div>
           </div>
           <div class="champ">
-            <label>Localisation de la boutique *</label>
-            <span class="aide">Clique sur la carte pour placer le point exact.</span>
+            <label>Localisation *</label>
             <div id="carte"></div>
-            <input type="hidden" id="latitude">
-            <input type="hidden" id="longitude">
+            <input type="hidden" id="latitude"><input type="hidden" id="longitude">
             <span class="aide" id="coords-aide" style="color: var(--primaire); font-weight: 600;"></span>
           </div>
           <div class="actions-nav">
@@ -193,224 +83,100 @@
           </div>
         </div>
 
-        <!-- ÉTAPE 3 : Vérification -->
+        <!-- Étape 3 -->
         <div class="etape" id="etape-3">
           <div class="champ">
-            <label>Photo de toi (selfie) *</label>
-            <div class="upload">
-              <input type="file" id="file-selfie" accept="image/*" required>
-              <div class="texte">Prendre un selfie</div>
-              <div class="sous-texte">Pour vérifier que tu es une vraie personne</div>
-            </div>
+            <label>Selfie (photo de toi) *</label>
+            <div class="upload"><input type="file" id="file-selfie" accept="image/*" required><div class="texte">Prendre un selfie</div></div>
             <div class="apercu" id="apercu-selfie"></div>
           </div>
           <div class="champ">
-            <label>Photo de ta pièce d'identité (CIP) *</label>
-            <div class="upload">
-              <input type="file" id="file-cni" accept="image/*" required>
-              <div class="texte">Ajouter la photo de la CIP</div>
-              <div class="sous-texte">Recto seulement (JPG, PNG)</div>
-            </div>
+            <label>Photo de ta CIP *</label>
+            <div class="upload"><input type="file" id="file-cni" accept="image/*" required><div class="texte">Ajouter la photo de la CIP</div></div>
             <div class="apercu" id="apercu-cni"></div>
           </div>
-          <div class="champ">
-            <label>Justificatif d'activité (optionnel)</label>
-            <div class="upload">
-              <input type="file" id="file-impots" accept="image/*,application/pdf">
-              <div class="texte">Ajouter un document</div>
-              <div class="sous-texte">Impôts, registre de commerce...</div>
-            </div>
-            <div class="apercu" id="apercu-impots"></div>
-          </div>
-
-          <div class="recap" id="recap">
-            <b>Récapitulatif :</b><br>
-            <span id="recap-contenu"></span>
-          </div>
-
           <div class="actions-nav">
             <button type="button" class="btn btn-secondaire" onclick="precedent(3)">← Retour</button>
             <button type="submit" class="btn btn-principal" id="btn-submit">Envoyer ma demande</button>
           </div>
         </div>
       </form>
-
-      <div class="lien-bas" style="text-align:center; margin-top:20px; font-size:14px; color:var(--texte-clair);">
-        Déjà un compte ? <a href="connexion.html" style="color:var(--primaire); font-weight:700; text-decoration:none;">Se connecter</a>
-      </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js"></script>
   <script>
-    // ============ INDICATEUR FORCE MOT DE PASSE ============
-    function verifierForce() {
-      const mdp = document.getElementById('mdp').value;
-      const bars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3')];
-      const texte = document.getElementById('force-texte');
-      let score = 0;
-      if (mdp.length >= 8) score++;
-      if (/[A-Z]/.test(mdp) && /[a-z]/.test(mdp)) score++;
-      if (/[0-9]/.test(mdp) && /[^A-Za-z0-9]/.test(mdp)) score++;
-      bars.forEach(b => { b.className = 'force-bar'; b.style.background = '#e2e8f0'; });
-      if (mdp.length === 0) { texte.textContent = "Entrez un mot de passe"; texte.style.color = "var(--texte-clair)"; }
-      else if (score === 1) { bars[0].classList.add('faible'); texte.textContent = "Faible"; texte.style.color = "#ef4444"; }
-      else if (score === 2) { bars[0].classList.add('moyen'); bars[1].classList.add('moyen'); texte.textContent = "Moyen"; texte.style.color = "#f59e0b"; }
-      else if (score >= 3) { bars[0].classList.add('fort'); bars[1].classList.add('fort'); bars[2].classList.add('fort'); texte.textContent = "Fort"; texte.style.color = "#22c55e"; }
-    }
-
-    // ============ APERÇU DES IMAGES ============
-    function brancherApercu(inputId, apercuId) {
-      const input = document.getElementById(inputId);
-      const el = document.getElementById(apercuId);
-      if (!input || !el) return;
-      input.addEventListener('change', function() {
-        el.innerHTML = "";
-        if (this.files && this.files[0]) {
-          const f = this.files[0];
-          if (f.type.startsWith('image/')) {
-            const img = document.createElement('img');
-            img.src = URL.createObjectURL(f);
-            el.appendChild(img);
-          }
-        }
-      });
-    }
     brancherApercu('file-boutique', 'apercu-boutique');
     brancherApercu('file-selfie', 'apercu-selfie');
     brancherApercu('file-cni', 'apercu-cni');
-    brancherApercu('file-impots', 'apercu-impots');
 
-    // ============ CARTE INTERACTIVE ============
-    let carte = L.map('carte').setView([6.3703, 2.3912], 12); // Cotonou par défaut
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap', maxZoom: 19
-    }).addTo(carte);
+    let carte = L.map('carte').setView([6.3703, 2.3912], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(carte);
     let marqueur = null;
-    carte.on('click', function(e) {
-      const lat = e.latlng.lat.toFixed(6);
-      const lng = e.latlng.lng.toFixed(6);
+    carte.on('click', e => {
+      const lat = e.latlng.lat.toFixed(6), lng = e.latlng.lng.toFixed(6);
       document.getElementById('latitude').value = lat;
       document.getElementById('longitude').value = lng;
       document.getElementById('coords-aide').textContent = `Position : ${lat}, ${lng}`;
       if (marqueur) carte.removeLayer(marqueur);
       marqueur = L.marker([lat, lng]).addTo(carte);
     });
-    // Réinitialiser la carte quand on passe à l'étape 2 (taille correcte)
-    function ajusterCarte() { setTimeout(() => carte.invalidateSize(), 100); }
 
-    // ============ NAVIGATION ENTRE ÉTAPES ============
     let etapeCourante = 1;
-
-    function afficherErreur(msg) {
-      const el = document.getElementById('erreur');
-      el.textContent = msg;
-      el.style.display = 'block';
-      window.scrollTo(0, 0);
-    }
-    function cacherErreur() {
-      document.getElementById('erreur').style.display = 'none';
-    }
+    function afficherErreur(msg) { const el = document.getElementById('erreur'); el.textContent = msg; el.style.display = 'block'; window.scrollTo(0,0); }
+    function cacherErreur() { document.getElementById('erreur').style.display = 'none'; }
 
     function validerEtape(n) {
       if (n === 1) {
-        const nom = document.getElementById('nom').value.trim();
-        const numero = document.getElementById('numero').value.trim();
+        if (!document.getElementById('nom').value.trim()) return "Entre ton nom.";
+        if (!document.getElementById('numero').value.trim()) return "Entre ton numéro.";
         const mdp = document.getElementById('mdp').value;
-        const mdp2 = document.getElementById('mdp2').value;
-        if (!nom) return "Entre ton nom complet.";
-        if (!numero) return "Entre ton numéro WhatsApp.";
-        if (mdp.length < 8) return "Mot de passe : 8 caractères minimum.";
-        if (!/[A-Z]/.test(mdp)) return "Mot de passe : au moins une majuscule.";
-        if (!/[a-z]/.test(mdp)) return "Mot de passe : au moins une minuscule.";
-        if (!/[0-9]/.test(mdp)) return "Mot de passe : au moins un chiffre.";
-        if (mdp !== mdp2) return "Les mots de passe ne correspondent pas.";
+        if (mdp.length < 8) return "8 caractères minimum.";
+        if (!/[A-Z]/.test(mdp) || !/[a-z]/.test(mdp) || !/[0-9]/.test(mdp)) return "Majuscule, minuscule et chiffre requis.";
+        if (mdp !== document.getElementById('mdp2').value) return "Les mots de passe ne correspondent pas.";
       }
       if (n === 2) {
-        const bnom = document.getElementById('boutique-nom').value.trim();
-        const cat = document.getElementById('categorie').value;
-        const photo = document.getElementById('file-boutique').files[0];
-        const lat = document.getElementById('latitude').value;
-        if (!bnom) return "Entre le nom de ta boutique.";
-        if (!cat) return "Choisis une catégorie.";
-        if (!photo) return "Ajoute une photo de ta boutique.";
-        if (photo.size > 5 * 1024 * 1024) return "Photo boutique : max 5 Mo.";
-        if (!lat) return "Clique sur la carte pour placer ta boutique.";
+        if (!document.getElementById('boutique-nom').value.trim()) return "Nom de boutique requis.";
+        if (!document.getElementById('categorie').value) return "Choisis une catégorie.";
+        if (!document.getElementById('file-boutique').files[0]) return "Photo boutique requise.";
+        if (!document.getElementById('latitude').value) return "Clique sur la carte.";
       }
       return null;
     }
-
-    function suivant(n) {
+    window.suivant = function(n) {
       cacherErreur();
-      const erreur = validerEtape(n);
-      if (erreur) return afficherErreur(erreur);
-      document.getElementById('etape-' + n).classList.remove('active');
-      document.getElementById('etape-' + (n + 1)).classList.add('active');
-      etapeCourante = n + 1;
-      mettreAJourProgression();
-      if (n === 1) ajusterCarte(); // ajuster la carte quand on affiche l'étape 2
-      if (n === 2) remplirRecap();
-      window.scrollTo(0, 0);
-    }
-
-    function precedent(n) {
+      const e = validerEtape(n); if (e) return afficherErreur(e);
+      document.getElementById('etape-'+n).classList.remove('active');
+      document.getElementById('etape-'+(n+1)).classList.add('active');
+      etapeCourante = n+1; majProgress();
+      if (n === 1) setTimeout(() => carte.invalidateSize(), 100);
+      window.scrollTo(0,0);
+    };
+    window.precedent = function(n) {
       cacherErreur();
-      document.getElementById('etape-' + n).classList.remove('active');
-      document.getElementById('etape-' + (n - 1)).classList.add('active');
-      etapeCourante = n - 1;
-      mettreAJourProgression();
-      window.scrollTo(0, 0);
-    }
-
-    function mettreAJourProgression() {
+      document.getElementById('etape-'+n).classList.remove('active');
+      document.getElementById('etape-'+(n-1)).classList.add('active');
+      etapeCourante = n-1; majProgress();
+      window.scrollTo(0,0);
+    };
+    function majProgress() {
       document.querySelectorAll('.progress-step').forEach(el => {
         const s = parseInt(el.dataset.step);
         el.classList.toggle('active', s === etapeCourante);
         el.classList.toggle('done', s < etapeCourante);
       });
-      const pourcentages = { 1: 33, 2: 66, 3: 100 };
-      document.getElementById('progress-fill').style.width = pourcentages[etapeCourante] + '%';
+      document.getElementById('progress-fill').style.width = ({1:33,2:66,3:100})[etapeCourante] + '%';
     }
 
-    function remplirRecap() {
-      const nom = document.getElementById('nom').value.trim();
-      const numero = document.getElementById('numero').value.trim();
-      const bnom = document.getElementById('boutique-nom').value.trim();
-      const cat = document.getElementById('categorie').value;
-      const lat = document.getElementById('latitude').value;
-      const lng = document.getElementById('longitude').value;
-      document.getElementById('recap-contenu').innerHTML = `
-        <b>Nom :</b> ${nom}<br>
-        <b>WhatsApp :</b> ${numero}<br>
-        <b>Boutique :</b> ${bnom}<br>
-        <b>Catégorie :</b> ${cat}<br>
-        <b>Position :</b> ${lat}, ${lng}
-      `;
-    }
-
-    // ============ SOUMISSION FINALE ============
-    document.getElementById('form-inscription').addEventListener('submit', function(e) {
-      e.preventDefault();
-      cacherErreur();
-
-      const selfie = document.getElementById('file-selfie').files[0];
-      const cni = document.getElementById('file-cni').files[0];
-      if (!selfie) return afficherErreur("Ajoute un selfie pour vérifier que tu es une vraie personne.");
-      if (!cni) return afficherErreur("Ajoute une photo de ta CIP.");
-      if (selfie.size > 5 * 1024 * 1024) return afficherErreur("Selfie : max 5 Mo.");
-      if (cni.size > 5 * 1024 * 1024) return afficherErreur("CIP : max 5 Mo.");
-
+    document.getElementById('form-inscription').addEventListener('submit', e => {
+      e.preventDefault(); cacherErreur();
+      if (!document.getElementById('file-selfie').files[0]) return afficherErreur("Selfie requis.");
+      if (!document.getElementById('file-cni').files[0]) return afficherErreur("Photo CIP requise.");
       const btn = document.getElementById('btn-submit');
-      btn.disabled = true;
-      btn.textContent = "Envoi en cours...";
-
-      // La connexion à Supabase sera ajoutée à l'étape suivante.
-      setTimeout(() => {
-        alert("Ta demande a été envoyée ! Un administrateur va vérifier ton profil avant d'approuver ta boutique.");
-        window.location.href = "index.html";
-      }, 1000);
+      btn.disabled = true; btn.textContent = "Envoi...";
+      setTimeout(() => { alert("Demande envoyée ! Un admin va vérifier ton profil."); window.location.href = "index.html"; }, 800);
     });
   </script>
-  <script src="js/transition.js"></script>
 </body>
 </html>

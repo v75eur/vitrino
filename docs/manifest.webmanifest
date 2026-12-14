@@ -8,11 +8,6 @@
   "theme_color": "#15803d",
   "orientation": "portrait",
   "icons": [
-    {
-      "src": "img/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
