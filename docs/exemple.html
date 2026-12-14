@@ -9,27 +9,40 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-  #carte-client { height: 300px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; background: #f1f5f9; }
+  #carte-client { height: 320px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; background: #f1f5f9; transition: all 0.3s; }
+  #carte-client.plein-ecran {
+    position: fixed; inset: 0; z-index: 9999; height: 100vh; width: 100vw;
+    border-radius: 0; margin: 0;
+  }
   .leaflet-container { font-family: 'Inter', sans-serif; }
   .bloc-carte { max-width: 800px; margin: 30px auto; padding: 24px; background: white; border: 1px solid var(--bordure); border-radius: 16px; }
   .bloc-carte h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
   .bloc-carte p { color: var(--texte-clair); font-size: 14px; margin-bottom: 12px; }
-  .btn-localiser {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    background: var(--primaire); color: white; padding: 14px 20px;
-    border-radius: 10px; font-size: 14px; font-weight: 700; border: none; cursor: pointer;
-    width: 100%; margin-top: 12px;
-  }
-  .btn-localiser:active { transform: scale(0.97); }
-  .statut-position { font-size: 13px; color: var(--texte-clair); display: block; margin-top: 10px; text-align: center; }
-  .itineraire-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--primaire); text-align: center; display: none; }
 
-  .boutique-devanture {
-    width: 96px; height: 96px; border-radius: 50%;
-    object-fit: cover; border: 4px solid white;
-    box-shadow: 0 8px 24px rgba(21,128,61,0.25);
-    display: block; margin: 0 auto 14px;
+  .outils-carte { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn-outil {
+    flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--fond-alt); color: var(--texte); padding: 10px 14px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); cursor: pointer;
+    transition: all 0.2s;
   }
+  .btn-outil:active { transform: scale(0.97); }
+  .btn-outil.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
+
+  .statut-position { font-size: 13px; color: var(--texte-clair); display: block; margin-top: 10px; text-align: center; }
+  .itineraire-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--primaire); text-align: center; display: none; }
+  .itineraire-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .itineraire-actions a { flex: 1; text-align: center; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; }
+  .btn-gmaps { background: #4285F4; color: white; }
+  .btn-waze { background: #33CCFF; color: white; }
+
+  .fermer-plein-ecran {
+    display: none; position: fixed; top: 16px; right: 16px; z-index: 10000;
+    background: white; color: var(--texte); border: 1px solid var(--bordure);
+    padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .plein-ecran-actif .fermer-plein-ecran { display: block; }
 </style>
 </head>
 <body>
@@ -42,7 +55,7 @@
   </header>
 
   <section class="boutique-header">
-    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&q=80" alt="Devanture de Chez Awa" class="boutique-devanture">
+    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&q=80" alt="Devanture" class="boutique-devanture">
     <h1>Chez Awa</h1>
     <p>Cotonou, Akpakpa · Mode & Accessoires</p>
   </section>
@@ -76,12 +89,22 @@
 
   <div class="bloc-carte">
     <h3>📍 Localisation de la boutique</h3>
-    <p>La boutique est ici. Clique sur le bouton pour calculer ton itinéraire depuis ta position.</p>
+    <p>La boutique est ici. Utilise les outils ci-dessous pour calculer ton itinéraire ou agrandir la carte.</p>
     <div id="carte-client"></div>
-    <button class="btn-localiser" id="btn-localiser" onclick="localiser()">📍 Utiliser ma position pour l'itinéraire</button>
+    <div class="outils-carte">
+      <button class="btn-outil" onclick="pleinEcran()">⛶ Agrandir</button>
+      <button class="btn-outil" onclick="recentrerBoutique()">🎯 Cibler boutique</button>
+      <button class="btn-outil principal" onclick="localiser()">📍 Ma position</button>
+    </div>
     <span id="statut-position" class="statut-position"></span>
     <div id="itineraire-info" class="itineraire-info"></div>
+    <div class="itineraire-actions" id="itineraire-actions" style="display:none;">
+      <a id="lien-gmaps" class="btn-gmaps" target="_blank">Google Maps</a>
+      <a id="lien-waze" class="btn-waze" target="_blank">Waze</a>
+    </div>
   </div>
+
+  <button class="fermer-plein-ecran" onclick="fermerPleinEcran()">✕ Fermer</button>
 
   <div class="infos-vendeur">
     <h3>Contacter le vendeur</h3>
@@ -93,85 +116,119 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // Coordonnées de la boutique exemple
     const boutiqueLat = 6.3703;
     const boutiqueLng = 2.3912;
 
-    // Initialisation de la carte (zoom fluide)
-    const carte = L.map('carte-client', {
-      zoomControl: true,
-      scrollWheelZoom: false,
-      tap: true
-    }).setView([boutiqueLat, boutiqueLng], 15);
+    const carte = L.map('carte-client', { scrollWheelZoom: false, tap: true }).setView([boutiqueLat, boutiqueLng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: true, keepBuffer: 2 }).addTo(carte);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap',
-      updateWhenIdle: true,
-      keepBuffer: 2
-    }).addTo(carte);
+    const marqueurBoutique = L.marker([boutiqueLat, boutiqueLng]).addTo(carte).bindPopup('<b>Chez Awa</b><br>Cotonou, Akpakpa');
 
-    const marqueurBoutique = L.marker([boutiqueLat, boutiqueLng]).addTo(carte)
-      .bindPopup('<b>Chez Awa</b><br>Cotonou, Akpakpa');
-
-    // Forcer un rendu propre après l'affichage
     setTimeout(() => carte.invalidateSize(), 200);
 
     let marqueurClient = null;
     let ligneItineraire = null;
+    let watchId = null;
 
+    // ---- PLEIN ÉCRAN ----
+    function pleinEcran() {
+      const map = document.getElementById('carte-client');
+      map.classList.add('plein-ecran');
+      document.body.classList.add('plein-ecran-actif');
+      setTimeout(() => carte.invalidateSize(), 200);
+    }
+    function fermerPleinEcran() {
+      const map = document.getElementById('carte-client');
+      map.classList.remove('plein-ecran');
+      document.body.classList.remove('plein-ecran-actif');
+      setTimeout(() => carte.invalidateSize(), 200);
+    }
+    window.pleinEcran = pleinEcran;
+    window.fermerPleinEcran = fermerPleinEcran;
+
+    // ---- RECENTRER BOUTIQUE ----
+    function recentrerBoutique() {
+      carte.setView([boutiqueLat, boutiqueLng], 16);
+      marqueurBoutique.openPopup();
+    }
+    window.recentrerBoutique = recentrerBoutique;
+
+    // ---- MA POSITION (suivi continu) ----
     async function localiser() {
       const statut = document.getElementById('statut-position');
       const infoEl = document.getElementById('itineraire-info');
       infoEl.style.display = 'none';
 
       if (!navigator.geolocation) {
-        statut.textContent = "La géolocalisation n'est pas supportée.";
+        statut.textContent = "Géolocalisation non supportée.";
         return;
       }
-      statut.textContent = "Autorise la localisation...";
+      statut.textContent = "Recherche de ta position...";
 
-      navigator.geolocation.getCurrentPosition(async (pos) => {
+      // On coupe un éventuel suivi précédent
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+
+      let premierePosition = false;
+
+      watchId = navigator.geolocation.watchPosition(async (pos) => {
         const userLat = pos.coords.latitude;
         const userLng = pos.coords.longitude;
-        statut.textContent = "Position trouvée. Calcul de l'itinéraire...";
 
-        // Marqueur client
         if (marqueurClient) carte.removeLayer(marqueurClient);
         marqueurClient = L.marker([userLat, userLng], {
           icon: L.divIcon({
             className: 'marqueur-client',
             html: '<div style="background:#15803d; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>',
-            iconSize: [18, 18],
-            iconAnchor: [9, 9]
+            iconSize: [18, 18], iconAnchor: [9, 9]
           })
         }).addTo(carte).bindPopup('Votre position');
 
-        // Itinéraire via OSRM
-        try {
-          const url = `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${boutiqueLng},${boutiqueLat}?overview=full&geometries=geojson`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data.routes && data.routes[0]) {
-            const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-            if (ligneItineraire) carte.removeLayer(ligneItineraire);
-            ligneItineraire = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(carte);
-            carte.fitBounds(ligneItineraire.getBounds(), { padding: [30, 30] });
-            const distance = (data.routes[0].distance / 1000).toFixed(2);
-            const duree = Math.round(data.routes[0].duration / 60);
-            statut.textContent = "";
-            infoEl.textContent = `🛣️ Itinéraire : ${distance} km (environ ${duree} min)`;
-            infoEl.style.display = 'block';
-          } else {
-            statut.textContent = "Impossible de calculer l'itinéraire.";
-          }
-        } catch (e) {
-          statut.textContent = "Erreur de calcul d'itinéraire.";
+        if (!premierePosition) {
+          premierePosition = true;
+          carte.setView([userLat, userLng], 16);
+          statut.textContent = "Position trouvée. Calcul de l'itinéraire...";
+          await calculerItineraire(userLat, userLng);
         }
       }, (err) => {
-        if (err.code === 1) statut.textContent = "Localisation refusée. Tu peux utiliser la carte pour te repérer.";
+        if (err.code === 1) statut.textContent = "Localisation refusée. Autorise la localisation dans ton navigateur.";
         else statut.textContent = "Position indisponible. Réessaie.";
-      });
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+    }
+    window.localiser = localiser;
+
+    // ---- ITINÉRAIRE OSRM ----
+    async function calculerItineraire(userLat, userLng) {
+      const statut = document.getElementById('statut-position');
+      const infoEl = document.getElementById('itineraire-info');
+      const actionsEl = document.getElementById('itineraire-actions');
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${boutiqueLng},${boutiqueLat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.routes || !data.routes[0]) { statut.textContent = "Itinéraire indisponible."; return; }
+
+        const route = data.routes[0];
+        const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+        if (ligneItineraire) carte.removeLayer(ligneItineraire);
+        ligneItineraire = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(carte);
+        carte.fitBounds(ligneItineraire.getBounds(), { padding: [30, 30] });
+
+        const distance = (route.distance / 1000).toFixed(2);
+        const duree = Math.round(route.duration / 60);
+        statut.textContent = "";
+        infoEl.textContent = `🛣️ ${distance} km · environ ${duree} min en voiture`;
+        infoEl.style.display = 'block';
+
+        // Liens vers Google Maps et Waze
+        const gmaps = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${boutiqueLat},${boutiqueLng}&travelmode=driving`;
+        const waze = `https://waze.com/ul?ll=${boutiqueLat},${boutiqueLng}&navigate=yes`;
+        document.getElementById('lien-gmaps').href = gmaps;
+        document.getElementById('lien-waze').href = waze;
+        actionsEl.style.display = 'flex';
+      } catch (e) {
+        statut.textContent = "Erreur de calcul d'itinéraire.";
+      }
     }
   </script>
 </body>
