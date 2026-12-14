@@ -47,6 +47,12 @@
 
       <div class="carte">
         <h2 style="font-size:18px; margin-bottom:12px;">Mes produits <span id="compteur-produits" style="font-size:14px; color:var(--texte-clair); font-weight:600;"></span></h2>
+        <div style="margin-bottom:16px;">
+          <div style="height:8px; background:var(--bordure); border-radius:4px; overflow:hidden;">
+            <div id="barre-produits" style="height:100%; width:0%; background:var(--primaire); border-radius:4px; transition:width 0.3s;"></div>
+          </div>
+          <div style="font-size:12px; color:var(--texte-clair); margin-top:4px; text-align:right;" id="texte-produits"></div>
+        </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;" id="produits-liste"></div>
         <form id="fp">
           <h3 id="tp" style="font-size:16px; margin-bottom:12px;">Ajouter un produit</h3>
@@ -59,6 +65,18 @@
           <button type="submit" class="btn btn-principal" style="width:100%;">Enregistrer</button>
           <button type="button" class="btn btn-secondaire" style="width:100%; margin-top:8px;" onclick="resetForm()">Annuler</button>
         </form>
+      </div>
+
+      <div class="carte">
+        <h2 style="font-size:18px; margin-bottom:12px;">Photo de profil de la boutique</h2>
+        <div style="text-align:center; margin-bottom:12px;">
+          <img id="photo-profil-actuelle" src="" alt="Photo de profil" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:3px solid var(--primaire); background:#f1f5f9;">
+        </div>
+        <div class="upload">
+          <input type="file" id="file-nouvelle-photo" accept="image/*" onchange="changerPhotoProfil(this)">
+          <div class="texte">📷 Changer la photo de profil</div>
+          <div class="sous-texte">Cette photo s'affiche en haut de ta boutique</div>
+        </div>
       </div>
 
       <div class="carte">
@@ -104,6 +122,7 @@
         else { navigator.clipboard.writeText(lien); alert('Lien copié !'); }
       };
 
+      document.getElementById('photo-profil-actuelle').src = b.photo_url || '';
       document.getElementById('fb-nom').value = b.nom || '';
       document.getElementById('fb-categorie').value = b.categorie || 'autre';
       document.getElementById('fb-description').value = b.description || '';
@@ -118,7 +137,20 @@
       produits = p || [];
       const { data: v } = await window.sb.from('vendeurs').select('limite_produits').eq('id', userId).maybeSingle();
       const limite = v && v.limite_produits;
-      document.getElementById('compteur-produits').textContent = limite ? `(${produits.length}/${limite})` : '(quota non défini)';
+      if (limite) {
+        document.getElementById('compteur-produits').textContent = `(${produits.length}/${limite})`;
+        const pct = Math.min(100, Math.round((produits.length / limite) * 100));
+        document.getElementById('barre-produits').style.width = pct + '%';
+        document.getElementById('texte-produits').textContent = `${produits.length} produit${produits.length > 1 ? 's' : ''} sur ${limite} · ${pct}%`;
+        if (produits.length >= limite) {
+          document.getElementById('barre-produits').style.background = '#dc2626';
+          document.getElementById('texte-produits').textContent += ' · Quota atteint';
+        }
+      } else {
+        document.getElementById('compteur-produits').textContent = '(quota non défini)';
+        document.getElementById('barre-produits').style.width = '0%';
+        document.getElementById('texte-produits').textContent = 'Quota non défini — contacte l\'admin';
+      }
       document.getElementById('produits-liste').innerHTML = produits.map(p => `
         <div class="produit-mini">
           ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
@@ -152,6 +184,22 @@
       if (!confirm('Retirer ce produit ?')) return;
       await window.sb.from('produits').delete().eq('id', id);
       chargerProduits();
+    };
+
+    window.changerPhotoProfil = async function(input) {
+      if (!input.files || !input.files[0]) return;
+      const btn = input.parentElement.querySelector('.texte');
+      const ancienTexte = btn.textContent;
+      btn.textContent = 'Upload...';
+      try {
+        const url = await window.uploaderImage(input.files[0], `${userId}/devanture-${Date.now()}.jpg`, 'photos');
+        await window.sb.from('boutiques').update({ photo_url: url }).eq('id', boutique.id);
+        document.getElementById('photo-profil-actuelle').src = url;
+        alert('✅ Photo de profil mise à jour !');
+      } catch (e) {
+        alert('Erreur : ' + e.message);
+      }
+      btn.textContent = ancienTexte;
     };
 
     window.resetForm = function() {
