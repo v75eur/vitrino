@@ -82,7 +82,7 @@
 
     async function init() {
       const { data: session } = await window.sb.auth.getSession();
-      if (!session.session) { window.location.href = 'connexion.html'; return; }
+      if (!session.session) { if (!location.pathname.endsWith('connexion.html')) window.location.href = 'connexion.html'; return; }
       userId = session.session.user.id;
 
       const { data: v } = await window.sb.from('vendeurs').select('*').eq('id', userId).maybeSingle();

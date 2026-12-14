@@ -49,7 +49,7 @@
         const mdp = document.getElementById('mdp').value;
         const { error } = await window.sb.auth.signInWithPassword({ email, password: mdp });
         if (error) throw new Error(error.message);
-        window.location.href = 'tableau.html';
+        if (!location.pathname.endsWith('tableau.html')) window.location.href = 'tableau.html';
       } catch (err) {
         el.textContent = "Numéro ou mot de passe incorrect.";
         el.style.display = 'block';
