@@ -198,17 +198,15 @@
       majJauge();
     };
 
-    // ---- SOUMISSION ----
-    document.getElementById('form-inscription').addEventListener('submit', e => {
+    // ---- SOUMISSION RÉELLE (SUPABASE) ----
+    document.getElementById('form-inscription').addEventListener('submit', async e => {
       e.preventDefault();
       const erreurEl = document.getElementById('erreur');
       erreurEl.style.display = 'none';
 
       function err(msg) { erreurEl.textContent = msg; erreurEl.style.display = 'block'; window.scrollTo(0, 0); }
 
-      if (!validerNumeroBenin(document.getElementById('numero').value)) {
-        return err("Le numéro WhatsApp doit commencer par 01 et contenir exactement 10 chiffres (ex: 01 97 00 00 00).");
-      }
+      if (!validerNumeroBenin(document.getElementById('numero').value)) return err("Le numéro WhatsApp doit commencer par 01 et contenir exactement 10 chiffres.");
       const mdp = document.getElementById('mdp').value;
       if (mdp.length < 8) return err("Mot de passe : 8 caractères minimum.");
       if (!/[A-Z]/.test(mdp) || !/[a-z]/.test(mdp) || !/[0-9]/.test(mdp)) return err("Mot de passe : majuscule, minuscule et chiffre requis.");
@@ -220,15 +218,63 @@
       if (!document.getElementById('file-selfie').files[0]) return err("Selfie requis.");
       if (!document.getElementById('file-cni').files[0]) return err("Photo CIP requise.");
 
+      if (!window.sb) return err("Connexion Supabase indisponible.");
+
       const btn = document.getElementById('btn-submit');
-      btn.disabled = true; btn.textContent = "Envoi...";
-      setTimeout(() => {
-        alert("Ta demande a été envoyée ! Un administrateur va vérifier ton profil.");
-        window.location.href = "index.html";
-      }, 800);
+      btn.disabled = true; btn.textContent = "Création du compte...";
+
+      try {
+        const numero = document.getElementById('numero').value.replace(/\D/g, '');
+        const email = numero + '@linkshp.app';
+        const { data: authData, error: authError } = await window.sb.auth.signUp({ email, password: mdp });
+        if (authError) throw new Error(authError.message);
+        const userId = authData.user.id;
+
+        btn.textContent = "Upload des photos...";
+        const selfieUrl = await window.uploaderImage(document.getElementById('file-selfie').files[0], `${userId}/selfie.jpg`);
+        const cniUrl = await window.uploaderImage(document.getElementById('file-cni').files[0], `${userId}/cni.jpg`);
+        const devantureUrl = await window.uploaderImage(document.getElementById('file-boutique').files[0], `${userId}/devanture.jpg`);
+
+        btn.textContent = "Création du vendeur...";
+        const { error: vErr } = await window.sb.from('vendeurs').insert({
+          id: userId,
+          email,
+          nom: document.getElementById('nom').value.trim(),
+          numero,
+          selfie_url: selfieUrl,
+          cni_url: cniUrl,
+          statut: 'en_attente'
+        });
+        if (vErr) throw new Error(vErr.message);
+
+        btn.textContent = "Création de la boutique...";
+        const nomBoutique = document.getElementById('boutique-nom').value.trim();
+        const slug = nomBoutique.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'boutique';
+
+        const { error: bErr } = await window.sb.from('boutiques').insert({
+          vendeur_id: userId,
+          nom: nomBoutique,
+          slug,
+          categorie: document.getElementById('categorie').value,
+          description: document.getElementById('description').value.trim(),
+          photo_url: devantureUrl,
+          latitude: parseFloat(document.getElementById('latitude').value),
+          longitude: parseFloat(document.getElementById('longitude').value),
+          whatsapp: numero,
+          valide: false
+        });
+        if (bErr) throw new Error(bErr.message);
+
+        alert("🎉 Ta demande a été envoyée ! Un administrateur va vérifier ton profil.");
+        window.location.href = "connexion.html";
+
+      } catch (e) {
+        err("Erreur : " + e.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "Envoyer ma demande";
+      }
     });
 
-    // Init
     majJauge();
   </script>
 </body>

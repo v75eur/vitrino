@@ -37,11 +37,24 @@
 <script src="js/supabase.js"></script>
 <script src="js/app.js"></script>
   <script>
-    document.getElementById('form-connexion').addEventListener('submit', e => {
+    document.getElementById('form-connexion').addEventListener('submit', async e => {
       e.preventDefault();
       const el = document.getElementById('erreur');
-      el.textContent = "La connexion Supabase sera ajoutée à l'étape suivante.";
-      el.style.display = 'block';
+      el.style.display = 'none';
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = "Connexion...";
+      try {
+        const numero = document.getElementById('numero').value.replace(/\D/g, '');
+        const email = numero + '@linkshp.app';
+        const mdp = document.getElementById('mdp').value;
+        const { error } = await window.sb.auth.signInWithPassword({ email, password: mdp });
+        if (error) throw new Error(error.message);
+        window.location.href = 'tableau.html';
+      } catch (err) {
+        el.textContent = "Numéro ou mot de passe incorrect.";
+        el.style.display = 'block';
+        btn.disabled = false; btn.textContent = "Se connecter";
+      }
     });
   </script>
 </body>

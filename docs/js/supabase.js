@@ -1,21 +1,17 @@
-// ============ LIENSHP@ SUPABASE ============
+// ============ LINKSH@P SUPABASE MODULE ============
 (function() {
   if (!window.supabase || !window.LINKSH_CONFIG) return;
   window.sb = window.supabase.createClient(window.LINKSH_CONFIG.url, window.LINKSH_CONFIG.anonKey);
 
-  // ---- Compression d'image (canvas → 800px, qualité 0.7) ----
+  // ---- Compression d'image ----
   window.compresserImage = function(file, maxWidth = 800, quality = 0.7) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
         let { width, height } = img;
-        if (width > maxWidth) {
-          height = Math.round(height * (maxWidth / width));
-          width = maxWidth;
-        }
-        canvas.width = width;
-        canvas.height = height;
+        if (width > maxWidth) { height = Math.round(height * (maxWidth / width)); width = maxWidth; }
+        canvas.width = width; canvas.height = height;
         canvas.getContext('2d').drawImage(img, 0, 0, width, height);
         canvas.toBlob(blob => {
           if (blob) resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
@@ -27,33 +23,31 @@
     });
   };
 
-  // ---- Enregistrer une visite (compteur réel) ----
-  window.enregistrerVisite = async function(boutiqueId) {
-    if (!window.sb) return;
-    try {
-      await window.sb.from('evenements').insert({ boutique_id: boutiqueId, type: 'visite' });
-    } catch (e) { /* silencieux */ }
+  // ---- Upload d'une image compressée ----
+  window.uploaderImage = async function(file, chemin) {
+    const compressed = await window.compresserImage(file);
+    const { error } = await window.sb.storage.from('photos').upload(chemin, compressed);
+    if (error) throw error;
+    const { data } = window.sb.storage.from('photos').getPublicUrl(chemin);
+    return data.publicUrl;
   };
 
-  // ---- Lire le nombre total de visites ----
+  // ---- Enregistrer une visite ----
+  window.enregistrerVisite = async function(boutiqueId) {
+    if (!window.sb || !boutiqueId) return;
+    try { await window.sb.from('evenements').insert({ boutique_id: boutiqueId, type: 'visite' }); } catch (e) {}
+  };
+
+  // ---- Compter les visites ----
   window.lireVisites = async function(boutiqueId) {
-    if (!window.sb) return 0;
-    const { count } = await window.sb
-      .from('evenements')
-      .select('*', { count: 'exact', head: true })
-      .eq('boutique_id', boutiqueId)
-      .eq('type', 'visite');
+    if (!window.sb || !boutiqueId) return 0;
+    const { count } = await window.sb.from('evenements').select('*', { count: 'exact', head: true }).eq('boutique_id', boutiqueId).eq('type', 'visite');
     return count || 0;
   };
 
-  // ---- Lire les clics ----
   window.lireClics = async function(boutiqueId) {
-    if (!window.sb) return 0;
-    const { count } = await window.sb
-      .from('evenements')
-      .select('*', { count: 'exact', head: true })
-      .eq('boutique_id', boutiqueId)
-      .eq('type', 'clic');
+    if (!window.sb || !boutiqueId) return 0;
+    const { count } = await window.sb.from('evenements').select('*', { count: 'exact', head: true }).eq('boutique_id', boutiqueId).eq('type', 'clic');
     return count || 0;
   };
 })();

@@ -305,6 +305,22 @@
         .catch(() => alert('Impossible de copier le lien.'));
     };
 
+
+    // Enregistrer la visite (si boutique réelle passée en paramètre ?b=ID)
+    (async function() {
+      const params = new URLSearchParams(location.search);
+      const boutiqueId = params.get('id');
+      if (boutiqueId && window.enregistrerVisite) {
+        await window.enregistrerVisite(boutiqueId);
+      }
+      // Afficher le compteur si boutique réelle
+      if (boutiqueId && window.lireVisites) {
+        const n = await window.lireVisites(boutiqueId);
+        const el = document.getElementById('compteur-visites');
+        if (el) el.textContent = `👁️ ${n} visite${n > 1 ? 's' : ''}`;
+      }
+    })();
+
 </script>
 </body>
 </html>
