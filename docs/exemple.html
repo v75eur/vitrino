@@ -90,7 +90,16 @@
   <div class="bloc-carte">
     <h3>📍 Localisation de la boutique</h3>
     <p>La boutique est ici. Utilise les outils ci-dessous pour calculer ton itinéraire ou agrandir la carte.</p>
-    <div id="carte-client"></div>
+
+    <!-- ZONE À CAPTURER : nom de la boutique + carte -->
+    <div id="zone-capture" style="background: white; padding: 12px; border-radius: 12px;">
+      <div style="text-align: center; margin-bottom: 10px;">
+        <div style="font-weight: 800; font-size: 18px; color: #0f172a;">Chez Awa</div>
+        <div style="font-size: 13px; color: #64748b;">Cotonou, Akpakpa · Mode & Accessoires</div>
+      </div>
+      <div id="carte-client"></div>
+    </div>
+
     <div class="outils-carte">
       <button class="btn-outil" onclick="pleinEcran()">⛶ Agrandir</button>
       <button class="btn-outil" onclick="recentrerBoutique()">🎯 Cibler boutique</button>
@@ -238,11 +247,11 @@
   
     // ---- CAPTURE DE LA CARTE ----
     async function capturerCarte() {
-      const element = document.getElementById('carte-client');
+      const element = document.getElementById('zone-capture');
       const statut = document.getElementById('statut-position');
       statut.textContent = "Capture en cours...";
       try {
-        const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff' });
+        const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff', scale: 2 });
         canvas.toBlob(blob => {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -250,7 +259,7 @@
           a.download = 'liensh-location.png';
           a.click();
           URL.revokeObjectURL(url);
-          statut.textContent = "Image enregistrée !";
+          statut.textContent = "Image enregistrée dans tes téléchargements !";
         }, 'image/png');
       } catch (e) {
         statut.textContent = "Erreur de capture.";
@@ -260,20 +269,25 @@
 
     // ---- PARTAGE ----
     async function partagerCarte() {
-      const element = document.getElementById('carte-client');
+      const element = document.getElementById('zone-capture');
       const statut = document.getElementById('statut-position');
       statut.textContent = "Préparation du partage...";
       try {
-        const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff' });
+        const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff', scale: 2 });
         canvas.toBlob(async blob => {
           const file = new File([blob], 'liensh-location.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              title: 'Localisation Liensh@p',
-              text: 'Voici la localisation de la boutique.'
-            });
-            statut.textContent = "Partagé !";
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'Localisation Liensh@p',
+                text: 'Voici la localisation de la boutique Chez Awa à Cotonou.'
+              });
+              statut.textContent = "Partagé !";
+            } catch (err) {
+              // Si l'utilisateur annule le partage, on ne fait rien
+              if (err.name !== 'AbortError') statut.textContent = "Partage annulé.";
+            }
           } else {
             // Fallback : télécharger l'image
             const url = URL.createObjectURL(blob);
