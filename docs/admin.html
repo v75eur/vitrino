@@ -79,7 +79,7 @@
       <img src="img/logo.svg" alt="Logo">
       <span class="logo-texte">Linksh@p Admin</span>
     </a>
-    <button class="engrenage" id="engrenage" title="Admin">⚙️</button>
+    
   </header>
 
   <div id="lock-screen" class="lock-screen">
@@ -121,10 +121,7 @@
 
     if (sessionStorage.getItem('admin_ok') === '1') ouvrirAdmin();
 
-    document.getElementById('engrenage').addEventListener('click', () => {
-      if (sessionStorage.getItem('admin_ok') === '1') afficherContenu();
-      else { document.getElementById('lock-screen').style.display = 'block'; document.getElementById('admin-content').classList.remove('visible'); }
-    });
+
 
     function deverrouiller() {
       const mdp = document.getElementById('admin-mdp').value;
@@ -132,7 +129,7 @@
       erreurEl.style.display = 'none';
       if (mdp === MOT_DE_PASSE) {
         sessionStorage.setItem('admin_ok', '1');
-        document.getElementById('engrenage').classList.add('deverrouille');
+        
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
         chargerVendeurs();
@@ -146,7 +143,7 @@
     function ouvrirAdmin() {
       document.getElementById('lock-screen').style.display = 'none';
       document.getElementById('admin-content').classList.add('visible');
-      document.getElementById('engrenage').classList.add('deverrouille');
+      
       chargerVendeurs();
     }
     function afficherContenu() {
