@@ -6,79 +6,195 @@
 <title>Linksh@p - Admin</title>
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-  .admin-lock { max-width: 400px; margin: 80px auto; padding: 0 20px; }
-  .admin-lock .form-card { padding: 32px; }
-  .admin-lock h1 { font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 8px; }
-  .admin-lock p { text-align: center; color: var(--texte-clair); margin-bottom: 24px; font-size: 14px; }
-  #admin-content { display: none; }
+  .admin-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; max-width: 1100px; margin: 0 auto; border-bottom: 1px solid var(--bordure); position: sticky; top: 0; background: white; z-index: 100; }
+  .engrenage { background: none; border: none; font-size: 26px; cursor: pointer; padding: 8px; border-radius: 50%; transition: transform 0.3s; }
+  .engrenage:hover { transform: rotate(90deg); background: var(--fond-alt); }
+  .engrenage.deverrouille { color: var(--primaire); }
+
+  .lock-screen { max-width: 400px; margin: 80px auto; padding: 0 20px; text-align: center; }
+  .lock-screen h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .lock-screen p { color: var(--texte-clair); margin-bottom: 24px; }
+  .lock-screen input { width: 100%; padding: 14px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; margin-bottom: 12px; text-align: center; }
+  .lock-screen input:focus { outline: none; border-color: var(--primaire); }
+
+  .admin-content { max-width: 1100px; margin: 0 auto; padding: 20px; display: none; }
+  .admin-content.visible { display: block; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat { background: white; border: 1px solid var(--bordure); border-radius: 12px; padding: 16px; text-align: center; }
+  .stat b { display: block; font-size: 28px; color: var(--primaire); }
+  .stat span { font-size: 12px; color: var(--texte-clair); }
+
+  .vendeur-card { background: white; border: 1px solid var(--bordure); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+  .vendeur-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .vendeur-card .sous-titre { color: var(--texte-clair); font-size: 14px; margin-bottom: 12px; }
+  .vendeur-infos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .vendeur-infos div { font-size: 14px; }
+  .vendeur-infos b { display: block; color: var(--texte-clair); font-size: 12px; margin-bottom: 2px; }
+
+  .vendeur-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .vendeur-photos div { text-align: center; }
+  .vendeur-photos img { width: 100%; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid var(--bordure); }
+  .vendeur-photos span { display: block; font-size: 11px; color: var(--texte-clair); margin-top: 4px; }
+
+  .vendeur-carte { height: 180px; border-radius: 10px; border: 1px solid var(--bordure); margin-bottom: 16px; }
+
+  .vendeur-actions { display: flex; gap: 8px; }
+  .btn-approuver { flex: 1; background: var(--primaire); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  .btn-refuser { flex: 1; background: #fee2e2; color: #dc2626; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  .badge-statut { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 8px; }
+  .badge-en_attente { background: #fef3c7; color: #92400e; }
+  .badge-approuve { background: #dcfce7; color: #15803d; }
+  .badge-refuse { background: #fee2e2; color: #dc2626; }
+
+  @media (max-width: 640px) {
+    .vendeur-infos { grid-template-columns: 1fr; }
+    .vendeur-photos { grid-template-columns: 1fr 1fr; }
+    .stats { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
-  <header>
+  <header class="admin-header">
     <a class="logo-container" href="index.html">
       <img src="img/logo.svg" alt="Logo">
       <span class="logo-texte">Linksh@p Admin</span>
     </a>
-    <a href="index.html" class="lien-connexion">← Retour</a>
+    <button class="engrenage" id="engrenage" title="Admin">⚙️</button>
   </header>
 
-  <main>
-    <!-- ÉCRAN DE VERROUILLAGE -->
-    <div id="admin-lock" class="admin-lock">
-      <div class="form-card">
-        <h1>🔒 Admin</h1>
-        <p>Cette page est protégée par un mot de passe.</p>
-        <form id="form-lock">
-          <div class="champ">
-            <label>Mot de passe administrateur</label>
-            <input type="password" id="admin-mdp" placeholder="Entrez le mot de passe" required autocomplete="off">
-          </div>
-          <div id="erreur-lock" class="erreur"></div>
-          <button type="submit" class="btn btn-principal" style="width:100%;">Entrer</button>
-        </form>
-      </div>
+  <!-- ÉCRAN DE VERROUILLAGE -->
+  <div id="lock-screen" class="lock-screen">
+    <h1>🔒 Accès administrateur</h1>
+    <p>Entre le mot de passe pour accéder au panneau de contrôle.</p>
+    <input type="password" id="admin-mdp" placeholder="Mot de passe" autocomplete="off">
+    <div id="erreur-lock" class="erreur"></div>
+    <button class="btn btn-principal" style="width:100%;" onclick="deverrouiller()">Déverrouiller</button>
+  </div>
+
+  <!-- CONTENU ADMIN -->
+  <div id="admin-content" class="admin-content">
+    <div class="form-header" style="text-align:center; margin: 20px 0;">
+      <h1>Tableau de bord admin</h1>
+      <p>Tous les vendeurs en détail.</p>
     </div>
 
-    <!-- CONTENU ADMIN (visible après déverrouillage) -->
-    <div id="admin-content">
-      <div class="form-header">
-        <h1>Tableau de bord admin</h1>
-        <p>Valide ou refuse les demandes des vendeurs.</p>
-      </div>
-      <div class="carte">
-        <h2 style="font-size:18px; margin-bottom:12px;">Demandes en attente</h2>
-        <p style="color:var(--texte-clair);">La liste des vendeurs s'affichera ici une fois Supabase connecté (avec selfie, CIP, photo boutique, localisation et boutons Approuver/Refuser).</p>
-      </div>
+    <div class="stats">
+      <div class="stat"><b id="stat-total">0</b><span>vendeurs</span></div>
+      <div class="stat"><b id="stat-attente">0</b><span>en attente</span></div>
+      <div class="stat"><b id="stat-approuve">0</b><span>approuvés</span></div>
     </div>
-  </main>
 
-  <script src="js/app.js"></script>
+    <div id="vendeurs-liste"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // MOT DE PASSE ADMIN (stocké ici, côté client)
-    const MOT_DE_PASSE_ADMIN = 'RickRoss1994@';
+    const MOT_DE_PASSE = 'RickRoss1994@';
 
-    // Vérifie si l'admin s'est déjà authentifié dans cette session
+    // Si déjà déverrouillé dans cette session, on ouvre directement
     if (sessionStorage.getItem('admin_ok') === '1') {
-      document.getElementById('admin-lock').style.display = 'none';
-      document.getElementById('admin-content').style.display = 'block';
+      ouvrirAdmin();
     }
 
-    document.getElementById('form-lock').addEventListener('submit', function(e) {
-      e.preventDefault();
+    // L'engrenage ouvre l'écran de verrouillage (ou le contenu si déjà déverrouillé)
+    document.getElementById('engrenage').addEventListener('click', () => {
+      if (sessionStorage.getItem('admin_ok') === '1') {
+        afficherContenu();
+      } else {
+        document.getElementById('lock-screen').style.display = 'block';
+        document.getElementById('admin-content').classList.remove('visible');
+      }
+    });
+
+    function deverrouiller() {
       const mdp = document.getElementById('admin-mdp').value;
       const erreurEl = document.getElementById('erreur-lock');
       erreurEl.style.display = 'none';
-
-      if (mdp === MOT_DE_PASSE_ADMIN) {
+      if (mdp === MOT_DE_PASSE) {
         sessionStorage.setItem('admin_ok', '1');
-        document.getElementById('admin-lock').style.display = 'none';
-        document.getElementById('admin-content').style.display = 'block';
+        document.getElementById('engrenage').classList.add('deverrouille');
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('admin-content').classList.add('visible');
+        chargerVendeurs();
       } else {
         erreurEl.textContent = "Mot de passe incorrect.";
         erreurEl.style.display = 'block';
       }
-    });
+    }
+    window.deverrouiller = deverrouiller;
+
+    function ouvrirAdmin() {
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('admin-content').classList.add('visible');
+      document.getElementById('engrenage').classList.add('deverrouille');
+      chargerVendeurs();
+    }
+
+    function afficherContenu() {
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('admin-content').classList.add('visible');
+    }
+
+    async function chargerVendeurs() {
+      const listeEl = document.getElementById('vendeurs-liste');
+      if (!window.sb) { listeEl.innerHTML = '<p style="color:var(--texte-clair);">Supabase non connecté.</p>'; return; }
+
+      const { data: vendeurs, error } = await window.sb
+        .from('vendeurs')
+        .select('*')
+        .order('cree_le', { ascending: false });
+
+      if (error) { listeEl.innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>'; return; }
+
+      const total = vendeurs.length;
+      const attente = vendeurs.filter(v => v.statut === 'en_attente').length;
+      const approuve = vendeurs.filter(v => v.statut === 'approuve').length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-attente').textContent = attente;
+      document.getElementById('stat-approuve').textContent = approuve;
+
+      if (total === 0) { listeEl.innerHTML = '<p style="text-align:center; color:var(--texte-clair);">Aucun vendeur pour le moment.</p>'; return; }
+
+      listeEl.innerHTML = vendeurs.map(v => `
+        <div class="vendeur-card" data-id="${v.id}">
+          <h3>${v.nom} <span class="badge-statut badge-${v.statut}">${v.statut}</span></h3>
+          <div class="sous-titre">${v.numero} · ${v.email}</div>
+
+          <div class="vendeur-infos">
+            <div><b>ID</b>${v.id}</div>
+            <div><b>Inscrit le</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
+          </div>
+
+          <div class="vendeur-photos">
+            <div><img src="${v.selfie_url || ''}" alt="Selfie"><span>Selfie</span></div>
+            <div><img src="${v.cni_url || ''}" alt="CIP"><span>CIP</span></div>
+            <div><img src="${v.impots_url || ''}" alt="Justificatif"><span>Justificatif</span></div>
+          </div>
+
+          <div class="vendeur-actions">
+            <button class="btn-approuver" onclick="approuver('${v.id}')">✅ Approuver</button>
+            <button class="btn-refuser" onclick="refuser('${v.id}')">❌ Refuser</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.approuver = async function(id) {
+      await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
+      await window.sb.from('boutiques').update({ valide: true }).eq('vendeur_id', id);
+      chargerVendeurs();
+    };
+
+    window.refuser = async function(id) {
+      await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
+      chargerVendeurs();
+    };
   </script>
 </body>
 </html>
