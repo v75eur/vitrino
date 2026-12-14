@@ -12,6 +12,12 @@
   .admin-content { max-width: 1200px; margin: 0 auto; padding: 20px; display: none; }
   .admin-content.visible { display: block; }
 
+  .lock-screen { max-width: 400px; margin: 80px auto; padding: 0 20px; text-align: center; }
+  .lock-screen h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .lock-screen p { color: var(--texte-clair); margin-bottom: 24px; }
+  .lock-screen input { width: 100%; padding: 14px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; margin-bottom: 12px; text-align: center; }
+  .lock-screen input:focus { outline: none; border-color: var(--primaire); }
+
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
   .stat { background: white; border: 1px solid var(--bordure); border-radius: 12px; padding: 16px; text-align: center; }
   .stat b { display: block; font-size: 28px; color: var(--primaire); }
@@ -63,12 +69,6 @@
   .modal-photo.visible { display: flex; }
   .modal-photo img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
 
-  .lock-screen { max-width: 400px; margin: 80px auto; padding: 0 20px; text-align: center; }
-  .lock-screen h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
-  .lock-screen p { color: var(--texte-clair); margin-bottom: 24px; }
-  .lock-screen input { width: 100%; padding: 14px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; margin-bottom: 12px; text-align: center; }
-  .lock-screen input:focus { outline: none; border-color: var(--primaire); }
-
   @media (max-width: 768px) {
     .stats { grid-template-columns: 1fr 1fr; }
     .grille-infos { grid-template-columns: 1fr; }
@@ -86,7 +86,7 @@
     <a href="index.html" class="lien-connexion">← Retour</a>
   </header>
 
-  <!-- ÉCRAN DE MOT DE PASSE -->
+  <!-- ÉCRAN DE MOT DE PASSE (TOUJOURS AFFICHÉ AU DÉBUT) -->
   <div id="lock-screen" class="lock-screen">
     <h1>🔒 Accès administrateur</h1>
     <p>Entre le mot de passe pour accéder au panneau de contrôle.</p>
@@ -99,7 +99,7 @@
   <div id="admin-content" class="admin-content">
     <div class="form-header" style="text-align:center; margin: 20px 0;">
       <h1>Tableau de bord admin</h1>
-      <p>TOUS les détails de chaque vendeur.</p>
+      <p>Tous les détails de chaque vendeur.</p>
     </div>
 
     <div class="stats">
@@ -109,8 +109,7 @@
       <div class="stat"><b id="stat-refuse">0</b><span>refusés</span></div>
     </div>
 
-    <input type="text" class="search-bar" id="recherche" placeholder="🔍 Rechercher un vendeur (nom, numéro, email)...">
-
+    <input type="text" class="search-bar" id="recherche" placeholder="🔍 Rechercher un vendeur...">
     <div class="filters">
       <button class="filter-btn active" data-filter="tous" onclick="filtrer('tous')">Tous</button>
       <button class="filter-btn" data-filter="en_attente" onclick="filtrer('en_attente')">En attente</button>
@@ -131,21 +130,22 @@
   <script src="js/supabase.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const MOT_DE_PASSE_ENCODED = 'Umlja1Jvc3MxOTk0QA==';
-    const MOT_DE_PASSE = atob(MOT_DE_PASSE_ENCODED);
-    let tousVendeurs = [];
-    let filtreActif = 'tous';
-    let rechercheActive = '';
+    let tousVendeurs = [], filtreActif = 'tous', rechercheActive = '';
     const cartes = [];
 
-    if (sessionStorage.getItem('admin_ok') === '1') ouvrirAdmin();
+    // On force l'affichage de l'écran de mot de passe au démarrage
+    // (plus de sessionStorage : chaque visite demande le mot de passe)
 
-    function deverrouiller() {
+    async function deverrouiller() {
       const mdp = document.getElementById('admin-mdp').value;
       const erreurEl = document.getElementById('erreur-lock');
       erreurEl.style.display = 'none';
-      if (mdp === MOT_DE_PASSE) {
-        sessionStorage.setItem('admin_ok', '1');
+      if (!mdp) { erreurEl.textContent = "Entre le mot de passe."; erreurEl.style.display = 'block'; return; }
+
+      // Vérification côté Supabase (le mot de passe n'est jamais dans le code)
+      const { data, error } = await window.sb.rpc('verifier_admin', { mdp });
+      if (error) { erreurEl.textContent = "Erreur serveur : " + error.message; erreurEl.style.display = 'block'; return; }
+      if (data === true) {
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
         chargerVendeurs();
@@ -156,33 +156,19 @@
     }
     window.deverrouiller = deverrouiller;
 
-    function ouvrirAdmin() {
-      document.getElementById('lock-screen').style.display = 'none';
-      document.getElementById('admin-content').classList.add('visible');
-      chargerVendeurs();
-    }
-
-    function ouvrirPhoto(src) {
-      document.getElementById('modal-photo-img').src = src;
-      document.getElementById('modal-photo').classList.add('visible');
-    }
+    function ouvrirPhoto(src) { document.getElementById('modal-photo-img').src = src; document.getElementById('modal-photo').classList.add('visible'); }
     function fermerPhoto() { document.getElementById('modal-photo').classList.remove('visible'); }
-    window.ouvrirPhoto = ouvrirPhoto;
-    window.fermerPhoto = fermerPhoto;
+    window.ouvrirPhoto = ouvrirPhoto; window.fermerPhoto = fermerPhoto;
 
     async function chargerVendeurs() {
       const listeEl = document.getElementById('vendeurs-liste');
-      if (!window.sb) { listeEl.innerHTML = '<p style="color:var(--texte-clair);">Supabase non connecté.</p>'; return; }
-
       const { data: vendeurs, error } = await window.sb.from('vendeurs').select('*').order('cree_le', { ascending: false });
       if (error) { listeEl.innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>'; return; }
-
       tousVendeurs = vendeurs;
       document.getElementById('stat-total').textContent = vendeurs.length;
       document.getElementById('stat-attente').textContent = vendeurs.filter(v => v.statut === 'en_attente').length;
       document.getElementById('stat-approuve').textContent = vendeurs.filter(v => v.statut === 'approuve').length;
       document.getElementById('stat-refuse').textContent = vendeurs.filter(v => v.statut === 'refuse').length;
-
       afficherVendeurs();
     }
 
@@ -198,42 +184,41 @@
       afficherVendeurs();
     });
 
+    async function statsDetaillees(boutiqueId) {
+      if (!boutiqueId) return { visites: 0, clics: 0, contacts: 0, visites7j: 0, clicsParProduit: {} };
+      const { data: ev } = await window.sb.from('evenements').select('*').eq('boutique_id', boutiqueId);
+      const visites = ev.filter(e => e.type === 'visite').length;
+      const clics = ev.filter(e => e.type === 'clic').length;
+      const depuis7j = new Date(Date.now() - 7 * 864e5).toISOString();
+      const visites7j = ev.filter(e => e.type === 'visite' && e.cree_le >= depuis7j).length;
+      const clicsParProduit = {};
+      ev.filter(e => e.type === 'clic' && e.details).forEach(e => { clicsParProduit[e.details] = (clicsParProduit[e.details] || 0) + 1; });
+      return { visites, clics, contacts: clics, visites7j, clicsParProduit };
+    }
+
     async function afficherVendeurs() {
       const listeEl = document.getElementById('vendeurs-liste');
       listeEl.innerHTML = '';
       cartes.length = 0;
-
       let filtres = tousVendeurs;
       if (filtreActif !== 'tous') filtres = filtres.filter(v => v.statut === filtreActif);
-      if (rechercheActive) filtres = filtres.filter(v => 
-        (v.nom || '').toLowerCase().includes(rechercheActive) ||
-        (v.numero || '').includes(rechercheActive) ||
-        (v.email || '').toLowerCase().includes(rechercheActive)
+      if (rechercheActive) filtres = filtres.filter(v =>
+        (v.nom || '').toLowerCase().includes(rechercheActive) || (v.numero || '').includes(rechercheActive) || (v.email || '').toLowerCase().includes(rechercheActive)
       );
-
-      if (filtres.length === 0) {
-        listeEl.innerHTML = '<p style="text-align:center; color:var(--texte-clair);">Aucun vendeur trouvé.</p>';
-        return;
-      }
+      if (filtres.length === 0) { listeEl.innerHTML = '<p style="text-align:center; color:var(--texte-clair);">Aucun vendeur trouvé.</p>'; return; }
 
       for (const v of filtres) {
         const { data: boutiques } = await window.sb.from('boutiques').select('*').eq('vendeur_id', v.id);
         const boutique = boutiques && boutiques[0];
         let produits = [];
-        if (boutique) {
-          const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id);
-          produits = p || [];
-        }
-        let stats = { visites: 0, clics: 0, contacts: 0, visites7j: 0, clicsParProduit: {} };
-        if (boutique) {
-          stats = await statsDetaillees(boutique.id);
-        }
+        if (boutique) { const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id); produits = p || []; }
+        const stats = boutique ? await statsDetaillees(boutique.id) : { visites: 0, clics: 0, contacts: 0, visites7j: 0, clicsParProduit: {} };
 
         const card = document.createElement('div');
         card.className = 'vendeur-card';
         card.innerHTML = `
           <h3>${v.nom} <span class="badge-statut badge-${v.statut}">${v.statut}</span></h3>
-          <div class="sous-titre">ID : ${v.id}</div>
+          <div style="color:var(--texte-clair); font-size:14px; margin-bottom:12px;">ID : ${v.id}</div>
 
           <div class="section-detail">
             <h4>👤 Informations personnelles</h4>
@@ -242,7 +227,6 @@
               <div class="info-item"><b>Numéro WhatsApp</b>${v.numero}</div>
               <div class="info-item"><b>Email</b>${v.email}</div>
               <div class="info-item"><b>Date d'inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
-              <div class="info-item"><b>Dernière connexion</b>${v.derniere_connexion ? new Date(v.derniere_connexion).toLocaleString('fr-FR') : 'Jamais'}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
             </div>
           </div>
@@ -250,10 +234,9 @@
           <div class="section-detail">
             <h4>📸 Photos de vérification</h4>
             <div class="photos-grille">
-              ${v.selfie_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url}')"><img src="${v.selfie_url}" alt="Selfie"><span>Selfie</span></div>` : ''}
-              ${v.cni_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}" alt="CIP"><span>CIP</span></div>` : ''}
-              ${v.impots_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.impots_url}')"><img src="${v.impots_url}" alt="Justificatif"><span>Justificatif</span></div>` : ''}
-              ${boutique && boutique.photo_url ? `<div class="photo-item" onclick="ouvrirPhoto('${boutique.photo_url}')"><img src="${boutique.photo_url}" alt="Devanture"><span>Devanture</span></div>` : ''}
+              ${v.selfie_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url}')"><img src="${v.selfie_url}" alt=""><span>Selfie</span></div>` : ''}
+              ${v.cni_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}" alt=""><span>CIP</span></div>` : ''}
+              ${boutique && boutique.photo_url ? `<div class="photo-item" onclick="ouvrirPhoto('${boutique.photo_url}')"><img src="${boutique.photo_url}" alt=""><span>Devanture</span></div>` : ''}
             </div>
           </div>
 
@@ -275,7 +258,7 @@
             </div>
             ${boutique.latitude ? `<div class="vendeur-carte" id="carte-${v.id}"></div>` : ''}
           </div>
-          ` : '<div class="section-detail"><h4>🏪 Boutique</h4><p style="color:var(--texte-clair); font-size:14px;">Aucune boutique créée.</p></div>'}
+          ` : '<div class="section-detail"><h4>🏪 Boutique</h4><p style="color:var(--texte-clair); font-size:14px;">Aucune boutique.</p></div>'}
 
           ${produits.length > 0 ? `
           <div class="section-detail">
@@ -283,23 +266,15 @@
             <div class="produits-liste">
               ${produits.map(p => {
                 const nbClics = stats.clicsParProduit[p.id] || 0;
-                return `
-                <div class="produit-item">
-                  ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
-                  <b>${p.nom}</b>
-                  <span>${p.prix} F</span>
-                  <div style="font-size:11px; color:var(--texte-clair); margin-top:4px;">👆 ${nbClics} contact${nbClics > 1 ? 's' : ''}</div>
-                </div>`;
+                return `<div class="produit-item">${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}<b>${p.nom}</b><span>${p.prix} F</span><div style="font-size:11px; color:var(--texte-clair); margin-top:4px;">👆 ${nbClics} contact${nbClics > 1 ? 's' : ''}</div></div>`;
               }).join('')}
             </div>
-          </div>
-          ` : ''}
+          </div>` : ''}
 
           <div class="vendeur-actions">
             <button class="btn-action btn-approuver" onclick="approuver('${v.id}')">✅ Approuver</button>
             <button class="btn-action btn-refuser" onclick="refuser('${v.id}')">❌ Refuser</button>
             <button class="btn-action btn-suspendre" onclick="suspendre('${v.id}')">⏸️ Suspendre</button>
-            <button class="btn-action btn-reset" onclick="reinitialiserMdp('${v.id}', '${v.numero}')">🔑 Réinitialiser MDP</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
             <button class="btn-action" style="background:var(--fond-alt);" onclick="voirBoutique('${boutique ? boutique.slug : ''}')">🔗 Voir boutique</button>
           </div>
@@ -309,10 +284,10 @@
         if (boutique && boutique.latitude) {
           const mapEl = document.getElementById('carte-' + v.id);
           if (mapEl) {
-            const carte = L.map(mapEl, { scrollWheelZoom: false }).setView([boutique.latitude, boutique.longitude], 15);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(carte);
-            L.marker([boutique.latitude, boutique.longitude]).addTo(carte).bindPopup(boutique.nom);
-            cartes.push(carte);
+            const c = L.map(mapEl, { scrollWheelZoom: false }).setView([boutique.latitude, boutique.longitude], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(c);
+            L.marker([boutique.latitude, boutique.longitude]).addTo(c).bindPopup(boutique.nom);
+            cartes.push(c);
           }
         }
       }
@@ -322,14 +297,12 @@
       await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      await logAction('approuve', id);
       chargerVendeurs();
     }
     window.approuver = approuver;
 
     async function refuser(id) {
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
-      await logAction('refuse', id);
       chargerVendeurs();
     }
     window.refuser = refuser;
@@ -338,37 +311,22 @@
       await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      await logAction('suspendu', id);
       chargerVendeurs();
     }
     window.suspendre = suspendre;
 
     async function supprimer(id) {
-      if (!confirm('Supprimer ce vendeur et sa boutique ?')) return;
+      if (!confirm('Supprimer ce vendeur ?')) return;
       await window.sb.from('vendeurs').delete().eq('id', id);
-      await logAction('supprime', id);
       chargerVendeurs();
     }
     window.supprimer = supprimer;
-
-    async function reinitialiserMdp(id, numero) {
-      const nouveau = prompt('Nouveau mot de passe pour ' + numero + ' :');
-      if (!nouveau) return;
-      alert('⚠️ Pour réinitialiser le mot de passe, utilise le dashboard Supabase Auth (fonction admin).');
-    }
-    window.reinitialiserMdp = reinitialiserMdp;
 
     function voirBoutique(slug) {
       if (!slug) return alert('Aucune boutique.');
       window.open('boutique.html?b=' + slug, '_blank');
     }
     window.voirBoutique = voirBoutique;
-
-    async function logAction(action, cibleId) {
-      try {
-        await window.sb.from('logs_admin').insert({ action, cible_id: cibleId, details: 'Admin action: ' + action });
-      } catch (e) {}
-    }
   </script>
 </body>
 </html>
