@@ -33,12 +33,13 @@
   .barre-recherche:focus { outline: none; border-color: var(--primaire); background: white; }
 
   .actions-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .actions-extra .btn-extra:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .btn-extra { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); background: var(--fond-alt); color: var(--texte); cursor: pointer; text-decoration: none; }
   .btn-extra:active { transform: scale(0.97); }
   .btn-extra.appel { background: #0ea5e9; color: white; border-color: #0ea5e9; }
   .btn-extra.whatsapp { background: #25D366; color: white; border-color: #25D366; }
   .btn-extra.facebook { background: #1877F2; color: white; border-color: #1877F2; }
-  .btn-extra.maps { background: #4285F4; color: white; border-color: #4285F4; }
+  
 
   .bloc-qr { text-align: center; margin: 20px auto; padding: 16px; background: white; border: 1px solid var(--bordure); border-radius: 16px; max-width: 280px; }
   .bloc-qr img { width: 160px; height: 160px; }
@@ -71,7 +72,7 @@
       <button class="btn-extra" onclick="copierLien()">📋 Copier le lien</button>
       <button class="btn-extra" onclick="partagerBoutique()">📤 Partager</button>
       <a href="https://www.facebook.com/sharer/sharer.php?u=https://vitrino-cvab.onrender.com/exemple.html" target="_blank" class="btn-extra facebook">🌐 Facebook</a>
-      <a href="https://www.google.com/maps?q=6.3703,2.3912" target="_blank" class="btn-extra maps">🗺️ Google Maps</a>
+      
     </div>
   </div>
 
