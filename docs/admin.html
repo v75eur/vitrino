@@ -243,6 +243,7 @@
               <div class="info-item"><b>Email</b>${v.email}</div>
               <div class="info-item"><b>Date d'inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
+              <div class="info-item"><b>Limite produits</b>${v.limite_produits ? v.limite_produits + ' (personnalisée)' : 'Globale'}</div>
               ${v.bloque ? `<div class="info-item bloque"><b>🚫 Bloqué</b>Oui</div>` : ''}
               ${v.date_suspension ? `<div class="info-item suspendu"><b>⏱️ Suspendu depuis</b>${new Date(v.date_suspension).toLocaleString('fr-FR')}</div>` : ''}
               ${v.date_fin_suspension ? `<div class="info-item suspendu"><b>⏳ Fin de suspension</b>${new Date(v.date_fin_suspension).toLocaleString('fr-FR')}</div>` : ''}
@@ -297,6 +298,7 @@
             <button class="btn-action btn-suspendre-temp" onclick="suspendreTemporairement('${v.id}')">⏱️ Suspendre (durée)</button>
             <button class="btn-action btn-reactiver" onclick="reactiver('${v.id}')">▶️ Réactiver</button>
             <button class="btn-action btn-modifier" onclick="modifierVendeur('${v.id}')">✏️ Modifier</button>
+            <button class="btn-action" style="background:#fef3c7; color:#92400e;" onclick="changerLimiteVendeur('${v.id}', ${v.limite_produits || 'null'})">📦 Limite produits</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
             <button class="btn-action" style="background:var(--fond-alt);" onclick="voirBoutique('${boutique ? boutique.slug : ''}')">🔗 Voir boutique</button>
           </div>
@@ -408,6 +410,16 @@
       alert('Limite mise à jour : ' + v);
     }
     window.enregistrerLimite = enregistrerLimite;
+
+    async function changerLimiteVendeur(id, limiteActuelle) {
+      const nouvelle = prompt('Nombre maximum de produits pour ce vendeur (laisser vide pour utiliser la limite globale) :', limiteActuelle || '');
+      if (nouvelle === null) return;
+      const valeur = nouvelle.trim() === '' ? null : parseInt(nouvelle);
+      if (valeur !== null && (isNaN(valeur) || valeur < 1)) return alert('Valeur invalide.');
+      await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
+      chargerVendeurs();
+    }
+    window.changerLimiteVendeur = changerLimiteVendeur;
 
     function voirBoutique(slug) {
       if (!slug) return alert('Aucune boutique.');
