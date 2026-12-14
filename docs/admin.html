@@ -9,16 +9,6 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
   .admin-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; max-width: 1200px; margin: 0 auto; border-bottom: 1px solid var(--bordure); position: sticky; top: 0; background: white; z-index: 100; }
-  .engrenage { background: none; border: none; font-size: 26px; cursor: pointer; padding: 8px; border-radius: 50%; transition: transform 0.3s; }
-  .engrenage:hover { transform: rotate(90deg); background: var(--fond-alt); }
-  .engrenage.deverrouille { color: var(--primaire); }
-
-  .lock-screen { max-width: 400px; margin: 80px auto; padding: 0 20px; text-align: center; }
-  .lock-screen h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
-  .lock-screen p { color: var(--texte-clair); margin-bottom: 24px; }
-  .lock-screen input { width: 100%; padding: 14px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; margin-bottom: 12px; text-align: center; }
-  .lock-screen input:focus { outline: none; border-color: var(--primaire); }
-
   .admin-content { max-width: 1200px; margin: 0 auto; padding: 20px; display: none; }
   .admin-content.visible { display: block; }
 
@@ -27,22 +17,25 @@
   .stat b { display: block; font-size: 28px; color: var(--primaire); }
   .stat span { font-size: 12px; color: var(--texte-clair); }
 
+  .search-bar { width: 100%; padding: 12px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 15px; margin-bottom: 16px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--bordure); background: white; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .filter-btn.active { background: var(--primaire); color: white; border-color: var(--primaire); }
+
   .vendeur-card { background: white; border: 1px solid var(--bordure); border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
   .vendeur-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .vendeur-card .sous-titre { color: var(--texte-clair); font-size: 14px; margin-bottom: 16px; }
   .badge-statut { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
   .badge-en_attente { background: #fef3c7; color: #92400e; }
   .badge-approuve { background: #dcfce7; color: #15803d; }
   .badge-refuse { background: #fee2e2; color: #dc2626; }
+  .badge-suspendu { background: #f3f4f6; color: #374151; }
 
   .section-detail { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--bordure); }
   .section-detail:last-child { border-bottom: none; }
   .section-detail h4 { font-size: 14px; font-weight: 800; color: var(--primaire); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-
   .grille-infos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .info-item { font-size: 14px; }
   .info-item b { display: block; color: var(--texte-clair); font-size: 11px; text-transform: uppercase; margin-bottom: 2px; }
-  .info-item.mdp { background: #fef2f2; padding: 8px 10px; border-radius: 8px; border: 1px solid #fecaca; }
 
   .photos-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .photo-item { text-align: center; cursor: pointer; }
@@ -58,18 +51,29 @@
   .produit-item b { display: block; font-size: 13px; }
   .produit-item span { color: var(--primaire); font-weight: 700; }
 
-  .vendeur-actions { display: flex; gap: 8px; margin-top: 16px; }
-  .btn-approuver { flex: 1; background: var(--primaire); color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 15px; }
-  .btn-refuser { flex: 1; background: #fee2e2; color: #dc2626; border: none; padding: 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 15px; }
+  .vendeur-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .btn-action { padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; border: none; }
+  .btn-approuver { background: var(--primaire); color: white; }
+  .btn-refuser { background: #fee2e2; color: #dc2626; }
+  .btn-suspendre { background: #f3f4f6; color: #374151; }
+  .btn-supprimer { background: #fecaca; color: #991b1b; }
+  .btn-reset { background: #e0f2fe; color: #0369a1; }
 
   .modal-photo { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; padding: 20px; }
   .modal-photo.visible { display: flex; }
   .modal-photo img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
 
+  .lock-screen { max-width: 400px; margin: 80px auto; padding: 0 20px; text-align: center; }
+  .lock-screen h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .lock-screen p { color: var(--texte-clair); margin-bottom: 24px; }
+  .lock-screen input { width: 100%; padding: 14px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; margin-bottom: 12px; text-align: center; }
+  .lock-screen input:focus { outline: none; border-color: var(--primaire); }
+
   @media (max-width: 768px) {
     .stats { grid-template-columns: 1fr 1fr; }
     .grille-infos { grid-template-columns: 1fr; }
     .photos-grille { grid-template-columns: 1fr 1fr; }
+    .vendeur-actions { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
@@ -79,9 +83,10 @@
       <img src="img/logo.svg" alt="Logo">
       <span class="logo-texte">Linksh@p Admin</span>
     </a>
-    
+    <a href="index.html" class="lien-connexion">← Retour</a>
   </header>
 
+  <!-- ÉCRAN DE MOT DE PASSE -->
   <div id="lock-screen" class="lock-screen">
     <h1>🔒 Accès administrateur</h1>
     <p>Entre le mot de passe pour accéder au panneau de contrôle.</p>
@@ -90,10 +95,11 @@
     <button class="btn btn-principal" style="width:100%;" onclick="deverrouiller()">Déverrouiller</button>
   </div>
 
+  <!-- CONTENU ADMIN -->
   <div id="admin-content" class="admin-content">
     <div class="form-header" style="text-align:center; margin: 20px 0;">
       <h1>Tableau de bord admin</h1>
-      <p>Tous les détails de chaque vendeur.</p>
+      <p>TOUS les détails de chaque vendeur.</p>
     </div>
 
     <div class="stats">
@@ -103,10 +109,19 @@
       <div class="stat"><b id="stat-refuse">0</b><span>refusés</span></div>
     </div>
 
+    <input type="text" class="search-bar" id="recherche" placeholder="🔍 Rechercher un vendeur (nom, numéro, email)...">
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="tous" onclick="filtrer('tous')">Tous</button>
+      <button class="filter-btn" data-filter="en_attente" onclick="filtrer('en_attente')">En attente</button>
+      <button class="filter-btn" data-filter="approuve" onclick="filtrer('approuve')">Approuvés</button>
+      <button class="filter-btn" data-filter="refuse" onclick="filtrer('refuse')">Refusés</button>
+      <button class="filter-btn" data-filter="suspendu" onclick="filtrer('suspendu')">Suspendus</button>
+    </div>
+
     <div id="vendeurs-liste"></div>
   </div>
 
-  <!-- MODAL POUR AGRANDIR LES PHOTOS -->
   <div class="modal-photo" id="modal-photo" onclick="fermerPhoto()">
     <img id="modal-photo-img" src="" alt="">
   </div>
@@ -117,11 +132,12 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const MOT_DE_PASSE = 'RickRoss1994@';
+    let tousVendeurs = [];
+    let filtreActif = 'tous';
+    let rechercheActive = '';
     const cartes = [];
 
     if (sessionStorage.getItem('admin_ok') === '1') ouvrirAdmin();
-
-
 
     function deverrouiller() {
       const mdp = document.getElementById('admin-mdp').value;
@@ -129,7 +145,6 @@
       erreurEl.style.display = 'none';
       if (mdp === MOT_DE_PASSE) {
         sessionStorage.setItem('admin_ok', '1');
-        
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
         chargerVendeurs();
@@ -143,12 +158,7 @@
     function ouvrirAdmin() {
       document.getElementById('lock-screen').style.display = 'none';
       document.getElementById('admin-content').classList.add('visible');
-      
       chargerVendeurs();
-    }
-    function afficherContenu() {
-      document.getElementById('lock-screen').style.display = 'none';
-      document.getElementById('admin-content').classList.add('visible');
     }
 
     function ouvrirPhoto(src) {
@@ -166,23 +176,57 @@
       const { data: vendeurs, error } = await window.sb.from('vendeurs').select('*').order('cree_le', { ascending: false });
       if (error) { listeEl.innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>'; return; }
 
+      tousVendeurs = vendeurs;
       document.getElementById('stat-total').textContent = vendeurs.length;
       document.getElementById('stat-attente').textContent = vendeurs.filter(v => v.statut === 'en_attente').length;
       document.getElementById('stat-approuve').textContent = vendeurs.filter(v => v.statut === 'approuve').length;
       document.getElementById('stat-refuse').textContent = vendeurs.filter(v => v.statut === 'refuse').length;
 
-      if (vendeurs.length === 0) { listeEl.innerHTML = '<p style="text-align:center; color:var(--texte-clair);">Aucun vendeur pour le moment.</p>'; return; }
+      afficherVendeurs();
+    }
 
+    function filtrer(f) {
+      filtreActif = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      afficherVendeurs();
+    }
+    window.filtrer = filtrer;
+
+    document.getElementById('recherche').addEventListener('input', function() {
+      rechercheActive = this.value.toLowerCase().trim();
+      afficherVendeurs();
+    });
+
+    async function afficherVendeurs() {
+      const listeEl = document.getElementById('vendeurs-liste');
       listeEl.innerHTML = '';
+      cartes.length = 0;
 
-      for (const v of vendeurs) {
-        // Récupérer la boutique et ses produits
+      let filtres = tousVendeurs;
+      if (filtreActif !== 'tous') filtres = filtres.filter(v => v.statut === filtreActif);
+      if (rechercheActive) filtres = filtres.filter(v => 
+        (v.nom || '').toLowerCase().includes(rechercheActive) ||
+        (v.numero || '').includes(rechercheActive) ||
+        (v.email || '').toLowerCase().includes(rechercheActive)
+      );
+
+      if (filtres.length === 0) {
+        listeEl.innerHTML = '<p style="text-align:center; color:var(--texte-clair);">Aucun vendeur trouvé.</p>';
+        return;
+      }
+
+      for (const v of filtres) {
         const { data: boutiques } = await window.sb.from('boutiques').select('*').eq('vendeur_id', v.id);
         const boutique = boutiques && boutiques[0];
         let produits = [];
         if (boutique) {
           const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id);
           produits = p || [];
+        }
+        let visites = 0, clics = 0;
+        if (boutique) {
+          visites = await window.lireVisites(boutique.id);
+          clics = await window.lireClics(boutique.id);
         }
 
         const card = document.createElement('div');
@@ -197,8 +241,8 @@
               <div class="info-item"><b>Nom complet</b>${v.nom}</div>
               <div class="info-item"><b>Numéro WhatsApp</b>${v.numero}</div>
               <div class="info-item"><b>Email</b>${v.email}</div>
-              <div class="info-item mdp"><b>Mot de passe (hash)</b>${v.mot_de_passe_hash || '(hashé côté Supabase Auth)'}</div>
               <div class="info-item"><b>Date d'inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
+              <div class="info-item"><b>Dernière connexion</b>${v.derniere_connexion ? new Date(v.derniere_connexion).toLocaleString('fr-FR') : 'Jamais'}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
             </div>
           </div>
@@ -206,22 +250,16 @@
           <div class="section-detail">
             <h4>📸 Photos de vérification</h4>
             <div class="photos-grille">
-              <div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url || ''}')">
-                <img src="${v.selfie_url || ''}" alt="Selfie"><span>Selfie</span>
-              </div>
-              <div class="photo-item" onclick="ouvrirPhoto('${v.cni_url || ''}')">
-                <img src="${v.cni_url || ''}" alt="CIP"><span>CIP</span>
-              </div>
-              <div class="photo-item" onclick="ouvrirPhoto('${v.impots_url || ''}')">
-                <img src="${v.impots_url || ''}" alt="Justificatif"><span>Justificatif</span>
-              </div>
+              ${v.selfie_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url}')"><img src="${v.selfie_url}" alt="Selfie"><span>Selfie</span></div>` : ''}
+              ${v.cni_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}" alt="CIP"><span>CIP</span></div>` : ''}
+              ${v.impots_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.impots_url}')"><img src="${v.impots_url}" alt="Justificatif"><span>Justificatif</span></div>` : ''}
               ${boutique && boutique.photo_url ? `<div class="photo-item" onclick="ouvrirPhoto('${boutique.photo_url}')"><img src="${boutique.photo_url}" alt="Devanture"><span>Devanture</span></div>` : ''}
             </div>
           </div>
 
           ${boutique ? `
           <div class="section-detail">
-            <h4>🏪 Boutique</h4>
+            <h4>🏪 Boutique & Trafic</h4>
             <div class="grille-infos">
               <div class="info-item"><b>Nom</b>${boutique.nom}</div>
               <div class="info-item"><b>Slug</b>${boutique.slug}</div>
@@ -229,6 +267,8 @@
               <div class="info-item"><b>Description</b>${boutique.description || '—'}</div>
               <div class="info-item"><b>WhatsApp</b>${boutique.whatsapp || '—'}</div>
               <div class="info-item"><b>Validée</b>${boutique.valide ? '✅ Oui' : '❌ Non'}</div>
+              <div class="info-item"><b>👁️ Visites</b>${visites}</div>
+              <div class="info-item"><b>👆 Clics</b>${clics}</div>
               <div class="info-item"><b>Latitude</b>${boutique.latitude || '—'}</div>
               <div class="info-item"><b>Longitude</b>${boutique.longitude || '—'}</div>
             </div>
@@ -252,13 +292,16 @@
           ` : ''}
 
           <div class="vendeur-actions">
-            <button class="btn-approuver" onclick="approuver('${v.id}')">✅ Approuver</button>
-            <button class="btn-refuser" onclick="refuser('${v.id}')">❌ Refuser</button>
+            <button class="btn-action btn-approuver" onclick="approuver('${v.id}')">✅ Approuver</button>
+            <button class="btn-action btn-refuser" onclick="refuser('${v.id}')">❌ Refuser</button>
+            <button class="btn-action btn-suspendre" onclick="suspendre('${v.id}')">⏸️ Suspendre</button>
+            <button class="btn-action btn-reset" onclick="reinitialiserMdp('${v.id}', '${v.numero}')">🔑 Réinitialiser MDP</button>
+            <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
+            <button class="btn-action" style="background:var(--fond-alt);" onclick="voirBoutique('${boutique ? boutique.slug : ''}')">🔗 Voir boutique</button>
           </div>
         `;
         listeEl.appendChild(card);
 
-        // Afficher la carte si le vendeur a une position
         if (boutique && boutique.latitude) {
           const mapEl = document.getElementById('carte-' + v.id);
           if (mapEl) {
@@ -271,16 +314,57 @@
       }
     }
 
-    window.approuver = async function(id) {
+    async function approuver(id) {
       await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
+      await logAction('approuve', id);
       chargerVendeurs();
-    };
-    window.refuser = async function(id) {
+    }
+    window.approuver = approuver;
+
+    async function refuser(id) {
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
+      await logAction('refuse', id);
       chargerVendeurs();
-    };
+    }
+    window.refuser = refuser;
+
+    async function suspendre(id) {
+      await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
+      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
+      if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
+      await logAction('suspendu', id);
+      chargerVendeurs();
+    }
+    window.suspendre = suspendre;
+
+    async function supprimer(id) {
+      if (!confirm('Supprimer ce vendeur et sa boutique ?')) return;
+      await window.sb.from('vendeurs').delete().eq('id', id);
+      await logAction('supprime', id);
+      chargerVendeurs();
+    }
+    window.supprimer = supprimer;
+
+    async function reinitialiserMdp(id, numero) {
+      const nouveau = prompt('Nouveau mot de passe pour ' + numero + ' :');
+      if (!nouveau) return;
+      alert('⚠️ Pour réinitialiser le mot de passe, utilise le dashboard Supabase Auth (fonction admin).');
+    }
+    window.reinitialiserMdp = reinitialiserMdp;
+
+    function voirBoutique(slug) {
+      if (!slug) return alert('Aucune boutique.');
+      window.open('boutique.html?b=' + slug, '_blank');
+    }
+    window.voirBoutique = voirBoutique;
+
+    async function logAction(action, cibleId) {
+      try {
+        await window.sb.from('logs_admin').insert({ action, cible_id: cibleId, details: 'Admin action: ' + action });
+      } catch (e) {}
+    }
   </script>
 </body>
 </html>
