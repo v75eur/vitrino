@@ -91,11 +91,18 @@
   .infos-vendeur h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
   .infos-vendeur p { color: var(--texte-clair); font-size: 14px; margin-bottom: 16px; }
   .infos-vendeur .numero {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     margin: 0 auto;
-    background: #f0fdf4; color: var(--primaire); padding: 10px 20px;
+    background: #f0fdf4; color: var(--primaire); padding: 12px 24px;
     border-radius: 999px; font-weight: 700; font-size: 16px; text-decoration: none;
     border: 1px solid #dcfce7;
+    white-space: nowrap;
+    width: fit-content;
   }
   .infos-vendeur .numero:hover { background: #dcfce7; }
 
