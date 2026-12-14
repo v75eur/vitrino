@@ -75,6 +75,13 @@
     .photos-grille { grid-template-columns: 1fr 1fr; }
     .vendeur-actions { grid-template-columns: 1fr 1fr; }
   }
+
+  .btn-bloquer { background: #fef3c7; color: #92400e; }
+  .btn-suspendre-temp { background: #fde68a; color: #78350f; }
+  .btn-reactiver { background: #dcfce7; color: #15803d; }
+  .btn-modifier { background: #e0f2fe; color: #0369a1; }
+  .info-item.bloque { background: #fee2e2; padding: 8px 10px; border-radius: 8px; }
+  .info-item.suspendu { background: #fef3c7; padding: 8px 10px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -228,6 +235,10 @@
               <div class="info-item"><b>Email</b>${v.email}</div>
               <div class="info-item"><b>Date d'inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
+              ${v.bloque ? `<div class="info-item bloque"><b>🚫 Bloqué</b>Oui</div>` : ''}
+              ${v.date_suspension ? `<div class="info-item suspendu"><b>⏱️ Suspendu depuis</b>${new Date(v.date_suspension).toLocaleString('fr-FR')}</div>` : ''}
+              ${v.date_fin_suspension ? `<div class="info-item suspendu"><b>⏳ Fin de suspension</b>${new Date(v.date_fin_suspension).toLocaleString('fr-FR')}</div>` : ''}
+              ${v.motif_suspension ? `<div class="info-item suspendu"><b>Motif</b>${v.motif_suspension}</div>` : ''}
             </div>
           </div>
 
@@ -274,7 +285,10 @@
           <div class="vendeur-actions">
             <button class="btn-action btn-approuver" onclick="approuver('${v.id}')">✅ Approuver</button>
             <button class="btn-action btn-refuser" onclick="refuser('${v.id}')">❌ Refuser</button>
-            <button class="btn-action btn-suspendre" onclick="suspendre('${v.id}')">⏸️ Suspendre</button>
+            <button class="btn-action btn-bloquer" onclick="bloquer('${v.id}')">🚫 Bloquer</button>
+            <button class="btn-action btn-suspendre-temp" onclick="suspendreTemporairement('${v.id}')">⏱️ Suspendre (durée)</button>
+            <button class="btn-action btn-reactiver" onclick="reactiver('${v.id}')">▶️ Réactiver</button>
+            <button class="btn-action btn-modifier" onclick="modifierVendeur('${v.id}')">✏️ Modifier</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
             <button class="btn-action" style="background:var(--fond-alt);" onclick="voirBoutique('${boutique ? boutique.slug : ''}')">🔗 Voir boutique</button>
           </div>
@@ -321,6 +335,59 @@
       chargerVendeurs();
     }
     window.supprimer = supprimer;
+
+    async function bloquer(id) {
+      if (!confirm('Bloquer définitivement ce vendeur ? Il ne pourra plus se connecter ni utiliser sa boutique.')) return;
+      await window.sb.from('vendeurs').update({ statut: 'bloque', bloque: true }).eq('id', id);
+      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
+      if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
+      chargerVendeurs();
+    }
+    window.bloquer = bloquer;
+
+    async function suspendreTemporairement(id) {
+      const duree = prompt('Durée de la suspension en jours (ex: 3, 7, 30) :');
+      if (!duree || isNaN(duree)) return;
+      const motif = prompt('Motif de la suspension :') || 'Non spécifié';
+      const maintenant = new Date();
+      const fin = new Date(maintenant.getTime() + parseInt(duree) * 864e5);
+      await window.sb.from('vendeurs').update({
+        statut: 'suspendu',
+        date_suspension: maintenant.toISOString(),
+        date_fin_suspension: fin.toISOString(),
+        motif_suspension: motif
+      }).eq('id', id);
+      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
+      if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
+      chargerVendeurs();
+    }
+    window.suspendreTemporairement = suspendreTemporairement;
+
+    async function reactiver(id) {
+      await window.sb.from('vendeurs').update({
+        statut: 'approuve',
+        bloque: false,
+        date_suspension: null,
+        date_fin_suspension: null,
+        motif_suspension: null
+      }).eq('id', id);
+      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
+      if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
+      chargerVendeurs();
+    }
+    window.reactiver = reactiver;
+
+    async function modifierVendeur(id) {
+      const v = tousVendeurs.find(x => x.id === id);
+      if (!v) return;
+      const nom = prompt('Nom complet :', v.nom);
+      if (nom === null) return;
+      const numero = prompt('Numéro WhatsApp :', v.numero);
+      if (numero === null) return;
+      await window.sb.from('vendeurs').update({ nom: nom.trim(), numero: numero.trim() }).eq('id', id);
+      chargerVendeurs();
+    }
+    window.modifierVendeur = modifierVendeur;
 
     function voirBoutique(slug) {
       if (!slug) return alert('Aucune boutique.');

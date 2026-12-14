@@ -84,6 +84,7 @@
 
       const { data: b } = await window.sb.from('boutiques').select('*').eq('slug', slug).eq('valide', true).maybeSingle();
       if (!b) { document.getElementById('chargement').textContent = "Cette boutique n'existe pas ou n'est pas encore validée."; return; }
+      if (b.bloque) { document.getElementById('chargement').textContent = "Cette boutique est temporairement suspendue."; return; }
       boutique = b;
 
       document.title = b.nom + ' - Linksh@p';
