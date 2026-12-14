@@ -125,6 +125,14 @@
       <button class="filter-btn" data-filter="suspendu" onclick="filtrer('suspendu')">Suspendus</button>
     </div>
 
+    <div class="carte" style="max-width:1200px; margin: 0 auto 20px;">
+      <h2 style="font-size:18px; margin-bottom:12px;">⚙️ Configuration globale</h2>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:14px; font-weight:600;">Limite de produits par boutique (par défaut) :</label>
+        <input type="number" id="limite-produits" min="1" max="100" style="width:100px; padding:8px 12px; border:1px solid var(--bordure); border-radius:8px;">
+        <button class="btn btn-principal" style="padding:8px 16px;" onclick="enregistrerLimite()">Enregistrer</button>
+      </div>
+    </div>
     <div id="vendeurs-liste"></div>
   </div>
 
@@ -155,7 +163,7 @@
       if (data === true) {
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
-        chargerVendeurs();
+        chargerVendeurs(); chargerLimite();
       } else {
         erreurEl.textContent = "Mot de passe incorrect.";
         erreurEl.style.display = 'block';
@@ -311,13 +319,13 @@
       await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.approuver = approuver;
 
     async function refuser(id) {
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.refuser = refuser;
 
@@ -325,14 +333,14 @@
       await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.suspendre = suspendre;
 
     async function supprimer(id) {
       if (!confirm('Supprimer ce vendeur ?')) return;
       await window.sb.from('vendeurs').delete().eq('id', id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.supprimer = supprimer;
 
@@ -341,7 +349,7 @@
       await window.sb.from('vendeurs').update({ statut: 'bloque', bloque: true }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.bloquer = bloquer;
 
@@ -359,7 +367,7 @@
       }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.suspendreTemporairement = suspendreTemporairement;
 
@@ -373,7 +381,7 @@
       }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.reactiver = reactiver;
 
@@ -385,9 +393,21 @@
       const numero = prompt('Numéro WhatsApp :', v.numero);
       if (numero === null) return;
       await window.sb.from('vendeurs').update({ nom: nom.trim(), numero: numero.trim() }).eq('id', id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerLimite();
     }
     window.modifierVendeur = modifierVendeur;
+
+    async function chargerLimite() {
+      const { data } = await window.sb.from('config').select('valeur').eq('cle', 'limite_produits').maybeSingle();
+      if (data) document.getElementById('limite-produits').value = data.valeur;
+    }
+    async function enregistrerLimite() {
+      const v = document.getElementById('limite-produits').value;
+      if (!v || v < 1) return alert('Valeur invalide');
+      await window.sb.from('config').upsert({ cle: 'limite_produits', valeur: String(v) });
+      alert('Limite mise à jour : ' + v);
+    }
+    window.enregistrerLimite = enregistrerLimite;
 
     function voirBoutique(slug) {
       if (!slug) return alert('Aucune boutique.');

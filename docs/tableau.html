@@ -46,7 +46,7 @@
       </div>
 
       <div class="carte">
-        <h2 style="font-size:18px; margin-bottom:12px;">Mes produits</h2>
+        <h2 style="font-size:18px; margin-bottom:12px;">Mes produits <span id="compteur-produits" style="font-size:14px; color:var(--texte-clair); font-weight:600;"></span></h2>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;" id="produits-liste"></div>
         <form id="fp">
           <h3 id="tp" style="font-size:16px; margin-bottom:12px;">Ajouter un produit</h3>
@@ -116,6 +116,14 @@
     async function chargerProduits() {
       const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id).order('cree_le', { ascending: false });
       produits = p || [];
+      // Lire la limite (personnalisée ou globale)
+      const { data: v } = await window.sb.from('vendeurs').select('limite_produits').eq('id', userId).maybeSingle();
+      let limite = v && v.limite_produits;
+      if (!limite) {
+        const { data: cfg } = await window.sb.from('config').select('valeur').eq('cle', 'limite_produits').maybeSingle();
+        limite = cfg ? parseInt(cfg.valeur) : 6;
+      }
+      document.getElementById('compteur-produits').textContent = `(${produits.length}/${limite})`;
       document.getElementById('produits-liste').innerHTML = produits.map(p => `
         <div class="produit-mini">
           ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
