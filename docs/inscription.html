@@ -231,9 +231,9 @@
         const userId = authData.user.id;
 
         btn.textContent = "Upload des photos...";
-        const selfieUrl = await window.uploaderImage(document.getElementById('file-selfie').files[0], `${userId}/selfie.jpg`);
-        const cniUrl = await window.uploaderImage(document.getElementById('file-cni').files[0], `${userId}/cni.jpg`);
-        const devantureUrl = await window.uploaderImage(document.getElementById('file-boutique').files[0], `${userId}/devanture.jpg`);
+        const selfieUrl = await window.uploaderImage(document.getElementById('file-selfie').files[0], `${userId}/selfie.jpg`, 'selfies');
+        const cniUrl = await window.uploaderImage(document.getElementById('file-cni').files[0], `${userId}/cni.jpg`, 'cip');
+        const devantureUrl = await window.uploaderImage(document.getElementById('file-boutique').files[0], `${userId}/devanture.jpg`, 'photos');
 
         btn.textContent = "Création du vendeur...";
         const { error: vErr } = await window.sb.from('vendeurs').insert({

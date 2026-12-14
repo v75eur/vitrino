@@ -23,12 +23,12 @@
     });
   };
 
-  // ---- Upload d'une image compressée ----
-  window.uploaderImage = async function(file, chemin) {
+  // ---- Upload d'une image compressée vers un bucket spécifique ----
+  window.uploaderImage = async function(file, chemin, bucket = 'photos') {
     const compressed = await window.compresserImage(file);
-    const { error } = await window.sb.storage.from('photos').upload(chemin, compressed);
+    const { error } = await window.sb.storage.from(bucket).upload(chemin, compressed);
     if (error) throw error;
-    const { data } = window.sb.storage.from('photos').getPublicUrl(chemin);
+    const { data } = window.sb.storage.from(bucket).getPublicUrl(chemin);
     return data.publicUrl;
   };
 
@@ -38,7 +38,6 @@
     try { await window.sb.from('evenements').insert({ boutique_id: boutiqueId, type: 'visite' }); } catch (e) {}
   };
 
-  // ---- Compter les visites ----
   window.lireVisites = async function(boutiqueId) {
     if (!window.sb || !boutiqueId) return 0;
     const { count } = await window.sb.from('evenements').select('*', { count: 'exact', head: true }).eq('boutique_id', boutiqueId).eq('type', 'visite');
