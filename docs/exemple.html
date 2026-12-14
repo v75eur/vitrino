@@ -19,7 +19,7 @@
   .bloc-carte h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
   .bloc-carte p { color: var(--texte-clair); font-size: 14px; margin-bottom: 12px; }
 
-  .outils-carte { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .outils-carte { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .btn-outil {
     flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     background: var(--fond-alt); color: var(--texte); padding: 10px 14px; border-radius: 10px;
@@ -96,6 +96,10 @@
       <button class="btn-outil" onclick="recentrerBoutique()">🎯 Cibler boutique</button>
       <button class="btn-outil principal" onclick="localiser()">📍 Ma position</button>
     </div>
+    <div class="outils-carte">
+      <button class="btn-outil" onclick="capturerCarte()">📥 Enregistrer</button>
+      <button class="btn-outil" onclick="partagerCarte()">📤 Partager</button>
+    </div>
     <span id="statut-position" class="statut-position"></span>
     <div id="itineraire-info" class="itineraire-info"></div>
     <div class="itineraire-actions" id="itineraire-actions" style="display:none;">
@@ -114,6 +118,7 @@
 
   <footer><p>&copy; 2026 Liensh@p</p></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="js/app.js"></script>
   <script>
     const boutiqueLat = 6.3703;
@@ -230,6 +235,62 @@
         statut.textContent = "Erreur de calcul d'itinéraire.";
       }
     }
-  </script>
+  
+    // ---- CAPTURE DE LA CARTE ----
+    async function capturerCarte() {
+      const element = document.getElementById('carte-client');
+      const statut = document.getElementById('statut-position');
+      statut.textContent = "Capture en cours...";
+      try {
+        const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff' });
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'liensh-location.png';
+          a.click();
+          URL.revokeObjectURL(url);
+          statut.textContent = "Image enregistrée !";
+        }, 'image/png');
+      } catch (e) {
+        statut.textContent = "Erreur de capture.";
+      }
+    }
+    window.capturerCarte = capturerCarte;
+
+    // ---- PARTAGE ----
+    async function partagerCarte() {
+      const element = document.getElementById('carte-client');
+      const statut = document.getElementById('statut-position');
+      statut.textContent = "Préparation du partage...";
+      try {
+        const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff' });
+        canvas.toBlob(async blob => {
+          const file = new File([blob], 'liensh-location.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: 'Localisation Liensh@p',
+              text: 'Voici la localisation de la boutique.'
+            });
+            statut.textContent = "Partagé !";
+          } else {
+            // Fallback : télécharger l'image
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'liensh-location.png';
+            a.click();
+            URL.revokeObjectURL(url);
+            statut.textContent = "Partage non supporté, image téléchargée.";
+          }
+        }, 'image/png');
+      } catch (e) {
+        statut.textContent = "Erreur de partage.";
+      }
+    }
+    window.partagerCarte = partagerCarte;
+
+</script>
 </body>
 </html>
