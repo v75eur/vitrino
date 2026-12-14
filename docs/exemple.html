@@ -7,6 +7,20 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  #carte-client { height: 260px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; }
+  .bloc-carte { max-width: 800px; margin: 30px auto; padding: 24px; background: white; border: 1px solid var(--bordure); border-radius: 16px; }
+  .bloc-carte h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .bloc-carte p { color: var(--texte-clair); font-size: 14px; margin-bottom: 12px; }
+  .btn-localiser {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--primaire); color: white; padding: 12px 20px;
+    border-radius: 10px; font-size: 14px; font-weight: 700; border: none; cursor: pointer;
+    width: 100%; justify-content: center; margin-top: 10px;
+  }
+  .btn-localiser:active { transform: scale(0.97); }
+</style>
 </head>
 <body>
   <header>
@@ -26,16 +40,16 @@
   <div class="grille-produits">
     <div class="produit-card">
       <div class="produit-img-wrapper">
-        <img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?w=600&q=80" alt="Sac à main">
+        <img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?w=600&q=80" alt="Sac">
         <span class="etiquette-produit nouveau">Nouveau</span>
       </div>
       <div class="produit-contenu">
         <h3 class="produit-titre">Sac à main en cuir</h3>
-        <p class="produit-desc">Sac à main élégant en cuir véritable, parfait pour toutes les occasions.</p>
+        <p class="produit-desc">Sac à main élégant en cuir véritable.</p>
         <div class="produit-prix">15 000 F</div>
         <div class="action-group">
-          <a href="https://wa.me/22997000000?text=Bonjour,%20je%20veux%20le%20sac" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
-          <a href="#" class="btn-action btn-video" onclick="alert('La vidéo s\'ouvrirait ici.'); return false;">Voir la vidéo</a>
+          <a href="https://wa.me/22997000000?text=Bonjour" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
+          <a href="#" class="btn-action btn-video" onclick="alert('Vidéo'); return false;">Voir la vidéo</a>
         </div>
       </div>
     </div>
@@ -46,14 +60,25 @@
       </div>
       <div class="produit-contenu">
         <h3 class="produit-titre">Baskets rouges</h3>
-        <p class="produit-desc">Baskets tendance, légères et confortables pour le sport ou le quotidien.</p>
+        <p class="produit-desc">Baskets tendance et confortables.</p>
         <div class="produit-prix">8 500 F</div>
         <div class="action-group">
-          <a href="https://wa.me/22997000000?text=Bonjour,%20je%20veux%20les%20baskets" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
-          <a href="#" class="btn-action btn-video" onclick="alert('La vidéo s\'ouvrirait ici.'); return false;">Voir la vidéo</a>
+          <a href="https://wa.me/22997000000?text=Bonjour" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
+          <a href="#" class="btn-action btn-video" onclick="alert('Vidéo'); return false;">Voir la vidéo</a>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- LOCALISATION DE LA BOUTIQUE -->
+  <div class="bloc-carte">
+    <h3>📍 Localisation de la boutique</h3>
+    <p>Clique sur le bouton pour calculer l'itinéraire depuis ta position.</p>
+    <div id="carte-client"></div>
+    <button class="btn-localiser" id="btn-localiser" onclick="localiser()">
+      📍 Utiliser ma position pour l'itinéraire
+    </button>
+    <span id="statut-position" class="aide" style="font-size:12px; color:var(--texte-clair); display:block; margin-top:8px;"></span>
   </div>
 
   <div class="infos-vendeur">
@@ -67,6 +92,69 @@
   </div>
 
   <footer><p>&copy; 2026 Liensh@p</p></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    // Coordonnées de la boutique exemple (Cotonou)
+    const boutiqueLat = 6.3703;
+    const boutiqueLng = 2.3912;
+
+    const carte = L.map('carte-client').setView([boutiqueLat, boutiqueLng], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(carte);
+
+    // Marqueur de la boutique
+    const marqueurBoutique = L.marker([boutiqueLat, boutiqueLng]).addTo(carte)
+      .bindPopup('<b>Chez Awa</b><br>Cotonou, Akpakpa');
+
+    let marqueurClient = null;
+    let ligneItineraire = null;
+
+    async function localiser() {
+      const statut = document.getElementById('statut-position');
+      if (!navigator.geolocation) {
+        statut.textContent = "La géolocalisation n'est pas supportée par ton navigateur.";
+        return;
+      }
+      statut.textContent = "Autorise la localisation pour calculer l'itinéraire...";
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const userLat = pos.coords.latitude;
+        const userLng = pos.coords.longitude;
+        statut.textContent = "Position trouvée, calcul de l'itinéraire...";
+
+        // Marqueur du client
+        if (marqueurClient) carte.removeLayer(marqueurClient);
+        marqueurClient = L.marker([userLat, userLng], {
+          icon: L.divIcon({
+            className: 'marqueur-client',
+            html: '<div style="background:#15803d; width:16px; height:16px; border-radius:50%; border:3px solid white; box-shadow:0 0 6px rgba(0,0,0,0.4);"></div>',
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
+          })
+        }).addTo(carte).bindPopup('Votre position');
+
+        // Calcul de l'itinéraire via OSRM (gratuit)
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${boutiqueLng},${boutiqueLat}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+            if (ligneItineraire) carte.removeLayer(ligneItineraire);
+            ligneItineraire = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(carte);
+            carte.fitBounds(ligneItineraire.getBounds(), { padding: [30, 30] });
+            const distance = (data.routes[0].distance / 1000).toFixed(2);
+            const duree = Math.round(data.routes[0].duration / 60);
+            statut.textContent = `Itinéraire : ${distance} km (environ ${duree} min)`;
+          } else {
+            statut.textContent = "Impossible de calculer l'itinéraire.";
+          }
+        } catch (e) {
+          statut.textContent = "Erreur de calcul d'itinéraire.";
+        }
+      }, (err) => {
+        statut.textContent = "Localisation refusée ou indisponible. Tu peux quand même utiliser la carte pour te repérer.";
+      });
+    }
+  </script>
 </body>
 </html>

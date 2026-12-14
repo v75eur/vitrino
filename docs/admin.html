@@ -6,6 +6,13 @@
 <title>Liensh@p - Admin</title>
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<style>
+  .admin-lock { max-width: 400px; margin: 80px auto; padding: 0 20px; }
+  .admin-lock .form-card { padding: 32px; }
+  .admin-lock h1 { font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+  .admin-lock p { text-align: center; color: var(--texte-clair); margin-bottom: 24px; font-size: 14px; }
+  #admin-content { display: none; }
+</style>
 </head>
 <body>
   <header>
@@ -13,17 +20,65 @@
       <img src="img/logo.svg" alt="Logo">
       <span class="logo-texte">Liensh@p Admin</span>
     </a>
+    <a href="index.html" class="lien-connexion">← Retour</a>
   </header>
+
   <main>
-    <div class="form-header">
-      <h1>Tableau de bord admin</h1>
-      <p>Valide ou refuse les demandes des vendeurs.</p>
+    <!-- ÉCRAN DE VERROUILLAGE -->
+    <div id="admin-lock" class="admin-lock">
+      <div class="form-card">
+        <h1>🔒 Admin</h1>
+        <p>Cette page est protégée par un mot de passe.</p>
+        <form id="form-lock">
+          <div class="champ">
+            <label>Mot de passe administrateur</label>
+            <input type="password" id="admin-mdp" placeholder="Entrez le mot de passe" required autocomplete="off">
+          </div>
+          <div id="erreur-lock" class="erreur"></div>
+          <button type="submit" class="btn btn-principal" style="width:100%;">Entrer</button>
+        </form>
+      </div>
     </div>
-    <div class="carte">
-      <h2 style="font-size:18px; margin-bottom:12px;">Demandes en attente</h2>
-      <p style="color:var(--texte-clair);">La liste des vendeurs s'affichera ici une fois Supabase connecté.</p>
+
+    <!-- CONTENU ADMIN (visible après déverrouillage) -->
+    <div id="admin-content">
+      <div class="form-header">
+        <h1>Tableau de bord admin</h1>
+        <p>Valide ou refuse les demandes des vendeurs.</p>
+      </div>
+      <div class="carte">
+        <h2 style="font-size:18px; margin-bottom:12px;">Demandes en attente</h2>
+        <p style="color:var(--texte-clair);">La liste des vendeurs s'affichera ici une fois Supabase connecté (avec selfie, CIP, photo boutique, localisation et boutons Approuver/Refuser).</p>
+      </div>
     </div>
   </main>
+
   <script src="js/app.js"></script>
+  <script>
+    // MOT DE PASSE ADMIN (stocké ici, côté client)
+    const MOT_DE_PASSE_ADMIN = 'RickRoss1994@';
+
+    // Vérifie si l'admin s'est déjà authentifié dans cette session
+    if (sessionStorage.getItem('admin_ok') === '1') {
+      document.getElementById('admin-lock').style.display = 'none';
+      document.getElementById('admin-content').style.display = 'block';
+    }
+
+    document.getElementById('form-lock').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const mdp = document.getElementById('admin-mdp').value;
+      const erreurEl = document.getElementById('erreur-lock');
+      erreurEl.style.display = 'none';
+
+      if (mdp === MOT_DE_PASSE_ADMIN) {
+        sessionStorage.setItem('admin_ok', '1');
+        document.getElementById('admin-lock').style.display = 'none';
+        document.getElementById('admin-content').style.display = 'block';
+      } else {
+        erreurEl.textContent = "Mot de passe incorrect.";
+        erreurEl.style.display = 'block';
+      }
+    });
+  </script>
 </body>
 </html>
