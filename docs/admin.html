@@ -109,6 +109,9 @@
       <p>Tous les détails de chaque vendeur.</p>
     </div>
 
+    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px; margin-bottom:20px; text-align:center; font-size:14px;">
+      📞 Numéro WhatsApp officiel du site : <strong>0160315458</strong> — les vendeurs vous contacteront sur ce numéro.
+    </div>
     <div class="stats">
       <div class="stat"><b id="stat-total">0</b><span>vendeurs</span></div>
       <div class="stat"><b id="stat-attente">0</b><span>en attente</span></div>
@@ -127,6 +130,10 @@
 
     
     
+    <div class="carte" style="max-width:1200px; margin: 20px auto;">
+      <h2 style="font-size:18px; margin-bottom:12px;">📋 Journal des actions admin</h2>
+      <div id="journal-admin" style="font-size:13px; color:var(--texte-clair);">Chargement...</div>
+    </div>
     <div id="vendeurs-liste"></div>
   </div>
 
@@ -157,7 +164,7 @@
       if (data === true) {
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
-        chargerVendeurs();
+        chargerVendeurs(); chargerJournal();
       } else {
         erreurEl.textContent = "Mot de passe incorrect.";
         erreurEl.style.display = 'block';
@@ -297,6 +304,7 @@
             <button class="btn-action" style="background:#fef3c7; color:#92400e;" onclick="changerLimiteVendeur('${v.id}', ${v.limite_produits || 'null'})">📦 Limite produits</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
             <button class="btn-action" style="background:var(--fond-alt);" onclick="voirBoutique('${boutique ? boutique.slug : ''}')">🔗 Voir boutique</button>
+            <button class="btn-action" style="background:#25D366; color:white;" onclick="whatsappVendeur('${v.numero}', '${v.nom}')">💬 Écrire sur WhatsApp</button>
           </div>
         `;
         listeEl.appendChild(card);
@@ -317,13 +325,16 @@
       await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerJournal();
     }
     window.approuver = approuver;
 
     async function refuser(id) {
+      const v = tousVendeurs.find(x => x.id === id);
+      if (!confirm(`❌ Confirmer le refus de "${v?.nom || id}" ?`)) return;
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
-      chargerVendeurs();
+      await logAction('refuse', id, v?.nom);
+      chargerVendeurs(); chargerJournal();
     }
     window.refuser = refuser;
 
@@ -331,30 +342,34 @@
       await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerJournal();
     }
     window.suspendre = suspendre;
 
     async function supprimer(id) {
       if (!confirm('Supprimer ce vendeur ?')) return;
       await window.sb.from('vendeurs').delete().eq('id', id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerJournal();
     }
     window.supprimer = supprimer;
 
     async function bloquer(id) {
-      if (!confirm('Bloquer définitivement ce vendeur ? Il ne pourra plus se connecter ni utiliser sa boutique.')) return;
+      const v = tousVendeurs.find(x => x.id === id);
+      if (!confirm(`🚫 Confirmer le BLOCAGE DÉFINITIF de "${v?.nom || id}" ?\n\nCette action est irréversible.`)) return;
       await window.sb.from('vendeurs').update({ statut: 'bloque', bloque: true }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
-      chargerVendeurs();
+      await logAction('bloque', id, v?.nom);
+      chargerVendeurs(); chargerJournal();
     }
     window.bloquer = bloquer;
 
     async function suspendreTemporairement(id) {
+      const v = tousVendeurs.find(x => x.id === id);
       const duree = prompt('Durée de la suspension en jours (ex: 3, 7, 30) :');
       if (!duree || isNaN(duree)) return;
       const motif = prompt('Motif de la suspension :') || 'Non spécifié';
+      if (!confirm(`⏱️ Confirmer la SUSPENSION de "${v?.nom || id}" pour ${duree} jours ?\n\nMotif : ${motif}`)) return;
       const maintenant = new Date();
       const fin = new Date(maintenant.getTime() + parseInt(duree) * 864e5);
       await window.sb.from('vendeurs').update({
@@ -365,11 +380,14 @@
       }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs();
+      await logAction('suspendu', id, v?.nom);
+      chargerVendeurs(); chargerJournal();
     }
     window.suspendreTemporairement = suspendreTemporairement;
 
     async function reactiver(id) {
+      const v = tousVendeurs.find(x => x.id === id);
+      if (!confirm(`▶️ Confirmer la RÉACTIVATION de "${v?.nom || id}" ?`)) return;
       await window.sb.from('vendeurs').update({
         statut: 'approuve',
         bloque: false,
@@ -379,7 +397,8 @@
       }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
-      chargerVendeurs();
+      await logAction('reactive', id, v?.nom);
+      chargerVendeurs(); chargerJournal();
     }
     window.reactiver = reactiver;
 
@@ -390,8 +409,10 @@
       if (nom === null) return;
       const numero = prompt('Numéro WhatsApp :', v.numero);
       if (numero === null) return;
+      if (!confirm(`✏️ Confirmer la modification de "${v.nom}" ?\n\nNouveau nom : ${nom}\nNouveau numéro : ${numero}`)) return;
       await window.sb.from('vendeurs').update({ nom: nom.trim(), numero: numero.trim() }).eq('id', id);
-      chargerVendeurs();
+      await logAction('modifie', id, v.nom);
+      chargerVendeurs(); chargerJournal();
     }
     window.modifierVendeur = modifierVendeur;
 
@@ -413,22 +434,44 @@
       const valeur = nouvelle.trim() === '' ? null : parseInt(nouvelle);
       if (valeur !== null && (isNaN(valeur) || valeur < 1)) return alert('Valeur invalide.');
       await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
-      chargerVendeurs();
+      chargerVendeurs(); chargerJournal();
     }
     window.changerLimiteVendeur = changerLimiteVendeur;
 
     async function changerQuota(id, quotaActuel) {
+      const v = tousVendeurs.find(x => x.id === id);
       const n = prompt('Nouveau quota de produits pour ce vendeur :', quotaActuel || 6);
       if (n === null) return;
       const valeur = parseInt(n);
       if (isNaN(valeur) || valeur < 1) return alert('Valeur invalide.');
+      if (!confirm(`📦 Confirmer le changement de quota de "${v?.nom || id}" à ${valeur} produits ?`)) return;
       await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
+      await logAction('quota_modifie', id, v?.nom + ' → ' + valeur);
       alert('Quota mis à jour : ' + valeur + ' produits.');
-      chargerVendeurs();
+      chargerVendeurs(); chargerJournal();
     }
     window.changerQuota = changerQuota;
 
     
+    function whatsappVendeur(numero, nom) {
+      const num = (numero || '').replace(/\D/g, '');
+      const message = encodeURIComponent(`Bonjour ${nom}, ici l'administrateur de Linksh@p. Nous avons bien reçu votre demande d'inscription. Pouvons-nous discuter pour vérifier votre profil ?`);
+      window.open(`https://wa.me/229${num}?text=${message}`, '_blank');
+    }
+    window.whatsappVendeur = whatsappVendeur;
+
+    async function chargerJournal() {
+      const el = document.getElementById('journal-admin');
+      if (!window.sb) return;
+      const { data, error } = await window.sb.from('logs_admin').select('*').order('cree_le', { ascending: false }).limit(50);
+      if (error) { el.textContent = 'Erreur : ' + error.message; return; }
+      if (!data || data.length === 0) { el.textContent = 'Aucune action pour le moment.'; return; }
+      el.innerHTML = data.map(l => `<div style="padding:6px 0; border-bottom:1px solid var(--bordure);">
+        <strong>${new Date(l.cree_le).toLocaleString('fr-FR')}</strong> — <span style="color:var(--primaire);">${l.action}</span>${l.cible_nom ? ' → ' + l.cible_nom : ''}
+      </div>`).join('');
+    }
+    window.chargerJournal = chargerJournal;
+
     function voirBoutique(slug) {
       if (!slug) return alert('Aucune boutique.');
       window.open('boutique.html?b=' + slug, '_blank');
