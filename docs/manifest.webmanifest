@@ -3,6 +3,7 @@
   "short_name": "Linksh@p",
   "description": "Ta boutique en ligne, sans complication.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#15803d",

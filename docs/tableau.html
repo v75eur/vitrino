@@ -12,14 +12,17 @@
   .stat-box { background: var(--fond-alt); padding: 16px; border-radius: 12px; text-align: center; }
   .stat-box b { font-size: 28px; color: var(--primaire); display: block; }
   .stat-box span { font-size: 12px; color: var(--texte-clair); }
+  .produit-mini { background: var(--fond-alt); border-radius: 12px; padding: 12px; text-align: center; }
+  .produit-mini img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+  .produit-mini h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .produit-mini .prix { font-size: 15px; font-weight: 800; color: var(--primaire); }
+  .produit-mini .actions { display: flex; gap: 6px; margin-top: 8px; justify-content: center; }
+  .produit-mini button { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--bordure); background: white; cursor: pointer; }
 </style>
 </head>
 <body>
   <header>
-    <a class="logo-container" href="index.html">
-      <img src="img/logo.svg" alt="Logo">
-      <span class="logo-texte">Linksh@p</span>
-    </a>
+    <a class="logo-container" href="index.html"><img src="img/logo.svg" alt=""><span class="logo-texte">Linksh@p</span></a>
     <a href="#" class="lien-connexion" onclick="deconnecter()">Sortir</a>
   </header>
   <main>
@@ -28,18 +31,46 @@
       <p id="etat">Chargement...</p>
     </div>
 
-    <div class="carte" id="espace" style="display:none;">
-      <h2 style="font-size:18px; margin-bottom:12px;">Ma boutique</h2>
-      <button class="btn btn-principal" id="partager" style="width:100%; margin-bottom:12px;">Partager mon lien</button>
-      <a class="btn btn-secondaire" id="voir" style="display:block; text-align:center;">Voir ma boutique</a>
-      <div class="stats-grid">
-        <div class="stat-box"><b id="visites">0</b><span>visites</span></div>
-        <div class="stat-box"><b id="clics">0</b><span>clics</span></div>
-      </div>
+    <div class="carte" id="attente" style="display:none; text-align:center;">
+      <p style="color:var(--texte-clair);">⏳ Ta demande est en attente de validation.</p>
     </div>
 
-    <div class="carte" id="attente" style="display:none; text-align:center;">
-      <p style="color:var(--texte-clair);">⏳ Ta demande est en attente de validation par un administrateur.</p>
+    <div id="espace" style="display:none;">
+      <div class="carte">
+        <button class="btn btn-principal" id="partager" style="width:100%; margin-bottom:12px;">Partager mon lien</button>
+        <a class="btn btn-secondaire" id="voir" style="display:block; text-align:center;">Voir ma boutique</a>
+        <div class="stats-grid">
+          <div class="stat-box"><b id="visites">0</b><span>visites</span></div>
+          <div class="stat-box"><b id="clics">0</b><span>clics</span></div>
+        </div>
+      </div>
+
+      <div class="carte">
+        <h2 style="font-size:18px; margin-bottom:12px;">Mes produits</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;" id="produits-liste"></div>
+        <form id="fp">
+          <h3 id="tp" style="font-size:16px; margin-bottom:12px;">Ajouter un produit</h3>
+          <div class="champ"><label>Photo</label><div class="upload"><input type="file" id="fp-photo" accept="image/*"><div class="texte">Ajouter une photo</div></div></div>
+          <div class="champ"><label>Nom *</label><input id="fp-nom" required></div>
+          <div class="champ"><label>Prix (F) *</label><input id="fp-prix" type="number" min="0" required></div>
+          <div class="champ"><label>Description</label><textarea id="fp-description" rows="2"></textarea></div>
+          <div class="champ"><label>Lien vidéo (optionnel)</label><input id="fp-video" type="url" placeholder="https://"></div>
+          <div class="champ"><label>Étiquette</label><select id="fp-etiquette"><option value="">Aucune</option><option>Nouveau</option><option>Promo</option><option>Épuisé</option></select></div>
+          <button type="submit" class="btn btn-principal" style="width:100%;">Enregistrer</button>
+          <button type="button" class="btn btn-secondaire" style="width:100%; margin-top:8px;" onclick="resetForm()">Annuler</button>
+        </form>
+      </div>
+
+      <div class="carte">
+        <h2 style="font-size:18px; margin-bottom:12px;">Réglages de la boutique</h2>
+        <form id="fb">
+          <div class="champ"><label>Nom de la boutique</label><input id="fb-nom" required></div>
+          <div class="champ"><label>Catégorie</label><select id="fb-categorie"><option value="mode">Mode & Vêtements</option><option value="electronique">Électronique</option><option value="beaute">Beauté</option><option value="maison">Maison</option><option value="alimentation">Alimentation</option><option value="services">Services</option><option value="autre">Autre</option></select></div>
+          <div class="champ"><label>Description</label><textarea id="fb-description" rows="2"></textarea></div>
+          <div class="champ"><label>Numéro WhatsApp (10 chiffres, 01...)</label><input id="fb-whatsapp" type="tel" required></div>
+          <button type="submit" class="btn btn-principal" style="width:100%;">Enregistrer</button>
+        </form>
+      </div>
     </div>
   </main>
 
@@ -47,33 +78,23 @@
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script>
-    let boutique = null;
+    let userId = null, boutique = null, produits = [], edite = null;
 
     async function init() {
       const { data: session } = await window.sb.auth.getSession();
       if (!session.session) { window.location.href = 'connexion.html'; return; }
-      const userId = session.session.user.id;
+      userId = session.session.user.id;
 
       const { data: v } = await window.sb.from('vendeurs').select('*').eq('id', userId).maybeSingle();
       if (!v) { document.getElementById('etat').textContent = "Vendeur introuvable."; return; }
-      if (v.statut === 'en_attente') {
-        document.getElementById('titre').textContent = "Compte en attente";
-        document.getElementById('etat').textContent = "Un admin va vérifier ton profil.";
-        document.getElementById('attente').style.display = 'block';
-        return;
-      }
-      if (v.statut === 'refuse') {
-        document.getElementById('titre').textContent = "Compte refusé";
-        document.getElementById('etat').textContent = "Contacte l'administrateur.";
-        return;
-      }
+      if (v.statut === 'en_attente') { document.getElementById('titre').textContent = "Compte en attente"; document.getElementById('attente').style.display = 'block'; return; }
+      if (v.statut !== 'approuve') { document.getElementById('etat').textContent = "Compte " + v.statut; return; }
 
       const { data: b } = await window.sb.from('boutiques').select('*').eq('vendeur_id', userId).maybeSingle();
       if (!b) { document.getElementById('etat').textContent = "Aucune boutique."; return; }
       boutique = b;
-
       document.getElementById('titre').textContent = b.nom;
-      document.getElementById('etat').textContent = b.valide ? 'Boutique en ligne ✅' : 'Boutique en attente de validation';
+      document.getElementById('etat').textContent = b.valide ? 'Boutique en ligne ✅' : 'En attente de validation';
       document.getElementById('espace').style.display = 'block';
 
       const lien = new URL('boutique.html?b=' + b.slug, location.href).href;
@@ -83,14 +104,99 @@
         else { navigator.clipboard.writeText(lien); alert('Lien copié !'); }
       };
 
-      document.getElementById('visites').textContent = await window.lireVisites(b.id);
-      document.getElementById('clics').textContent = await window.lireClics(b.id);
+      document.getElementById('fb-nom').value = b.nom || '';
+      document.getElementById('fb-categorie').value = b.categorie || 'autre';
+      document.getElementById('fb-description').value = b.description || '';
+      document.getElementById('fb-whatsapp').value = b.whatsapp || '';
+
+      await chargerProduits();
+      await chargerStats();
     }
 
-    async function deconnecter() {
-      await window.sb.auth.signOut();
-      window.location.href = 'index.html';
+    async function chargerProduits() {
+      const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id).order('cree_le', { ascending: false });
+      produits = p || [];
+      document.getElementById('produits-liste').innerHTML = produits.map(p => `
+        <div class="produit-mini">
+          ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
+          <h3>${p.nom}</h3>
+          <div class="prix">${p.prix} F</div>
+          <div class="actions">
+            <button onclick="editer('${p.id}')">Modifier</button>
+            <button onclick="supprimerProduit('${p.id}')">Retirer</button>
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--texte-clair);">Aucun produit.</p>';
     }
+
+    async function chargerStats() {
+      document.getElementById('visites').textContent = await window.lireVisites(boutique.id);
+      document.getElementById('clics').textContent = await window.lireClics(boutique.id);
+    }
+
+    window.editer = function(id) {
+      edite = produits.find(p => p.id === id);
+      document.getElementById('fp-nom').value = edite.nom;
+      document.getElementById('fp-prix').value = edite.prix;
+      document.getElementById('fp-description').value = edite.description || '';
+      document.getElementById('fp-video').value = edite.video_url || '';
+      document.getElementById('fp-etiquette').value = edite.etiquette || '';
+      document.getElementById('tp').textContent = 'Modifier le produit';
+      document.getElementById('tp').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.supprimerProduit = async function(id) {
+      if (!confirm('Retirer ce produit ?')) return;
+      await window.sb.from('produits').delete().eq('id', id);
+      chargerProduits();
+    };
+
+    window.resetForm = function() {
+      edite = null;
+      document.getElementById('fp').reset();
+      document.getElementById('tp').textContent = 'Ajouter un produit';
+    };
+
+    document.getElementById('fp').onsubmit = async function(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        const d = {
+          boutique_id: boutique.id,
+          nom: document.getElementById('fp-nom').value.trim(),
+          prix: parseInt(document.getElementById('fp-prix').value),
+          description: document.getElementById('fp-description').value.trim(),
+          video_url: document.getElementById('fp-video').value.trim(),
+          etiquette: document.getElementById('fp-etiquette').value
+        };
+        const photoFile = document.getElementById('fp-photo').files[0];
+        if (photoFile) {
+          d.photo_url = await window.uploaderImage(photoFile, `${userId}/produits/${Date.now()}.jpg`, 'photos');
+        }
+        if (edite) await window.sb.from('produits').update(d).eq('id', edite.id);
+        else await window.sb.from('produits').insert(d);
+        resetForm();
+        await chargerProduits();
+      } catch (err) { alert("Erreur : " + err.message); }
+      btn.disabled = false;
+    };
+
+    document.getElementById('fb').onsubmit = async function(e) {
+      e.preventDefault();
+      const num = document.getElementById('fb-whatsapp').value.replace(/\D/g, '');
+      if (num.length !== 10 || !num.startsWith('01')) { alert('Numéro invalide.'); return; }
+      const { error } = await window.sb.from('boutiques').update({
+        nom: document.getElementById('fb-nom').value.trim(),
+        categorie: document.getElementById('fb-categorie').value,
+        description: document.getElementById('fb-description').value.trim(),
+        whatsapp: num
+      }).eq('id', boutique.id);
+      if (error) alert("Erreur : " + error.message);
+      else alert("Enregistré !");
+    };
+
+    async function deconnecter() { await window.sb.auth.signOut(); window.location.href = 'index.html'; }
     window.deconnecter = deconnecter;
 
     init();
