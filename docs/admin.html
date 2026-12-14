@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liensh@p - Admin</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .admin-container { max-width: 1000px; margin: 0 auto; padding: 100px 20px 60px; }
+  .admin-header { text-align: center; margin-bottom: 32px; }
+  .admin-header h1 { font-size: 30px; font-weight: 800; }
+  .admin-header p { color: var(--texte-clair); }
+  .admin-card { background: white; border: 1px solid var(--bordure); border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: var(--ombre); }
+  .admin-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 16px; }
+  .admin-placeholder { background: var(--fond-alt); border: 2px dashed var(--bordure); border-radius: 12px; padding: 40px; text-align: center; color: var(--texte-clair); }
+</style>
+</head>
+<body>
+  <header>
+    <a class="logo-container" href="index.html">
+      <img src="img/logo.svg" alt="Logo">
+      <span class="logo-texte">Liensh@p Admin</span>
+    </a>
+  </header>
+  <div class="admin-container">
+    <div class="admin-header">
+      <h1>Tableau de bord admin</h1>
+      <p>Valide ou refuse les demandes d'inscription des vendeurs.</p>
+    </div>
+    <div class="admin-card">
+      <h2>Demandes en attente</h2>
+      <div class="admin-placeholder">
+        La liste des vendeurs (avec leur selfie, CIP, photo boutique et localisation) s'affichera ici une fois Supabase connecté.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
