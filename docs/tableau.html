@@ -218,6 +218,11 @@
           btn.disabled = false;
           return;
         }
+        if (!document.getElementById('fp-video').value.trim()) {
+          alert('Le lien vidéo est obligatoire.');
+          btn.disabled = false;
+          return;
+        }
         const d = {
           boutique_id: boutique.id,
           nom: document.getElementById('fp-nom').value.trim(),
