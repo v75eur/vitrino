@@ -116,14 +116,9 @@
     async function chargerProduits() {
       const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id).order('cree_le', { ascending: false });
       produits = p || [];
-      // Lire la limite (personnalisée ou globale)
       const { data: v } = await window.sb.from('vendeurs').select('limite_produits').eq('id', userId).maybeSingle();
-      let limite = v && v.limite_produits;
-      if (!limite) {
-        const { data: cfg } = await window.sb.from('config').select('valeur').eq('cle', 'limite_produits').maybeSingle();
-        limite = cfg ? parseInt(cfg.valeur) : 6;
-      }
-      document.getElementById('compteur-produits').textContent = `(${produits.length}/${limite})`;
+      const limite = v && v.limite_produits;
+      document.getElementById('compteur-produits').textContent = limite ? `(${produits.length}/${limite})` : '(quota non défini)';
       document.getElementById('produits-liste').innerHTML = produits.map(p => `
         <div class="produit-mini">
           ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}

@@ -243,7 +243,7 @@
               <div class="info-item"><b>Email</b>${v.email}</div>
               <div class="info-item"><b>Date d'inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
-              <div class="info-item"><b>Quota produits</b>${v.limite_produits ? v.limite_produits + ' produits' : 'Non défini'}</div>
+              <div class="info-item"><b>Quota produits</b>${v.limite_produits ? v.limite_produits + ' produits' : '⚠️ Non défini'}</div>
               <div class="info-item"><b>Limite produits</b>${v.limite_produits ? v.limite_produits + ' (personnalisée)' : 'Globale'}</div>
               ${v.bloque ? `<div class="info-item bloque"><b>🚫 Bloqué</b>Oui</div>` : ''}
               ${v.date_suspension ? `<div class="info-item suspendu"><b>⏱️ Suspendu depuis</b>${new Date(v.date_suspension).toLocaleString('fr-FR')}</div>` : ''}
