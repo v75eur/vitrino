@@ -132,7 +132,7 @@
             ${p.description ? `<p class="produit-desc">${p.description}</p>` : ''}
             <div class="produit-prix">${p.prix} F</div>
             <div class="action-group">
-              <a href="https://wa.me/229${(boutique.whatsapp || '').replace(/\D/g,'')}?text=${encodeURIComponent('Bonjour, je veux : ' + p.nom)}" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
+              <a href="https://wa.me/229${(boutique.whatsapp || '').replace(/\D/g,'')}?text=${encodeURIComponent('Bonjour, je veux : ' + p.nom)}" target="_blank" class="btn-action btn-whatsapp" onclick="enregistrerClic('${p.id}')">Commander ou négocier</a>
               ${p.video_url ? `<a href="${p.video_url}" target="_blank" class="btn-action btn-video">Voir la vidéo</a>` : ''}
             </div>
           </div>
@@ -187,6 +187,19 @@
     window.localiser = localiser;
 
     init();
-  </script>
+  
+    // ---- Enregistrer un clic (contact WhatsApp) ----
+    window.enregistrerClic = async function(produitId) {
+      if (!boutique) return;
+      try {
+        await window.sb.from('evenements').insert({
+          boutique_id: boutique.id,
+          type: 'clic',
+          details: produitId
+        });
+      } catch (e) {}
+    };
+
+</script>
 </body>
 </html>

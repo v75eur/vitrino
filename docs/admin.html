@@ -224,10 +224,9 @@
           const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id);
           produits = p || [];
         }
-        let visites = 0, clics = 0;
+        let stats = { visites: 0, clics: 0, contacts: 0, visites7j: 0, clicsParProduit: {} };
         if (boutique) {
-          visites = await window.lireVisites(boutique.id);
-          clics = await window.lireClics(boutique.id);
+          stats = await statsDetaillees(boutique.id);
         }
 
         const card = document.createElement('div');
@@ -268,8 +267,9 @@
               <div class="info-item"><b>Description</b>${boutique.description || '—'}</div>
               <div class="info-item"><b>WhatsApp</b>${boutique.whatsapp || '—'}</div>
               <div class="info-item"><b>Validée</b>${boutique.valide ? '✅ Oui' : '❌ Non'}</div>
-              <div class="info-item"><b>👁️ Visites</b>${visites}</div>
-              <div class="info-item"><b>👆 Clics</b>${clics}</div>
+              <div class="info-item"><b>👁️ Visites totales</b>${stats.visites}</div>
+              <div class="info-item"><b>👁️ Visites 7 jours</b>${stats.visites7j}</div>
+              <div class="info-item"><b>👆 Contacts WhatsApp</b>${stats.contacts}</div>
               <div class="info-item"><b>Latitude</b>${boutique.latitude || '—'}</div>
               <div class="info-item"><b>Longitude</b>${boutique.longitude || '—'}</div>
             </div>
@@ -281,13 +281,16 @@
           <div class="section-detail">
             <h4>📦 Produits (${produits.length})</h4>
             <div class="produits-liste">
-              ${produits.map(p => `
+              ${produits.map(p => {
+                const nbClics = stats.clicsParProduit[p.id] || 0;
+                return `
                 <div class="produit-item">
                   ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
                   <b>${p.nom}</b>
                   <span>${p.prix} F</span>
-                </div>
-              `).join('')}
+                  <div style="font-size:11px; color:var(--texte-clair); margin-top:4px;">👆 ${nbClics} contact${nbClics > 1 ? 's' : ''}</div>
+                </div>`;
+              }).join('')}
             </div>
           </div>
           ` : ''}
