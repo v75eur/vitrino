@@ -276,6 +276,27 @@
     });
 
     majJauge();
-  </script>
+  
+    // ---- Gestion des fichiers (caméra ou galerie) ----
+    function setFichier(hiddenId, apercuId, file) {
+      const hidden = document.getElementById(hiddenId);
+      const el = document.getElementById(apercuId);
+      // On copie le fichier dans l'input caché via DataTransfer
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      hidden.files = dt.files;
+      // Aperçu
+      el.innerHTML = "";
+      if (file.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        el.appendChild(img);
+      }
+    }
+    window.setSelfie = function(input) { if (input.files[0]) setFichier('file-selfie', 'apercu-selfie', input.files[0]); };
+    window.setCni = function(input) { if (input.files[0]) setFichier('file-cni', 'apercu-cni', input.files[0]); };
+    window.setBoutique = function(input) { if (input.files[0]) setFichier('file-boutique', 'apercu-boutique', input.files[0]); };
+
+</script>
 </body>
 </html>
