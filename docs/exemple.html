@@ -9,40 +9,46 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-  #carte-client { height: 320px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; background: #f1f5f9; transition: all 0.3s; }
-  #carte-client.plein-ecran {
-    position: fixed; inset: 0; z-index: 9999; height: 100vh; width: 100vw;
-    border-radius: 0; margin: 0;
-  }
+  #carte-client { height: 300px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; background: #f1f5f9; transition: all 0.3s; }
+  #carte-client.plein-ecran { position: fixed; inset: 0; z-index: 9999; height: 100vh; width: 100vw; border-radius: 0; margin: 0; }
   .leaflet-container { font-family: 'Inter', sans-serif; }
   .bloc-carte { max-width: 800px; margin: 30px auto; padding: 24px; background: white; border: 1px solid var(--bordure); border-radius: 16px; }
   .bloc-carte h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
   .bloc-carte p { color: var(--texte-clair); font-size: 14px; margin-bottom: 12px; }
-
   .outils-carte { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .btn-outil {
-    flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    background: var(--fond-alt); color: var(--texte); padding: 10px 14px; border-radius: 10px;
-    font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); cursor: pointer;
-    transition: all 0.2s;
-  }
+  .btn-outil { flex: 1; min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--fond-alt); color: var(--texte); padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); cursor: pointer; transition: all 0.2s; }
   .btn-outil:active { transform: scale(0.97); }
   .btn-outil.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
-
   .statut-position { font-size: 13px; color: var(--texte-clair); display: block; margin-top: 10px; text-align: center; }
   .itineraire-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--primaire); text-align: center; display: none; }
   .itineraire-actions { display: flex; gap: 8px; margin-top: 8px; }
   .itineraire-actions a { flex: 1; text-align: center; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; }
   .btn-gmaps { background: #4285F4; color: white; }
   .btn-waze { background: #33CCFF; color: white; }
-
-  .fermer-plein-ecran {
-    display: none; position: fixed; top: 16px; right: 16px; z-index: 10000;
-    background: white; color: var(--texte); border: 1px solid var(--bordure);
-    padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-  }
+  .fermer-plein-ecran { display: none; position: fixed; top: 16px; right: 16px; z-index: 10000; background: white; color: var(--texte); border: 1px solid var(--bordure); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
   .plein-ecran-actif .fermer-plein-ecran { display: block; }
+  .zone-capture { background: white; padding: 12px; border-radius: 12px; }
+
+  /* Nouveaux boutons d'action */
+  .actions-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .btn-extra { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); background: var(--fond-alt); color: var(--texte); cursor: pointer; text-decoration: none; transition: all 0.2s; }
+  .btn-extra:active { transform: scale(0.97); }
+  .btn-extra.appel { background: #0ea5e9; color: white; border-color: #0ea5e9; }
+  .btn-extra.whatsapp { background: #25D366; color: white; border-color: #25D366; }
+  .btn-extra.copier { background: var(--fond-alt); }
+  .btn-extra.partager { background: var(--fond-alt); }
+  .btn-extra.facebook { background: #1877F2; color: white; border-color: #1877F2; }
+  .btn-extra.maps { background: #4285F4; color: white; border-color: #4285F4; }
+
+  /* Barre de recherche produits */
+  .barre-recherche { width: 100%; padding: 14px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; background: var(--fond-alt); margin-bottom: 16px; }
+  .barre-recherche:focus { outline: none; border-color: var(--primaire); background: white; }
+  .compteur-visites { text-align: center; font-size: 13px; color: var(--texte-clair); margin: 12px 0; }
+
+  /* QR Code */
+  .bloc-qr { text-align: center; margin: 20px auto; padding: 20px; background: white; border: 1px solid var(--bordure); border-radius: 16px; max-width: 300px; }
+  .bloc-qr img { width: 180px; height: 180px; }
+  .bloc-qr p { font-size: 13px; color: var(--texte-clair); margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -55,51 +61,73 @@
   </header>
 
   <section class="boutique-header">
-    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&q=80&fit=crop&crop=faces" alt="Devanture de Chez Awa" style="width:100px; height:100px; border-radius:50%; object-fit:cover; object-position:center; border:4px solid white; box-shadow:0 8px 24px rgba(21,128,61,0.25); display:block; margin:0 auto 14px;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%2315803d%22/%3E%3Ctext x=%2250%22 y=%2265%22 font-size=%2250%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22%3EA%3C/text%3E%3C/svg%3E'">
+    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&q=80&fit=crop&crop=faces" alt="Devanture de Chez Awa" style="width:100px; height:100px; border-radius:50%; object-fit:cover; object-position:center; border:4px solid white; box-shadow:0 8px 24px rgba(21,128,61,0.25); display:block; margin:0 auto 14px;">
     <h1>Chez Awa</h1>
     <p>Cotonou, Akpakpa · Mode & Accessoires</p>
   </section>
 
-  <div class="grille-produits">
-    <div class="produit-card">
+  <p class="compteur-visites" id="compteur-visites"></p>
+
+  <div class="grille-produits" id="grille-produits">
+    <div class="produit-card" data-nom="sac à main cuir">
       <div class="produit-img-wrapper"><img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?w=600&q=80" alt="Sac"><span class="etiquette-produit nouveau">Nouveau</span></div>
       <div class="produit-contenu">
         <h3 class="produit-titre">Sac à main en cuir</h3>
         <p class="produit-desc">Sac à main élégant en cuir véritable.</p>
         <div class="produit-prix">15 000 F</div>
         <div class="action-group">
-          <a href="https://wa.me/22997000000?text=Bonjour" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
+          <a href="https://wa.me/22997000000?text=Bonjour,%20je%20veux%20le%20sac%20%C3%A0%20main" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
           <a href="#" class="btn-action btn-video" onclick="alert('Vidéo'); return false;">Voir la vidéo</a>
         </div>
       </div>
     </div>
-    <div class="produit-card">
+    <div class="produit-card" data-nom="baskets rouges">
       <div class="produit-img-wrapper"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80" alt="Baskets"><span class="etiquette-produit promo">Promo</span></div>
       <div class="produit-contenu">
         <h3 class="produit-titre">Baskets rouges</h3>
         <p class="produit-desc">Baskets tendance et confortables.</p>
         <div class="produit-prix">8 500 F</div>
         <div class="action-group">
-          <a href="https://wa.me/22997000000?text=Bonjour" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
+          <a href="https://wa.me/22997000000?text=Bonjour,%20je%20veux%20les%20baskets" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
           <a href="#" class="btn-action btn-video" onclick="alert('Vidéo'); return false;">Voir la vidéo</a>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- BARRE DE RECHERCHE PRODUITS -->
+  <div style="max-width:800px; margin: 0 auto; padding: 0 20px 20px;">
+    <input type="text" class="barre-recherche" id="recherche-produits" placeholder="🔍 Rechercher un produit...">
+  </div>
+
+  <!-- BOUTONS D'ACTION EXTRA -->
+  <div style="max-width:800px; margin: 0 auto; padding: 0 20px;">
+    <div class="actions-extra">
+      <a href="https://wa.me/22997000000?text=Bonjour%20Chez%20Awa" target="_blank" class="btn-extra whatsapp">💬 WhatsApp</a>
+      <a href="tel:+22997000000" class="btn-extra appel">📞 Appeler</a>
+      <button class="btn-extra copier" onclick="copierLien()">📋 Copier le lien</button>
+      <button class="btn-extra partager" onclick="partagerBoutique()">📤 Partager</button>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=https://vitrino-cvab.onrender.com/exemple.html" target="_blank" class="btn-extra facebook">🌐 Facebook</a>
+      <a href="https://www.google.com/maps?q=6.3703,2.3912" target="_blank" class="btn-extra maps">🗺️ Google Maps</a>
+    </div>
+  </div>
+
+  <!-- QR CODE -->
+  <div class="bloc-qr">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://vitrino-cvab.onrender.com/exemple.html" alt="QR Code boutique">
+    <p>Scanne pour ouvrir cette boutique</p>
+  </div>
+
   <div class="bloc-carte">
     <h3>📍 Localisation de la boutique</h3>
     <p>La boutique est ici. Utilise les outils ci-dessous pour calculer ton itinéraire ou agrandir la carte.</p>
-
-    <!-- ZONE À CAPTURER : nom de la boutique + carte -->
-    <div id="zone-capture" style="background: white; padding: 12px; border-radius: 12px;">
+    <div id="zone-capture" class="zone-capture">
       <div style="text-align: center; margin-bottom: 10px;">
         <div style="font-weight: 800; font-size: 18px; color: #0f172a;">Chez Awa</div>
         <div style="font-size: 13px; color: #64748b;">Cotonou, Akpakpa · Mode & Accessoires</div>
       </div>
       <div id="carte-client"></div>
     </div>
-
     <div class="outils-carte">
       <button class="btn-outil" onclick="pleinEcran()">⛶ Agrandir</button>
       <button class="btn-outil" onclick="recentrerBoutique()">🎯 Cibler boutique</button>
@@ -121,82 +149,85 @@
 
   <div class="infos-vendeur">
     <h3>Contacter le vendeur</h3>
-    <p>Une question ? Contacte directement Awa sur WhatsApp.</p>
+    <p>Une question ? Contacte directement Awa sur WhatsApp ou par téléphone.</p>
     <a href="https://wa.me/22997000000" target="_blank" class="numero">+229 97 00 00 00</a>
   </div>
 
   <footer><p>&copy; 2026 Liensh@p</p></footer>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="js/app.js"></script>
   <script>
+    // ============ COMPTEUR DE VISITES (localStorage) ============
+    (function() {
+      const cle = 'visites_chez_awa';
+      const n = parseInt(localStorage.getItem(cle) || '0', 10) + 1;
+      localStorage.setItem(cle, n);
+      document.getElementById('compteur-visites').textContent = `👁️ ${n} visite${n > 1 ? 's' : ''}`;
+    })();
+
+    // ============ RECHERCHE PRODUITS ============
+    document.getElementById('recherche-produits').addEventListener('input', function() {
+      const q = this.value.toLowerCase().trim();
+      document.querySelectorAll('#grille-produits .produit-card').forEach(card => {
+        const nom = card.getAttribute('data-nom') || '';
+        card.style.display = nom.includes(q) ? '' : 'none';
+      });
+    });
+
+    // ============ BOUTONS EXTRA ============
+    function copierLien() {
+      navigator.clipboard.writeText(location.href).then(() => alert('Lien copié !'))
+        .catch(() => alert('Impossible de copier le lien.'));
+    }
+    window.copierLien = copierLien;
+
+    async function partagerBoutique() {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Chez Awa - Liensh@p', text: 'Découvre ma boutique Chez Awa sur Liensh@p', url: location.href });
+        } catch (e) { /* annulé */ }
+      } else {
+        copierLien();
+      }
+    }
+    window.partagerBoutique = partagerBoutique;
+
+    // ============ CARTE ============
     const boutiqueLat = 6.3703;
     const boutiqueLng = 2.3912;
-
     const carte = L.map('carte-client', { scrollWheelZoom: false, tap: true }).setView([boutiqueLat, boutiqueLng], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: true, keepBuffer: 2 }).addTo(carte);
-
     const marqueurBoutique = L.marker([boutiqueLat, boutiqueLng]).addTo(carte).bindPopup('<b>Chez Awa</b><br>Cotonou, Akpakpa');
-
     setTimeout(() => carte.invalidateSize(), 200);
+    let marqueurClient = null, ligneItineraire = null, watchId = null;
 
-    let marqueurClient = null;
-    let ligneItineraire = null;
-    let watchId = null;
-
-    // ---- PLEIN ÉCRAN ----
     function pleinEcran() {
-      const map = document.getElementById('carte-client');
-      map.classList.add('plein-ecran');
+      document.getElementById('carte-client').classList.add('plein-ecran');
       document.body.classList.add('plein-ecran-actif');
       setTimeout(() => carte.invalidateSize(), 200);
     }
     function fermerPleinEcran() {
-      const map = document.getElementById('carte-client');
-      map.classList.remove('plein-ecran');
+      document.getElementById('carte-client').classList.remove('plein-ecran');
       document.body.classList.remove('plein-ecran-actif');
       setTimeout(() => carte.invalidateSize(), 200);
     }
-    window.pleinEcran = pleinEcran;
-    window.fermerPleinEcran = fermerPleinEcran;
+    function recentrerBoutique() { carte.setView([boutiqueLat, boutiqueLng], 16); marqueurBoutique.openPopup(); }
+    window.pleinEcran = pleinEcran; window.fermerPleinEcran = fermerPleinEcran; window.recentrerBoutique = recentrerBoutique;
 
-    // ---- RECENTRER BOUTIQUE ----
-    function recentrerBoutique() {
-      carte.setView([boutiqueLat, boutiqueLng], 16);
-      marqueurBoutique.openPopup();
-    }
-    window.recentrerBoutique = recentrerBoutique;
-
-    // ---- MA POSITION (suivi continu) ----
     async function localiser() {
       const statut = document.getElementById('statut-position');
       const infoEl = document.getElementById('itineraire-info');
       infoEl.style.display = 'none';
-
-      if (!navigator.geolocation) {
-        statut.textContent = "Géolocalisation non supportée.";
-        return;
-      }
+      if (!navigator.geolocation) { statut.textContent = "Géolocalisation non supportée."; return; }
       statut.textContent = "Recherche de ta position...";
-
-      // On coupe un éventuel suivi précédent
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-
       let premierePosition = false;
-
       watchId = navigator.geolocation.watchPosition(async (pos) => {
-        const userLat = pos.coords.latitude;
-        const userLng = pos.coords.longitude;
-
+        const userLat = pos.coords.latitude, userLng = pos.coords.longitude;
         if (marqueurClient) carte.removeLayer(marqueurClient);
-        marqueurClient = L.marker([userLat, userLng], {
-          icon: L.divIcon({
-            className: 'marqueur-client',
-            html: '<div style="background:#15803d; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>',
-            iconSize: [18, 18], iconAnchor: [9, 9]
-          })
-        }).addTo(carte).bindPopup('Votre position');
-
+        marqueurClient = L.marker([userLat, userLng], { icon: L.divIcon({ className: 'marqueur-client', html: '<div style="background:#15803d; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(carte).bindPopup('Votre position');
         if (!premierePosition) {
           premierePosition = true;
           carte.setView([userLat, userLng], 16);
@@ -204,48 +235,37 @@
           await calculerItineraire(userLat, userLng);
         }
       }, (err) => {
-        if (err.code === 1) statut.textContent = "Localisation refusée. Autorise la localisation dans ton navigateur.";
-        else statut.textContent = "Position indisponible. Réessaie.";
+        if (err.code === 1) statut.textContent = "Localisation refusée.";
+        else statut.textContent = "Position indisponible.";
       }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
     }
     window.localiser = localiser;
 
-    // ---- ITINÉRAIRE OSRM ----
     async function calculerItineraire(userLat, userLng) {
       const statut = document.getElementById('statut-position');
       const infoEl = document.getElementById('itineraire-info');
       const actionsEl = document.getElementById('itineraire-actions');
-
       try {
         const url = `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${boutiqueLng},${boutiqueLat}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const data = await res.json();
         if (!data.routes || !data.routes[0]) { statut.textContent = "Itinéraire indisponible."; return; }
-
         const route = data.routes[0];
         const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
         if (ligneItineraire) carte.removeLayer(ligneItineraire);
         ligneItineraire = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(carte);
         carte.fitBounds(ligneItineraire.getBounds(), { padding: [30, 30] });
-
         const distance = (route.distance / 1000).toFixed(2);
         const duree = Math.round(route.duration / 60);
         statut.textContent = "";
         infoEl.textContent = `🛣️ ${distance} km · environ ${duree} min en voiture`;
         infoEl.style.display = 'block';
-
-        // Liens vers Google Maps et Waze
-        const gmaps = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${boutiqueLat},${boutiqueLng}&travelmode=driving`;
-        const waze = `https://waze.com/ul?ll=${boutiqueLat},${boutiqueLng}&navigate=yes`;
-        document.getElementById('lien-gmaps').href = gmaps;
-        document.getElementById('lien-waze').href = waze;
+        document.getElementById('lien-gmaps').href = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${boutiqueLat},${boutiqueLng}&travelmode=driving`;
+        document.getElementById('lien-waze').href = `https://waze.com/ul?ll=${boutiqueLat},${boutiqueLng}&navigate=yes`;
         actionsEl.style.display = 'flex';
-      } catch (e) {
-        statut.textContent = "Erreur de calcul d'itinéraire.";
-      }
+      } catch (e) { statut.textContent = "Erreur de calcul d'itinéraire."; }
     }
-  
-    // ---- CAPTURE DE LA CARTE ----
+
     async function capturerCarte() {
       const element = document.getElementById('zone-capture');
       const statut = document.getElementById('statut-position');
@@ -254,20 +274,14 @@
         const canvas = await html2canvas(element, { useCORS: true, allowTaint: true, backgroundColor: '#ffffff', scale: 2 });
         canvas.toBlob(blob => {
           const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'liensh-location.png';
-          a.click();
+          const a = document.createElement('a'); a.href = url; a.download = 'liensh-location.png'; a.click();
           URL.revokeObjectURL(url);
           statut.textContent = "Image enregistrée dans tes téléchargements !";
         }, 'image/png');
-      } catch (e) {
-        statut.textContent = "Erreur de capture.";
-      }
+      } catch (e) { statut.textContent = "Erreur de capture."; }
     }
     window.capturerCarte = capturerCarte;
 
-    // ---- PARTAGE ----
     async function partagerCarte() {
       const element = document.getElementById('zone-capture');
       const statut = document.getElementById('statut-position');
@@ -278,33 +292,19 @@
           const file = new File([blob], 'liensh-location.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
-              await navigator.share({
-                files: [file],
-                title: 'Localisation Liensh@p',
-                text: 'Voici la localisation de la boutique Chez Awa à Cotonou.'
-              });
+              await navigator.share({ files: [file], title: 'Localisation Liensh@p', text: 'Localisation de Chez Awa à Cotonou.' });
               statut.textContent = "Partagé !";
-            } catch (err) {
-              // Si l'utilisateur annule le partage, on ne fait rien
-              if (err.name !== 'AbortError') statut.textContent = "Partage annulé.";
-            }
+            } catch (err) { if (err.name !== 'AbortError') statut.textContent = "Partage annulé."; }
           } else {
-            // Fallback : télécharger l'image
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'liensh-location.png';
-            a.click();
+            const a = document.createElement('a'); a.href = url; a.download = 'liensh-location.png'; a.click();
             URL.revokeObjectURL(url);
             statut.textContent = "Partage non supporté, image téléchargée.";
           }
         }, 'image/png');
-      } catch (e) {
-        statut.textContent = "Erreur de partage.";
-      }
+      } catch (e) { statut.textContent = "Erreur de partage."; }
     }
     window.partagerCarte = partagerCarte;
-
-</script>
+  </script>
 </body>
 </html>
