@@ -711,14 +711,14 @@
 
     // ============ EXPORT PDF PAR VENDEUR ============
     async function exporterPDFVendeur(id) {
-      // Afficher l'overlay de chargement (forcé)
+      // Afficher l'overlay de chargement
       const overlay = document.getElementById('pdf-overlay');
       if (overlay) {
         overlay.style.display = 'flex';
-        overlay.style.visibility = 'visible';
-        overlay.style.opacity = '1';
       }
-      console.log('Overlay affiché:', !!overlay);
+
+      // Forcer le navigateur à peindre l'overlay avant de continuer
+      await new Promise(r => setTimeout(r, 100));
 
       try {
         const v = tousVendeurs.find(x => x.id === id);
