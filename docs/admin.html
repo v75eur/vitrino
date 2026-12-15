@@ -762,6 +762,47 @@
         doc.setTextColor(0, 0, 0);
         y = 36;
 
+        // Capturer la carte AVANT de commencer le PDF (car la carte est dans le DOM)
+        let carteCapture = null;
+        if (boutique && boutique.latitude) {
+          // On crée une carte temporaire cachée pour capturer la position
+          try {
+            const mapTempDiv = document.createElement('div');
+            mapTempDiv.id = 'carte-temp-pdf';
+            mapTempDiv.style.cssText = 'position:fixed; left:-9999px; top:0; width:600px; height:400px;';
+            document.body.appendChild(mapTempDiv);
+
+            const mapTemp = L.map('carte-temp-pdf', { zoomControl: false, attributionControl: false }).setView([boutique.latitude, boutique.longitude], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapTemp);
+
+            // Marqueur boutique (vert)
+            const iconeB = L.divIcon({ className: 'mb', html: '<div style="background:#15803d; width:24px; height:24px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
+            L.marker([boutique.latitude, boutique.longitude], { icon: iconeB }).addTo(mapTemp);
+
+            // Si position actuelle disponible, ajouter le marqueur et la ligne
+            const { data: positions } = await window.sb.from('positions_vendeurs').select('*').eq('vendeur_id', v.id).order('cree_le', { ascending: false }).limit(1);
+            if (positions && positions[0]) {
+              const p = positions[0];
+              const iconeP = L.divIcon({ className: 'mp', html: '<div style="background:#0369a1; width:24px; height:24px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
+              L.marker([p.latitude, p.longitude], { icon: iconeP }).addTo(mapTemp);
+              L.polyline([[boutique.latitude, boutique.longitude], [p.latitude, p.longitude]], { color: '#64748b', weight: 3, dashArray: '8, 8' }).addTo(mapTemp);
+              mapTemp.fitBounds([[boutique.latitude, boutique.longitude], [p.latitude, p.longitude]], { padding: [30, 30] });
+            }
+
+            // Attendre le chargement des tuiles
+            await new Promise(r => setTimeout(r, 2000));
+
+            // Capture
+            carteCapture = await capturerCarteLeaflet('carte-temp-pdf');
+
+            // Nettoyer
+            mapTemp.remove();
+            mapTempDiv.remove();
+          } catch (e) {
+            console.error('Erreur carte temp:', e);
+          }
+        }
+
         // Identité
         doc.setFillColor(240, 253, 244);
         doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
@@ -795,8 +836,10 @@
         doc.text('Quota produits : ' + (v.limite_produits || 'Non defini'), xInfos, y + 31);
         y += 52;
 
-        // Localisation (texte seulement, sans image de carte)
+        // Localisation avec IMAGE DE LA CARTE + coordonnées
         if (boutique && boutique.latitude && boutique.longitude) {
+          if (y > 180) { doc.addPage(); y = marge; }
+
           doc.setFillColor(224, 242, 254);
           doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
           doc.setFontSize(11);
@@ -805,6 +848,30 @@
           doc.text('LOCALISATION', marge + 2, y + 3);
           doc.setTextColor(0, 0, 0);
           y += 8;
+
+          // Image de la carte si capturée
+          if (carteCapture) {
+            try {
+              const ratio = 600 / 400; // ratio de la carte capturée
+              const w = largeurPage - marge * 2;
+              const h = w / ratio;
+              doc.addImage(carteCapture, 'JPEG', marge, y, w, h);
+              doc.setDrawColor(3, 105, 161);
+              doc.setLineWidth(0.5);
+              doc.rect(marge, y, w, h);
+              y += h + 5;
+            } catch (e) {
+              console.error('Erreur ajout image carte au PDF:', e);
+            }
+          } else {
+            doc.setFontSize(9);
+            doc.setTextColor(120, 120, 120);
+            doc.text('(Image de la carte non disponible)', marge, y);
+            doc.setTextColor(0, 0, 0);
+            y += 6;
+          }
+
+          // Coordonnées GPS
           doc.setFontSize(10);
           doc.setFont('helvetica', 'normal');
           doc.text('Latitude : ' + boutique.latitude.toFixed(6), marge, y); y += 6;
