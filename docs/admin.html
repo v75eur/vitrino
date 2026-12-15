@@ -180,6 +180,19 @@
     }
   </style>
 
+  
+  <!-- OVERLAY ACTION ADMIN -->
+  <div id="action-overlay" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.85); align-items:center; justify-content:center; flex-direction:column; gap:16px;">
+    <div id="action-overlay-icon" style="width:80px; height:80px; border-radius:20px; background:linear-gradient(135deg,#15803d,#22c55e); display:flex; align-items:center; justify-content:center; font-size:36px; animation: action-pulse 1.2s ease-in-out infinite;">⏳</div>
+    <div id="action-overlay-text" style="color:white; font-size:16px; font-weight:700; text-align:center; padding:0 20px;">Traitement en cours...</div>
+  </div>
+  <style>
+    @keyframes action-pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0.7); }
+      50% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(34,197,94,0); }
+    }
+  </style>
+
   <div class="modal-photo" id="modal-photo" onclick="fermerPhoto()">
     <button class="fermer" onclick="fermerPhoto()">✕ Fermer</button>
     <img id="modal-photo-img" src="" alt="">
@@ -505,32 +518,47 @@
       if (quota === null || quota.trim() === '') return alert('Approbation annulée.');
       const n = parseInt(quota);
       if (isNaN(n) || n < 1) return alert('Valeur invalide.');
-      if (!confirm(`✅ Approuver "${v?.nom}" avec ${n} produits ?`)) return;
-      await window.sb.from('vendeurs').update({ statut: 'approuve', limite_produits: n }).eq('id', id);
-      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
-      if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      await logAction('approuve', id, v?.nom);
-      chargerTout();
+      await executerAction(
+        `✅ Approuver "${v?.nom}" avec ${n} produits ?`,
+        'Approbation en cours...',
+        async () => {
+          await window.sb.from('vendeurs').update({ statut: 'approuve', limite_produits: n }).eq('id', id);
+          const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
+          if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
+          await logAction('approuve', id, v?.nom);
+          chargerTout();
+        }
+      );
     }
     window.approuver = approuver;
 
     async function refuser(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!confirm(`❌ Refuser "${v?.nom}" ?`)) return;
-      await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
-      await logAction('refuse', id, v?.nom);
-      chargerTout();
+      await executerAction(
+        `❌ Refuser "${v?.nom}" ?`,
+        'Refus en cours...',
+        async () => {
+          await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
+          await logAction('refuse', id, v?.nom);
+          chargerTout();
+        }
+      );
     }
     window.refuser = refuser;
 
     async function bloquer(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!confirm(`🚫 Bloquer définitivement "${v?.nom}" ?`)) return;
-      await window.sb.from('vendeurs').update({ statut: 'bloque', bloque: true }).eq('id', id);
-      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
-      if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
-      await logAction('bloque', id, v?.nom);
-      chargerTout();
+      await executerAction(
+        `🚫 Bloquer définitivement "${v?.nom}" ?`,
+        'Blocage en cours...',
+        async () => {
+          await window.sb.from('vendeurs').update({ statut: 'bloque', bloque: true }).eq('id', id);
+          const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
+          if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
+          await logAction('bloque', id, v?.nom);
+          chargerTout();
+        }
+      );
     }
     window.bloquer = bloquer;
 
@@ -552,21 +580,31 @@
 
     async function reactiver(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!confirm(`▶️ Réactiver "${v?.nom}" ?`)) return;
-      await window.sb.from('vendeurs').update({ statut: 'approuve', bloque: false, date_suspension: null, date_fin_suspension: null, motif_suspension: null }).eq('id', id);
-      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
-      if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
-      await logAction('reactive', id, v?.nom);
-      chargerTout();
+      await executerAction(
+        `▶️ Réactiver "${v?.nom}" ?`,
+        'Réactivation en cours...',
+        async () => {
+          await window.sb.from('vendeurs').update({ statut: 'approuve', bloque: false, date_suspension: null, date_fin_suspension: null, motif_suspension: null }).eq('id', id);
+          const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
+          if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
+          await logAction('reactive', id, v?.nom);
+          chargerTout();
+        }
+      );
     }
     window.reactiver = reactiver;
 
     async function supprimer(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!confirm(`🗑️ SUPPRIMER "${v?.nom}" et sa boutique ?`)) return;
-      await window.sb.from('vendeurs').delete().eq('id', id);
-      await logAction('supprime', id, v?.nom);
-      chargerTout();
+      await executerAction(
+        `🗑️ SUPPRIMER DÉFINITIVEMENT "${v?.nom}" et sa boutique ?`,
+        'Suppression en cours...',
+        async () => {
+          await window.sb.from('vendeurs').delete().eq('id', id);
+          await logAction('supprime', id, v?.nom);
+          chargerTout();
+        }
+      );
     }
     window.supprimer = supprimer;
 
@@ -576,10 +614,15 @@
       if (n === null) return;
       const valeur = parseInt(n);
       if (isNaN(valeur) || valeur < 1) return alert('Valeur invalide.');
-      if (!confirm(`📦 Changer le quota de "${v?.nom}" à ${valeur} ?`)) return;
-      await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
-      await logAction('quota_modifie', id, v?.nom + ' → ' + valeur);
-      chargerTout();
+      await executerAction(
+        `📦 Changer le quota de "${v?.nom}" à ${valeur} ?`,
+        'Mise à jour du quota...',
+        async () => {
+          await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
+          await logAction('quota_modifie', id, v?.nom + ' → ' + valeur);
+          chargerTout();
+        }
+      );
     }
     window.changerQuota = changerQuota;
 
