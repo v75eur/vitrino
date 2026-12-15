@@ -120,14 +120,10 @@
         </div>
         <div class="champ">
           <label>Photo de ta CIP *</label>
-          <div style="display:flex; gap:8px; margin-bottom:8px;">
-            <button type="button" class="btn btn-secondaire" style="flex:1; padding:12px; font-size:13px;" onclick="document.getElementById('file-cni-camera').click()">📸 Prendre une photo</button>
-            <button type="button" class="btn btn-secondaire" style="flex:1; padding:12px; font-size:13px;" onclick="document.getElementById('file-cni-fichier').click()">📎 Joindre un fichier</button>
-          </div>
+          
           <input type="file" id="file-cni-camera" accept="image/*" capture="environment" style="display:none;" onchange="setCip(this)">
           <input type="file" id="file-cni-fichier" accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="setCip(this)">
-          <button type="button" class="btn btn-secondaire" style="width:100%; margin-bottom:8px; padding:12px; font-size:13px;" onclick="document.getElementById('file-cni-camera').click()">📸 Prendre une photo</button>
-          <button type="button" class="btn btn-secondaire" style="width:100%; margin-bottom:8px; padding:12px; font-size:13px;" onclick="document.getElementById('file-cni-fichier').click()">📎 Joindre un fichier</button>
+          
           <input type="file" id="file-cni-camera" accept="image/*" capture="environment" style="display:none;" onchange="setCip(this)">
           <input type="file" id="file-cni-fichier" accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="setCip(this)">
           <input type="hidden" id="file-cni">
@@ -429,6 +425,20 @@
       majJauge();
     }
     window.setCip = setCip;
+
+
+    // ---- Choix pour la CIP : caméra ou fichier ----
+    function choisirCip() {
+      // On ouvre directement le sélecteur de fichiers (qui propose galerie, PDF, DOCX)
+      // MAIS on ajoute un choix rapide avant
+      const choix = confirm("📸 Prendre une photo (OK)\n📎 Joindre un fichier (Annuler)");
+      if (choix) {
+        document.getElementById('file-cni-camera').click();
+      } else {
+        document.getElementById('file-cni-fichier').click();
+      }
+    }
+    window.choisirCip = choisirCip;
 
 </script>
 </body>
