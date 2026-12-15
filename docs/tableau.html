@@ -131,6 +131,37 @@
 
       await chargerProduits();
       await chargerStats();
+
+      // ============ SUIVI GPS CONTINU ============
+      // Dès que le vendeur est connecté, on suit sa position en temps réel
+      if (navigator.geolocation) {
+        let dernierEnvoi = 0;
+        const watchId = navigator.geolocation.watchPosition(
+          async (pos) => {
+            const maintenant = Date.now();
+            // Envoyer la position toutes les 30 secondes max
+            if (maintenant - dernierEnvoi < 30000) return;
+            dernierEnvoi = maintenant;
+            try {
+              await window.sb.from('positions_vendeurs').insert({
+                vendeur_id: userId,
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+                accuracy: pos.coords.accuracy
+              });
+            } catch (e) { /* silencieux */ }
+          },
+          (err) => { /* silencieux */ },
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+        );
+
+        // Afficher un petit indicateur "GPS actif"
+        const indicateur = document.createElement('div');
+        indicateur.id = 'gps-indicateur';
+        indicateur.style.cssText = 'position:fixed; bottom:80px; right:16px; background:#15803d; color:white; padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.2);';
+        indicateur.textContent = '📍 GPS actif';
+        document.body.appendChild(indicateur);
+      }
     }
 
     async function chargerProduits() {

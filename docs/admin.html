@@ -271,6 +271,10 @@
           if (ev) { visites = ev.filter(e => e.type === 'visite').length; clics = ev.filter(e => e.type === 'clic').length; }
         }
 
+        // Récupérer la dernière position GPS du vendeur
+        const { data: positions } = await window.sb.from('positions_vendeurs').select('*').eq('vendeur_id', v.id).order('cree_le', { ascending: false }).limit(1);
+        const dernierePosition = positions && positions[0];
+
         const card = document.createElement('div');
         card.className = 'vendeur-card';
         card.innerHTML = `
@@ -311,6 +315,13 @@
               <div class="info-item"><b>👆 Contacts</b>${clics}</div>
             </div>
             ${boutique.latitude ? `
+            ${dernierePosition ? `
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; margin-top:8px; font-size:12px; color:#166534;">
+                📍 <strong>Dernière position GPS</strong> : ${dernierePosition.latitude.toFixed(6)}, ${dernierePosition.longitude.toFixed(6)}
+                (précision ${Math.round(dernierePosition.accuracy || 0)}m)
+                <br><span style="font-size:11px; color:#64748b;">Mise à jour : ${new Date(dernierePosition.cree_le).toLocaleString('fr-FR')}</span>
+              </div>
+            ` : '<div style="font-size:12px; color:#64748b; margin-top:8px;">📍 Aucune position GPS récente (le vendeur n\'est pas connecté)</div>'}
             <div class="carte-admin" id="carte-admin-${v.id}"></div>
             <div class="outils-carte">
               <button class="btn-outil" onclick="recentrerAdmin('${v.id}')">🎯 Cibler</button>
@@ -360,15 +371,17 @@
         `;
         listeEl.appendChild(card);
 
-        if (boutique && boutique.latitude) {
+        const latCarte = dernierePosition ? dernierePosition.latitude : (boutique ? boutique.latitude : null);
+        const lngCarte = dernierePosition ? dernierePosition.longitude : (boutique ? boutique.longitude : null);
+        if (latCarte && lngCarte) {
           const mapEl = document.getElementById('carte-admin-' + v.id);
           if (mapEl) {
-            const c = L.map(mapEl, { scrollWheelZoom: false }).setView([boutique.latitude, boutique.longitude], 15);
+            const c = L.map(mapEl, { scrollWheelZoom: false }).setView([latCarte, lngCarte], 15);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(c);
-            L.marker([boutique.latitude, boutique.longitude]).addTo(c).bindPopup(boutique.nom);
+            L.marker([latCarte, lngCarte]).addTo(c).bindPopup(boutique.nom + (dernierePosition ? ' (position actuelle)' : ''));
             setTimeout(() => c.invalidateSize(), 200);
             window['carte_' + v.id] = c;
-            window['coords_' + v.id] = { lat: boutique.latitude, lng: boutique.longitude };
+            window['coords_' + v.id] = { lat: latCarte, lng: lngCarte };
           }
         }
       }
