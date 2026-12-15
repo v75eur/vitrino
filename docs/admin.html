@@ -320,7 +320,8 @@
           <div class="section-detail">
             <h4>👤 Informations</h4>
             <div class="grille-infos">
-              <div class="info-item"><b>Nom</b>${v.nom}</div>
+              <div class="info-item"><b>Prénom</b>${v.prenom || (v.nom ? v.nom.split(' ')[0] : '-')}</div>
+              <div class="info-item"><b>Nom</b>${v.nom || '-'}</div>
               <div class="info-item"><b>Numéro</b>${v.numero}</div>
               <div class="info-item"><b>Email</b>${v.email || (v.email_auth ? 'Non renseigné' : 'Non renseigné')}</div>
               <div class="info-item" style="background:#fef3c7; padding:6px 8px; border-radius:6px;"><b>📅 Inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
@@ -842,7 +843,7 @@
         const xInfos = marge + 42;
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
-        doc.text(v.nom || '-', xInfos, y + 5);
+        doc.text((v.prenom || '') + ' ' + (v.nom || ''), xInfos, y + 5);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(9);
         doc.text('Numero WhatsApp : ' + (v.numero || '-'), xInfos, y + 11);
