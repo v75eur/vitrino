@@ -223,12 +223,31 @@
 
     // ---- CHOIX CIP (caméra ou fichier) ----
     function choisirCip() {
-      const choix = confirm("📸 Prendre une photo (OK)\n📎 Joindre un fichier (Annuler)");
-      if (choix) {
-        document.getElementById('file-cni-camera').click();
-      } else {
-        document.getElementById('file-cni-fichier').click();
-      }
+      // Créer un menu visuel avec 2 boutons
+      const menu = document.createElement('div');
+      menu.id = 'menu-cip';
+      menu.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.85); display:flex; align-items:center; justify-content:center; padding:20px;';
+      menu.innerHTML = `
+        <div style="background:white; border-radius:16px; padding:24px; max-width:360px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+          <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:8px; text-align:center;">📎 Ajouter ma CIP</h3>
+          <p style="font-size:13px; color:#64748b; text-align:center; margin-bottom:20px;">Choisis comment tu veux ajouter ta carte d'identité</p>
+          
+          <button type="button" onclick="document.getElementById('file-cni-camera').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:linear-gradient(135deg,#15803d,#22c55e); color:white; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            📸 Prendre une photo
+          </button>
+          
+          <button type="button" onclick="document.getElementById('file-cni-fichier').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:#f8fafc; color:#0f172a; border:2px solid #e2e8f0; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            📎 Joindre un fichier
+          </button>
+          
+          <button type="button" onclick="document.getElementById('menu-cip').remove();" style="width:100%; padding:12px; background:none; color:#64748b; border:none; font-size:14px; font-weight:600; cursor:pointer;">
+            Annuler
+          </button>
+        </div>
+      `;
+      document.body.appendChild(menu);
+      // Fermer si on clique en dehors du menu
+      menu.addEventListener('click', (e) => { if (e.target === menu) menu.remove(); });
     }
     window.choisirCip = choisirCip;
 
