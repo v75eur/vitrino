@@ -238,7 +238,7 @@
 
       try {
         const numero = document.getElementById('numero').value.replace(/\D/g, '');
-        const email = numero + '@linkshp.com';
+        const email = document.getElementById('email').value.trim().toLowerCase();
         const { data: authData, error: authError } = await window.sb.auth.signUp({ email, password: mdp });
         if (authError) throw new Error(authError.message);
         const userId = authData.user.id;

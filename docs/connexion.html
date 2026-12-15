@@ -24,7 +24,7 @@
     <div class="form-header"><h1>Content de te revoir</h1><p>Accède à ta boutique.</p></div>
     <div class="form-card">
       <form id="form-connexion">
-        <div class="champ"><label>Numéro WhatsApp</label><input type="tel" id="numero" required></div>
+        <div class="champ"><label>Adresse email</label><input type="email" id="email" placeholder="exemple@gmail.com" required></div>
         <div class="champ"><label>Mot de passe</label><input type="password" id="mdp" required></div>
         <div id="erreur" class="erreur"></div>
         <button type="submit" class="btn btn-principal" style="width:100%;">Se connecter</button>
@@ -48,7 +48,7 @@
       btn.disabled = true; btn.textContent = "Connexion...";
       try {
         const numero = document.getElementById('numero').value.replace(/\D/g, '');
-        const email = numero + '@linkshp.com';
+        const email = document.getElementById('email').value.trim().toLowerCase();
         const mdp = document.getElementById('mdp').value;
         const { error } = await window.sb.auth.signInWithPassword({ email, password: mdp });
         if (error) throw new Error(error.message);
