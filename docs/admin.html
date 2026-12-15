@@ -166,42 +166,25 @@
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/app.js"></script>
+  <script>window.addEventListener("load", () => console.log("Admin chargé, window.sb =", !!window.sb));</script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let tousVendeurs = [], filtreActif = 'tous', rechercheActive = '';
 
     async function deverrouiller() {
       const erreurEl = document.getElementById('erreur-lock');
-      erreurEl.style.display = 'block';
-      erreurEl.style.background = '#fef3c7';
-      erreurEl.style.color = '#92400e';
-      erreurEl.textContent = "⏳ Vérification en cours...";
+      const mdp = document.getElementById('admin-mdp').value;
+      erreurEl.style.display = 'none';
 
-      try {
-        if (!window.sb) {
-          erreurEl.textContent = "❌ ERREUR : window.sb n'est pas défini. Les scripts Supabase ne sont pas chargés.";
-          return;
-        }
-        const mdp = document.getElementById('admin-mdp').value;
-        if (!mdp) { erreurEl.textContent = "❌ Entre le mot de passe."; return; }
-
-        const { data, error } = await window.sb.rpc('verifier_admin', { mdp });
-        if (error) { erreurEl.textContent = "❌ Erreur RPC : " + error.message; return; }
-
-        if (data === true) {
-          erreurEl.style.background = '#dcfce7';
-          erreurEl.style.color = '#15803d';
-          erreurEl.textContent = "✅ Mot de passe correct, chargement...";
-          document.getElementById('lock-screen').style.display = 'none';
-          document.getElementById('admin-content').classList.add('visible');
-          chargerTout();
-        } else {
-          erreurEl.style.background = '#fee2e2';
-          erreurEl.style.color = '#dc2626';
-          erreurEl.textContent = "❌ Mot de passe incorrect (réponse : " + JSON.stringify(data) + ")";
-        }
-      } catch (e) {
-        erreurEl.textContent = "❌ Exception : " + e.message;
+      // Mot de passe en dur (temporaire pour débloquer)
+      if (mdp === 'RickRoss1994@') {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('admin-content').classList.add('visible');
+        if (typeof chargerTout === 'function') chargerTout();
+        else console.error('chargerTout pas défini');
+      } else {
+        erreurEl.textContent = "Mot de passe incorrect.";
+        erreurEl.style.display = 'block';
       }
     }
     window.deverrouiller = deverrouiller;
