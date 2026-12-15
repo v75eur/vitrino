@@ -290,7 +290,18 @@
 
         btn.textContent = "Upload des photos...";
         const selfieUrl = await window.uploaderImage(document.getElementById('file-selfie').files[0], `${userId}/selfie.jpg`, 'selfies');
-        const cniUrl = await window.uploaderImage(document.getElementById('file-cni').files[0], `${userId}/cni.jpg`, 'cip');
+        const cniFile = document.getElementById('file-cni').files[0];
+        let cniUrl;
+        if (cniFile.type.startsWith('image/')) {
+          cniUrl = await window.uploaderImage(cniFile, `${userId}/cni.jpg`, 'cip');
+        } else {
+          // PDF ou DOCX : on upload le fichier brut (sans compression)
+          const chemin = `${userId}/cni-${Date.now()}.${cniFile.name.split('.').pop()}`;
+          const { error: upErr } = await window.sb.storage.from('cip').upload(chemin, cniFile);
+          if (upErr) throw new Error("Upload CIP : " + upErr.message);
+          const { data: urlData } = window.sb.storage.from('cip').getPublicUrl(chemin);
+          cniUrl = urlData.publicUrl;
+        }
         const devantureUrl = await window.uploaderImage(document.getElementById('file-boutique').files[0], `${userId}/devanture.jpg`, 'photos');
 
         btn.textContent = "Création du vendeur...";
@@ -369,6 +380,12 @@
           const img = document.createElement('img');
           img.src = URL.createObjectURL(f);
           el.appendChild(img);
+        } else {
+          // Fichier non-image (PDF, DOCX, etc.)
+          const div = document.createElement('div');
+          div.style.cssText = 'background:#f8fafc; border:2px dashed #cbd5e1; border-radius:10px; padding:16px; text-align:center; font-size:13px; color:#475569; font-weight:600;';
+          div.textContent = '📄 ' + f.name + ' (' + Math.round(f.size / 1024) + ' Ko)';
+          el.appendChild(div);
         }
       }
     }
