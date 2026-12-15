@@ -35,9 +35,12 @@
         <a href="#" id="btn-creer" class="btn btn-principal" style="opacity:0.4; pointer-events:none;">🔒 Créer ma boutique</a>
         <a href="#" id="btn-exemple" class="btn btn-secondaire" style="opacity:0.4; pointer-events:none;">🔒 Voir un exemple</a>
       </div>
-      <p id="msg-lecture" style="font-size:13px; color:#dc2626; text-align:center; margin-top:12px; font-weight:600;">
-        ⚠️ Lis les règles ci-dessous et coche la case pour débloquer les boutons.
-      </p>
+      <div id="msg-haut" style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin-top: 20px; text-align: center;">
+        <p style="font-size: 15px; font-weight: 800; color: #92400e; margin-bottom: 6px;">⚠️ AVANT DE CONTINUER</p>
+        <p style="font-size: 14px; color: #78350f; line-height: 1.6;">
+          Lis les règles ci-dessous jusqu'en bas, puis <strong>coche la case d'acceptation</strong> en bas de page pour débloquer les boutons.
+        </p>
+      </div>
     </section>
 
     <section style="max-width: 720px; margin: 0 auto 30px; padding: 0 20px;">
@@ -98,7 +101,7 @@
         </div>
 
         <p id="msg-lecture" style="font-size: 13px; color: #dc2626; text-align: center; margin-top: 12px; font-weight: 600;">
-          ⚠️ Fais défiler jusqu'en bas pour débloquer la case.
+          ⚠️ Coche la case ci-dessus pour accepter les règles.
         </p>
 
       </div>
@@ -143,7 +146,6 @@
 
     function verifierDefilement() {
       if (defilementAtteint) return;
-      // On vérifie si l'utilisateur est descendu jusqu'à la zone d'acceptation (avec une petite marge)
       const rect = zoneAcceptation.getBoundingClientRect();
       const fenetreHauteur = window.innerHeight || document.documentElement.clientHeight;
       if (rect.top < fenetreHauteur + 200) {
@@ -152,6 +154,13 @@
         zoneAcceptation.style.pointerEvents = 'auto';
         msgLecture.textContent = '✅ Tu peux maintenant cocher la case si tu acceptes les règles.';
         msgLecture.style.color = '#15803d';
+        // Mettre à jour le message du haut
+        const msgHaut = document.getElementById('msg-haut');
+        if (msgHaut) {
+          msgHaut.style.background = '#f0fdf4';
+          msgHaut.style.borderColor = '#15803d';
+          msgHaut.innerHTML = '<p style="font-size: 15px; font-weight: 800; color: #15803d; margin-bottom: 6px;">✅ Tu as lu les règles</p><p style="font-size: 14px; color: #166534;">Coche maintenant la case en bas pour accepter et débloquer les boutons.</p>';
+        }
       }
     }
     window.addEventListener('scroll', verifierDefilement);
