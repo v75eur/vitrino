@@ -82,6 +82,13 @@
   .btn-modifier { background: #e0f2fe; color: #0369a1; }
   .info-item.bloque { background: #fee2e2; padding: 8px 10px; border-radius: 8px; }
   .info-item.suspendu { background: #fef3c7; padding: 8px 10px; border-radius: 8px; }
+
+  .carte-admin { height: 280px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; }
+  .outils-carte-admin { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .btn-outil-admin { flex: 1; min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--fond-alt); color: var(--texte); padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--bordure); cursor: pointer; text-decoration: none; }
+  .btn-outil-admin.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
+  .btn-outil-admin.whatsapp { background: #25D366; color: white; border-color: #25D366; }
+  .itineraire-admin-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--primaire); text-align: center; display: none; }
 </style>
 </head>
 <body>
@@ -290,7 +297,18 @@
               <div class="info-item"><b>Latitude</b>${boutique.latitude || '—'}</div>
               <div class="info-item"><b>Longitude</b>${boutique.longitude || '—'}</div>
             </div>
-            ${boutique.latitude ? `<div class="vendeur-carte" id="carte-${v.id}"></div>` : ''}
+            ${boutique.latitude ? `
+              <div style="margin-top: 12px;">
+                <div class="carte-admin" id="carte-admin-${v.id}"></div>
+                <div class="outils-carte-admin">
+                  <button class="btn-outil-admin" onclick="recentrerAdmin('${v.id}')">🎯 Cibler</button>
+                  <button class="btn-outil-admin principal" onclick="localiserAdmin('${v.id}', ${boutique.latitude}, ${boutique.longitude})">📍 Ma position</button>
+                  <a class="btn-outil-admin" href="https://www.google.com/maps/dir/?api=1&destination=${boutique.latitude},${boutique.longitude}" target="_blank">🗺️ Google Maps</a>
+                  <a class="btn-outil-admin whatsapp" href="https://wa.me/229${(v.numero || '').replace(/\D/g, '')}?text=${encodeURIComponent('Bonjour ' + v.nom + ', ici l\'administrateur de Linksh@p.')}" target="_blank">💬 Contacter</a>
+                </div>
+                <div class="itineraire-admin-info" id="itineraire-admin-${v.id}"></div>
+              </div>
+            ` : ''}
           </div>
           ` : '<div class="section-detail"><h4>🏪 Boutique</h4><p style="color:var(--texte-clair); font-size:14px;">Aucune boutique.</p></div>'}
 
@@ -322,11 +340,16 @@
         listeEl.appendChild(card);
 
         if (boutique && boutique.latitude) {
-          const mapEl = document.getElementById('carte-' + v.id);
+          const mapEl = document.getElementById('carte-admin-' + v.id);
           if (mapEl) {
-            const c = L.map(mapEl, { scrollWheelZoom: false }).setView([boutique.latitude, boutique.longitude], 15);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(c);
-            L.marker([boutique.latitude, boutique.longitude]).addTo(c).bindPopup(boutique.nom);
+            const c = L.map(mapEl, { scrollWheelZoom: false, tap: true }).setView([boutique.latitude, boutique.longitude], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: true }).addTo(c);
+            const marqueur = L.marker([boutique.latitude, boutique.longitude]).addTo(c).bindPopup('<b>' + boutique.nom + '</b>');
+            setTimeout(() => c.invalidateSize(), 200);
+            // Stocker la carte et le marqueur pour les outils
+            window['carte_' + v.id] = c;
+            window['marqueur_' + v.id] = marqueur;
+            window['boutiqueCoords_' + v.id] = { lat: boutique.latitude, lng: boutique.longitude, nom: boutique.nom };
             cartes.push(c);
           }
         }
@@ -549,6 +572,51 @@
       } catch (err) { alert('Erreur : ' + err.message); }
       btn.disabled = false; btn.textContent = '➕ Ajouter la publicité';
     });
+
+
+    // ============ OUTILS CARTE ADMIN ============
+    window.recentrerAdmin = function(id) {
+      const c = window['carte_' + id];
+      const coords = window['boutiqueCoords_' + id];
+      if (c && coords) c.setView([coords.lat, coords.lng], 16);
+    };
+
+    window.localiserAdmin = function(id, lat, lng) {
+      const c = window['carte_' + id];
+      if (!c) return;
+      const infoEl = document.getElementById('itineraire-admin-' + id);
+      infoEl.style.display = 'none';
+      if (!navigator.geolocation) { alert('Géolocalisation non supportée.'); return; }
+
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const userLat = pos.coords.latitude, userLng = pos.coords.longitude;
+        // Marqueur admin
+        const icon = L.divIcon({
+          className: 'marqueur-admin',
+          html: '<div style="background:#0ea5e9; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>',
+          iconSize: [18, 18], iconAnchor: [9, 9]
+        });
+        if (window['marqueurAdmin_' + id]) c.removeLayer(window['marqueurAdmin_' + id]);
+        window['marqueurAdmin_' + id] = L.marker([userLat, userLng], { icon }).addTo(c).bindPopup('Ma position');
+
+        // Itinéraire OSRM
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${lng},${lat}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            const coords = data.routes[0].geometry.coordinates.map(x => [x[1], x[0]]);
+            if (window['ligneAdmin_' + id]) c.removeLayer(window['ligneAdmin_' + id]);
+            window['ligneAdmin_' + id] = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(c);
+            c.fitBounds(window['ligneAdmin_' + id].getBounds(), { padding: [30, 30] });
+            const d = (data.routes[0].distance / 1000).toFixed(2);
+            const t = Math.round(data.routes[0].duration / 60);
+            infoEl.textContent = `🛣️ ${d} km · environ ${t} min en voiture`;
+            infoEl.style.display = 'block';
+          }
+        } catch (e) { infoEl.textContent = "Erreur d'itinéraire."; infoEl.style.display = 'block'; }
+      }, () => { infoEl.textContent = 'Localisation refusée.'; infoEl.style.display = 'block'; });
+    };
 
 </script>
 </body>
