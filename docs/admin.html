@@ -691,108 +691,203 @@
     async function exporterPDFVendeur(id) {
       const v = tousVendeurs.find(x => x.id === id);
       if (!v) return alert('Vendeur introuvable.');
-      if (!window.jspdf) return alert('La librairie PDF n\'est pas chargée. Recharge la page.');
+      if (!window.jspdf) return alert('La librairie PDF n\'est pas chargée.');
+
+      const { data: boutiques } = await window.sb.from('boutiques').select('*').eq('vendeur_id', v.id);
+      const boutique = boutiques && boutiques[0];
+      const { data: produits } = boutique ? await window.sb.from('produits').select('*').eq('boutique_id', boutique.id) : { data: [] };
+      const { data: ev } = boutique ? await window.sb.from('evenements').select('type').eq('boutique_id', boutique.id) : { data: [] };
+      const visites = (ev || []).filter(e => e.type === 'visite').length;
+      const contacts = (ev || []).filter(e => e.type === 'clic').length;
 
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('p', 'mm', 'a4');
       const largeurPage = 210;
       const marge = 15;
-      const largeurContenu = largeurPage - marge * 2;
       let y = marge;
 
-      // Titre
-      doc.setFontSize(22);
-      doc.setFont('helvetica', 'bold');
-      doc.text('Linksh@p - Fiche vendeur', largeurPage / 2, y, { align: 'center' });
-      y += 10;
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, largeurPage / 2, y, { align: 'center' });
-      y += 12;
-
-      // Identité
+      // ========== EN-TÊTE STYLE DOSSIER ==========
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, largeurPage, 22, 'F');
+      doc.setTextColor(255, 255, 255);
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
-      doc.text('Identité', marge, y); y += 8;
-      doc.setFontSize(11);
+      doc.text('DOSSIER VENDEUR', marge, 10);
+      doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Nom : ${v.nom || '-'}`, marge, y); y += 6;
-      doc.text(`Numéro WhatsApp : ${v.numero || '-'}`, marge, y); y += 6;
-      const emailAffiche = (v.email && !v.email.includes('@linkshp.com') && !v.email.includes('@vitrino.auth')) ? v.email : 'Non renseigné';
-      doc.text(`Email : ${emailAffiche}`, marge, y); y += 6;
-      doc.text(`Date d'inscription : ${new Date(v.cree_le).toLocaleString('fr-FR')}`, marge, y); y += 6;
-      doc.text(`Statut : ${v.statut || '-'}`, marge, y); y += 6;
-      doc.text(`Quota produits : ${v.limite_produits || 'Non défini'}`, marge, y); y += 10;
+      doc.text('CONFIDENTIEL - LINKSH@P', marge, 16);
+      doc.text(new Date().toLocaleString('fr-FR'), largeurPage - marge, 10, { align: 'right' });
+      doc.text('Réf : ' + v.id.slice(0, 8).toUpperCase(), largeurPage - marge, 16, { align: 'right' });
+      doc.setTextColor(0, 0, 0);
+      y = 30;
 
-      // Photos
-      const photos = [
-        { url: v.selfie_url, label: 'Selfie' },
+      // ========== BLOC IDENTITÉ ==========
+      doc.setFillColor(240, 253, 244);
+      doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(21, 128, 61);
+      doc.text('IDENTITÉ', marge + 2, y + 3);
+      doc.setTextColor(0, 0, 0);
+      y += 8;
+
+      // Photo d'identité (selfie) à gauche
+      if (v.selfie_url) {
+        try {
+          const img = await chargerImageBase64(v.selfie_url);
+          doc.addImage(img, 'JPEG', marge, y, 35, 45);
+          doc.setDrawColor(21, 128, 61);
+          doc.rect(marge, y, 35, 45);
+        } catch (e) {}
+      }
+
+      // Infos à droite de la photo
+      const xInfos = marge + 42;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text(v.nom || '-', xInfos, y + 5);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text('Numéro WhatsApp : ' + (v.numero || '-'), xInfos, y + 11);
+      const emailAff = (v.email && !v.email.includes('@linkshp.com') && !v.email.includes('@vitrino.auth')) ? v.email : 'Non renseigné';
+      doc.text('Email : ' + emailAff, xInfos, y + 16);
+      doc.text('Inscrit le : ' + new Date(v.cree_le).toLocaleString('fr-FR'), xInfos, y + 21);
+      doc.text('Statut : ' + (v.statut || '-'), xInfos, y + 26);
+      doc.text('Quota produits : ' + (v.limite_produits || 'Non défini'), xInfos, y + 31);
+      y += 52;
+
+      // ========== CARTE CAPTURÉE ==========
+      if (boutique && boutique.latitude && boutique.longitude) {
+        doc.setFillColor(224, 242, 254);
+        doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(3, 105, 161);
+        doc.text('LOCALISATION', marge + 2, y + 3);
+        doc.setTextColor(0, 0, 0);
+        y += 8;
+
+        // Générer une image statique de la carte avec Geoapify (gratuit)
+        try {
+          const mapUrl = `https://maps.geoapify.com/v1/staticmap?style=osm-carto&width=800&height=400&center=lonlat:${boutique.longitude},${boutique.latitude}&zoom=16&marker=lonlat:${boutique.longitude},${boutique.latitude};color:%2315803d;size:large&apiKey=demo`;
+          const mapImg = await chargerImageBase64(mapUrl);
+          doc.addImage(mapImg, 'JPEG', marge, y, largeurPage - marge * 2, 80);
+          doc.setDrawColor(3, 105, 161);
+          doc.rect(marge, y, largeurPage - marge * 2, 80);
+        } catch (e) {
+          doc.setFontSize(10);
+          doc.text('Carte indisponible.', marge, y + 10);
+        }
+        y += 85;
+
+        // Coordonnées + lien
+        doc.setFontSize(9);
+        doc.text(`Latitude : ${boutique.latitude.toFixed(6)}`, marge, y);
+        doc.text(`Longitude : ${boutique.longitude.toFixed(6)}`, marge + 60, y);
+        y += 5;
+        doc.setTextColor(3, 105, 161);
+        doc.text(`Google Maps : https://www.google.com/maps?q=${boutique.latitude},${boutique.longitude}`, marge, y);
+        doc.setTextColor(0, 0, 0);
+        y += 10;
+      }
+
+      // ========== BOUTIQUE ==========
+      if (boutique) {
+        doc.setFillColor(240, 253, 244);
+        doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(21, 128, 61);
+        doc.text('BOUTIQUE', marge + 2, y + 3);
+        doc.setTextColor(0, 0, 0);
+        y += 8;
+
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Nom : ' + (boutique.nom || '-'), marge, y); y += 5;
+        doc.text('Slug : ' + (boutique.slug || '-'), marge, y); y += 5;
+        doc.text('Catégorie : ' + (boutique.categorie || '-'), marge, y); y += 5;
+        if (boutique.description) {
+          const desc = doc.splitTextToSize('Description : ' + boutique.description, largeurPage - marge * 2);
+          doc.text(desc, marge, y); y += desc.length * 5;
+        }
+        doc.text('Validée : ' + (boutique.valide ? 'Oui' : 'Non'), marge, y); y += 5;
+        y += 5;
+      }
+
+      // ========== PHOTOS (CIP + DEVANTURE) ==========
+      const autresPhotos = [
         { url: v.cni_url, label: 'CIP' },
         { url: boutique?.photo_url, label: 'Devanture' }
       ].filter(p => p.url);
 
-      if (photos.length > 0) {
-        doc.setFontSize(16);
+      if (autresPhotos.length > 0) {
+        doc.setFillColor(240, 253, 244);
+        doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
+        doc.setFontSize(11);
         doc.setFont('helvetica', 'bold');
-        doc.text('Photos de vérification', marge, y); y += 8;
-        const largeurPhoto = (largeurContenu - 10) / Math.max(photos.length, 1);
+        doc.setTextColor(21, 128, 61);
+        doc.text('PHOTOS', marge + 2, y + 3);
+        doc.setTextColor(0, 0, 0);
+        y += 8;
+        const w = 55;
         let x = marge;
-        for (const p of photos) {
+        for (const p of autresPhotos) {
           try {
             const img = await chargerImageBase64(p.url);
-            doc.addImage(img, 'JPEG', x, y, largeurPhoto - 2, 40);
-            doc.setFontSize(9);
-            doc.text(p.label, x + (largeurPhoto / 2), y + 45, { align: 'center' });
+            doc.addImage(img, 'JPEG', x, y, w, 45);
+            doc.setDrawColor(21, 128, 61);
+            doc.rect(x, y, w, 45);
+            doc.setFontSize(8);
+            doc.text(p.label, x + w / 2, y + 50, { align: 'center' });
           } catch (e) {}
-          x += largeurPhoto;
+          x += w + 5;
         }
-        y += 55;
+        y += 58;
       }
 
-      // Boutique
-      const { data: boutiques } = await window.sb.from('boutiques').select('*').eq('vendeur_id', v.id);
-      const boutique = boutiques && boutiques[0];
-      if (boutique) {
-        doc.setFontSize(16);
-        doc.setFont('helvetica', 'bold');
-        doc.text('Boutique', marge, y); y += 8;
-        doc.setFontSize(11);
-        doc.setFont('helvetica', 'normal');
-        doc.text(`Nom : ${boutique.nom || '-'}`, marge, y); y += 6;
-        doc.text(`Slug : ${boutique.slug || '-'}`, marge, y); y += 6;
-        doc.text(`Catégorie : ${boutique.categorie || '-'}`, marge, y); y += 6;
-        doc.text(`Description : ${(boutique.description || '-').slice(0, 100)}`, marge, y); y += 6;
-        doc.text(`Localisation : ${boutique.latitude || '-'}, ${boutique.longitude || '-'}`, marge, y); y += 10;
+      if (y > 240) { doc.addPage(); y = marge; }
 
-        // Statistiques
-        const { data: ev } = await window.sb.from('evenements').select('type').eq('boutique_id', boutique.id);
-        const visites = (ev || []).filter(e => e.type === 'visite').length;
-        const contacts = (ev || []).filter(e => e.type === 'clic').length;
-        doc.setFontSize(16);
-        doc.setFont('helvetica', 'bold');
-        doc.text('Statistiques', marge, y); y += 8;
-        doc.setFontSize(11);
-        doc.setFont('helvetica', 'normal');
-        doc.text(`Visites : ${visites}`, marge, y); y += 6;
-        doc.text(`Contacts WhatsApp : ${contacts}`, marge, y); y += 10;
+      // ========== STATISTIQUES ==========
+      doc.setFillColor(240, 253, 244);
+      doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(21, 128, 61);
+      doc.text('STATISTIQUES', marge + 2, y + 3);
+      doc.setTextColor(0, 0, 0);
+      y += 8;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Visites : ' + visites, marge, y); y += 5;
+      doc.text('Contacts WhatsApp : ' + contacts, marge, y); y += 10;
 
-        // Produits
-        const { data: produits } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id);
-        if (produits && produits.length > 0) {
-          doc.setFontSize(16);
-          doc.setFont('helvetica', 'bold');
-          doc.text(`Produits (${produits.length})`, marge, y); y += 8;
-          doc.setFontSize(11);
-          doc.setFont('helvetica', 'normal');
-          for (const p of produits) {
-            doc.text(`- ${p.nom} : ${p.prix} F ${p.suspendu ? '(SUSPENDU)' : ''}`, marge, y);
-            y += 6;
-            if (y > 270) { doc.addPage(); y = marge; }
-          }
+      // ========== PRODUITS ==========
+      if (produits && produits.length > 0) {
+        if (y > 240) { doc.addPage(); y = marge; }
+        doc.setFillColor(240, 253, 244);
+        doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(21, 128, 61);
+        doc.text('PRODUITS (' + produits.length + ')', marge + 2, y + 3);
+        doc.setTextColor(0, 0, 0);
+        y += 8;
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        for (const p of produits) {
+          doc.text(`• ${p.nom} - ${p.prix} F${p.suspendu ? ' [SUSPENDU]' : ''}`, marge, y);
+          y += 5;
+          if (y > 275) { doc.addPage(); y = marge; }
         }
       }
 
-      doc.save(`fiche-vendeur-${v.nom.replace(/\s+/g, '-')}.pdf`);
+      // ========== PIED DE PAGE ==========
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Document généré par Linksh@p - Usage interne uniquement', largeurPage / 2, 290, { align: 'center' });
+
+      doc.save(`dossier-vendeur-${(v.nom || 'vendeur').replace(/\s+/g, '-')}.pdf`);
     }
     window.exporterPDFVendeur = exporterPDFVendeur;
 
