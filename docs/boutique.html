@@ -44,7 +44,7 @@
     </section>
 
     <div class="actions-extra">
-      <a id="btn-whatsapp" href="#" target="_blank" class="btn-extra whatsapp">💬 WhatsApp</a>
+      <a id="btn-whatsapp" href="javascript:void(0)" onclick="ouvrirWhatsApp('${(boutique.whatsapp || '').replace(/\D/g,'')}', 'Bonjour')" class="btn-extra whatsapp">💬 WhatsApp</a>
       <a id="btn-appel" href="#" class="btn-extra appel">📞 Appeler</a>
       <button class="btn-extra" onclick="copierLien()">📋 Copier le lien</button>
       <button class="btn-extra" onclick="partagerBoutique()">📤 Partager</button>
@@ -157,7 +157,7 @@
             ${p.description ? `<p class="produit-desc">${p.description}</p>` : ''}
             <div class="produit-prix">${p.prix} F</div>
             <div class="action-group">
-              <a href="https://wa.me/229${(boutique.whatsapp || '').replace(/\D/g,'')}?text=${encodeURIComponent('Bonjour, je veux : ' + p.nom)}" target="_blank" class="btn-action btn-whatsapp" onclick="enregistrerClic('${p.id}')">Commander ou négocier</a>
+              <a href="javascript:void(0)" onclick="ouvrirWhatsApp('${(boutique.whatsapp || '').replace(/\D/g,'')}', 'Bonjour, je veux : ' + '${p.nom}')" class="btn-action btn-whatsapp" onclick="enregistrerClic('${p.id}')">Commander ou négocier</a>
               ${p.video_url ? `<a href="${p.video_url}" target="_blank" class="btn-action btn-video">Voir la vidéo</a>` : ''}
             </div>
           </div>
@@ -236,6 +236,20 @@
           details: produitId
         });
       } catch (e) {}
+    };
+
+
+    window.ouvrirWhatsApp = function(numero, message) {
+      const num = (numero || '').replace(/\D/g, '');
+      if (!num) return alert('Numéro invalide.');
+      const msg = encodeURIComponent(message || 'Bonjour');
+      const whatsappUrl = 'whatsapp://send?phone=229' + num + '&text=' + msg;
+      const waUrl = 'https://wa.me/229' + num + '?text=' + msg;
+      const start = Date.now();
+      window.location.href = whatsappUrl;
+      setTimeout(() => {
+        if (Date.now() - start < 2000) window.open(waUrl, '_blank');
+      }, 1500);
     };
 
 </script>

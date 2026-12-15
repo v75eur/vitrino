@@ -69,7 +69,7 @@
 
     <!-- ACTIONS EXTRA -->
     <div class="actions-extra">
-      <a href="https://wa.me/22997000000?text=Bonjour%20Chez%20Awa" target="_blank" class="btn-extra whatsapp">💬 WhatsApp</a>
+      <a href="javascript:void(0)" onclick="ouvrirWhatsApp('97000000?text=Bonjour%20Chez%20Awa', 'Bonjour')">💬 WhatsApp</a>
       <a href="tel:+22997000000" class="btn-extra appel">📞 Appeler</a>
       <button class="btn-extra" onclick="copierLien()">📋 Copier le lien</button>
       <button class="btn-extra" onclick="partagerBoutique()">📤 Partager</button>
@@ -86,7 +86,7 @@
         <p class="produit-desc">Sac à main élégant en cuir véritable.</p>
         <div class="produit-prix">15 000 F</div>
         <div class="action-group">
-          <a href="https://wa.me/22997000000?text=Bonjour,%20je%20veux%20le%20sac" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
+          <a href="javascript:void(0)" onclick="ouvrirWhatsApp('97000000?text=Bonjour,%20je%20veux%20le%20sac', 'Bonjour')">Commander ou négocier</a>
           <a href="#" class="btn-action btn-video" onclick="alert('Vidéo'); return false;">Voir la vidéo</a>
         </div>
       </div>
@@ -98,7 +98,7 @@
         <p class="produit-desc">Baskets tendance et confortables.</p>
         <div class="produit-prix">8 500 F</div>
         <div class="action-group">
-          <a href="https://wa.me/22997000000?text=Bonjour,%20je%20veux%20les%20baskets" target="_blank" class="btn-action btn-whatsapp">Commander ou négocier</a>
+          <a href="javascript:void(0)" onclick="ouvrirWhatsApp('97000000?text=Bonjour,%20je%20veux%20les%20baskets', 'Bonjour')">Commander ou négocier</a>
           <a href="#" class="btn-action btn-video" onclick="alert('Vidéo'); return false;">Voir la vidéo</a>
         </div>
       </div>
@@ -146,7 +146,7 @@
   <div class="infos-vendeur">
     <h3>Contacter le vendeur</h3>
     <p>Une question ? Contacte directement Awa sur WhatsApp ou par téléphone.</p>
-    <a href="https://wa.me/22997000000" target="_blank" class="numero">+229 97 00 00 00</a>
+    <a href="javascript:void(0)" onclick="ouvrirWhatsApp('97000000', 'Bonjour')">+229 97 00 00 00</a>
   </div>
 
   <footer><p>&copy; Linksh@p</p></footer>
@@ -323,6 +323,20 @@
     })();
 
 
-    </script>
+    
+    window.ouvrirWhatsApp = function(numero, message) {
+      const num = (numero || '').replace(/\D/g, '');
+      if (!num) return alert('Numéro invalide.');
+      const msg = encodeURIComponent(message || 'Bonjour');
+      const whatsappUrl = 'whatsapp://send?phone=229' + num + '&text=' + msg;
+      const waUrl = 'https://wa.me/229' + num + '?text=' + msg;
+      const start = Date.now();
+      window.location.href = whatsappUrl;
+      setTimeout(() => {
+        if (Date.now() - start < 2000) window.open(waUrl, '_blank');
+      }, 1500);
+    };
+
+</script>
 </body>
 </html>
