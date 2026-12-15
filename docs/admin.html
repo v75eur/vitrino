@@ -171,19 +171,37 @@
     let tousVendeurs = [], filtreActif = 'tous', rechercheActive = '';
 
     async function deverrouiller() {
-      const mdp = document.getElementById('admin-mdp').value;
       const erreurEl = document.getElementById('erreur-lock');
-      erreurEl.style.display = 'none';
-      if (!mdp) { erreurEl.textContent = "Entre le mot de passe."; erreurEl.style.display = 'block'; return; }
-      const { data, error } = await window.sb.rpc('verifier_admin', { mdp });
-      if (error) { erreurEl.textContent = "Erreur : " + error.message; erreurEl.style.display = 'block'; return; }
-      if (data === true) {
-        document.getElementById('lock-screen').style.display = 'none';
-        document.getElementById('admin-content').classList.add('visible');
-        chargerTout();
-      } else {
-        erreurEl.textContent = "Mot de passe incorrect.";
-        erreurEl.style.display = 'block';
+      erreurEl.style.display = 'block';
+      erreurEl.style.background = '#fef3c7';
+      erreurEl.style.color = '#92400e';
+      erreurEl.textContent = "⏳ Vérification en cours...";
+
+      try {
+        if (!window.sb) {
+          erreurEl.textContent = "❌ ERREUR : window.sb n'est pas défini. Les scripts Supabase ne sont pas chargés.";
+          return;
+        }
+        const mdp = document.getElementById('admin-mdp').value;
+        if (!mdp) { erreurEl.textContent = "❌ Entre le mot de passe."; return; }
+
+        const { data, error } = await window.sb.rpc('verifier_admin', { mdp });
+        if (error) { erreurEl.textContent = "❌ Erreur RPC : " + error.message; return; }
+
+        if (data === true) {
+          erreurEl.style.background = '#dcfce7';
+          erreurEl.style.color = '#15803d';
+          erreurEl.textContent = "✅ Mot de passe correct, chargement...";
+          document.getElementById('lock-screen').style.display = 'none';
+          document.getElementById('admin-content').classList.add('visible');
+          chargerTout();
+        } else {
+          erreurEl.style.background = '#fee2e2';
+          erreurEl.style.color = '#dc2626';
+          erreurEl.textContent = "❌ Mot de passe incorrect (réponse : " + JSON.stringify(data) + ")";
+        }
+      } catch (e) {
+        erreurEl.textContent = "❌ Exception : " + e.message;
       }
     }
     window.deverrouiller = deverrouiller;
