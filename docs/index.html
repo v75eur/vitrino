@@ -32,9 +32,12 @@
       <h1>Ta boutique en ligne,<br><span>sans complication.</span></h1>
       <p>Crée ta vitrine en quelques minutes. Reçois tes commandes sur WhatsApp. Gratuit et libre pour tous.</p>
       <div class="actions">
-        <a href="inscription.html" class="btn btn-principal">Créer ma boutique</a>
-        <a href="exemple.html" class="btn btn-secondaire">Voir un exemple</a>
+        <a href="#" id="btn-creer" class="btn btn-principal" style="opacity:0.4; pointer-events:none;">🔒 Créer ma boutique</a>
+        <a href="#" id="btn-exemple" class="btn btn-secondaire" style="opacity:0.4; pointer-events:none;">🔒 Voir un exemple</a>
       </div>
+      <p id="msg-lecture" style="font-size:13px; color:#dc2626; text-align:center; margin-top:12px; font-weight:600;">
+        ⚠️ Lis les règles ci-dessous et coche la case pour débloquer les boutons.
+      </p>
     </section>
 
     <section style="max-width: 720px; margin: 0 auto 30px; padding: 0 20px;">
@@ -57,8 +60,14 @@
           <li><strong style="color: #15803d;">🤝 Rencontres dans un lieu public ou à la boutique</strong></li>
           <li><strong style="color: #15803d;">🌍 Un service libre et gratuit pour développer la communauté</strong></li>
         </ul>
-        <div style="text-align: center;">
-          <a href="regles.html" class="btn btn-secondaire" style="display: inline-block;">📖 Lire toutes les règles en détail</a>
+        <div style="text-align: center; margin-top: 20px;">
+          <a href="regles.html" class="btn btn-secondaire" style="display: inline-block; margin-bottom: 16px;">📖 Lire toutes les règles en détail</a>
+        </div>
+        <div style="background: #f0fdf4; border: 2px solid #15803d; border-radius: 12px; padding: 16px; margin-top: 12px;">
+          <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: #0f172a;">
+            <input type="checkbox" id="accepte-regles" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;">
+            <span>J'ai lu et j'accepte toutes les règles de Linksh@p. Je comprends que je suis seul responsable de ce que je publie.</span>
+          </label>
         </div>
       </div>
     </section>
@@ -92,6 +101,46 @@
         }
       } catch (e) {}
     })();
+
+
+    // ============ DÉBLOCAGE DES BOUTONS APRÈS ACCEPTATION ============
+    document.getElementById('accepte-regles').addEventListener('change', function() {
+      const btnCreer = document.getElementById('btn-creer');
+      const btnExemple = document.getElementById('btn-exemple');
+      const msg = document.getElementById('msg-lecture');
+      if (this.checked) {
+        btnCreer.href = 'inscription.html';
+        btnCreer.style.opacity = '1';
+        btnCreer.style.pointerEvents = 'auto';
+        btnCreer.textContent = 'Créer ma boutique';
+        btnExemple.href = 'exemple.html';
+        btnExemple.style.opacity = '1';
+        btnExemple.style.pointerEvents = 'auto';
+        btnExemple.textContent = 'Voir un exemple';
+        msg.textContent = '✅ Règles acceptées. Tu peux continuer.';
+        msg.style.color = '#15803d';
+        // Mémoriser l'acceptation pour la session
+        sessionStorage.setItem('regles_acceptees', '1');
+      } else {
+        btnCreer.href = '#';
+        btnCreer.style.opacity = '0.4';
+        btnCreer.style.pointerEvents = 'none';
+        btnCreer.textContent = '🔒 Créer ma boutique';
+        btnExemple.href = '#';
+        btnExemple.style.opacity = '0.4';
+        btnExemple.style.pointerEvents = 'none';
+        btnExemple.textContent = '🔒 Voir un exemple';
+        msg.textContent = '⚠️ Lis les règles ci-dessous et coche la case pour débloquer les boutons.';
+        msg.style.color = '#dc2626';
+        sessionStorage.removeItem('regles_acceptees');
+      }
+    });
+
+    // Si les règles ont déjà été acceptées dans cette session, on débloque
+    if (sessionStorage.getItem('regles_acceptees') === '1') {
+      const cb = document.getElementById('accepte-regles');
+      if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change')); }
+    }
 
 </script>
 </body>

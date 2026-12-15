@@ -306,6 +306,14 @@
     }
     window.apercuImage = apercuImage;
 
+
+    // ============ VÉRIFIER L'ACCEPTATION DES RÈGLES ============
+    if (!sessionStorage.getItem('regles_acceptees')) {
+      // Si l'utilisateur arrive directement sur inscription.html sans avoir accepté les règles
+      alert("⚠️ Tu dois d'abord lire et accepter les règles sur la page d'accueil.");
+      window.location.href = 'index.html#regles';
+    }
+
 </script>
 </body>
 </html>
