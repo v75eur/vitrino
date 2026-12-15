@@ -378,13 +378,39 @@
       const c = window['carte_' + id];
       if (!c) return;
       const infoEl = document.getElementById('itineraire-admin-' + id);
-      infoEl.style.display = 'none';
-      if (!navigator.geolocation) { alert('Géolocalisation non supportée.'); return; }
+      infoEl.style.display = 'block';
+      infoEl.textContent = "🔍 Recherche de ta position...";
+      infoEl.style.background = '#fef3c7';
+      infoEl.style.color = '#92400e';
+
+      if (!navigator.geolocation) {
+        infoEl.textContent = "❌ Géolocalisation non supportée par ton navigateur.";
+        infoEl.style.background = '#fee2e2';
+        infoEl.style.color = '#dc2626';
+        return;
+      }
+
+      // Vérifier d'abord l'état de la permission (si l'API est disponible)
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(perm => {
+          if (perm.state === 'denied') {
+            infoEl.textContent = "❌ Localisation refusée. Autorise la localisation dans les paramètres de ton navigateur (cadenas 🔒 à côté de l'URL → Localisation → Autoriser).";
+            infoEl.style.background = '#fee2e2';
+            infoEl.style.color = '#dc2626';
+          }
+        }).catch(() => {});
+      }
+
       navigator.geolocation.getCurrentPosition(async (pos) => {
+        infoEl.textContent = "✅ Position trouvée. Calcul de l'itinéraire...";
+        infoEl.style.background = '#f0fdf4';
+        infoEl.style.color = '#15803d';
+
         const userLat = pos.coords.latitude, userLng = pos.coords.longitude;
         const icon = L.divIcon({ className: 'marqueur-admin', html: '<div style="background:#0ea5e9; width:18px; height:18px; border-radius:50%; border:3px solid white;"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
         if (window['marqueurAdmin_' + id]) c.removeLayer(window['marqueurAdmin_' + id]);
         window['marqueurAdmin_' + id] = L.marker([userLat, userLng], { icon }).addTo(c).bindPopup('Ma position');
+
         try {
           const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${lng},${lat}?overview=full&geometries=geojson`);
           const data = await res.json();
@@ -395,11 +421,26 @@
             c.fitBounds(window['ligneAdmin_' + id].getBounds(), { padding: [30, 30] });
             const d = (data.routes[0].distance / 1000).toFixed(2);
             const t = Math.round(data.routes[0].duration / 60);
-            infoEl.textContent = `🛣️ ${d} km · environ ${t} min`;
-            infoEl.style.display = 'block';
+            infoEl.textContent = `🛣️ ${d} km · environ ${t} min en voiture`;
+          } else {
+            infoEl.textContent = "❌ Itinéraire indisponible.";
+            infoEl.style.background = '#fee2e2';
+            infoEl.style.color = '#dc2626';
           }
-        } catch (e) { infoEl.textContent = "Erreur d'itinéraire."; infoEl.style.display = 'block'; }
-      }, () => { infoEl.textContent = 'Localisation refusée.'; infoEl.style.display = 'block'; });
+        } catch (e) {
+          infoEl.textContent = "❌ Erreur de calcul d'itinéraire : " + e.message;
+          infoEl.style.background = '#fee2e2';
+          infoEl.style.color = '#dc2626';
+        }
+      }, (err) => {
+        let msg = "❌ Erreur de localisation.";
+        if (err.code === 1) msg = "❌ Localisation refusée. Autorise la localisation dans ton navigateur (cadenas 🔒 → Localisation → Autoriser).";
+        else if (err.code === 2) msg = "❌ Position indisponible. Vérifie que le GPS est activé sur ton téléphone.";
+        else if (err.code === 3) msg = "❌ Délai dépassé. Réessaie.";
+        infoEl.textContent = msg;
+        infoEl.style.background = '#fee2e2';
+        infoEl.style.color = '#dc2626';
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
     };
 
     function ouvrirPhoto(src) {
