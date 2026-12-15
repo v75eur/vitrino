@@ -25,10 +25,13 @@
     <section class="hero">
       <h1>Ta boutique en ligne,<br><span>sans complication.</span></h1>
       <p>Crée ta vitrine en quelques minutes. Reçois tes commandes sur WhatsApp. Gratuit et libre pour tous.</p>
-      <div class="actions">
+      <div class="actions" id="actions-hero" style="opacity:0; pointer-events:none; transition: opacity 0.4s ease;">
         <a href="inscription.html" id="btn-creer" class="btn btn-principal">Créer ma boutique</a>
         <a href="exemple.html" class="btn btn-secondaire">Voir un exemple</a>
       </div>
+      <p id="msg-case" style="font-size:14px; color:#64748b; text-align:center; margin-top:12px; font-style:italic;">
+        👇 Coche la case en bas des règles pour afficher les boutons.
+      </p>
     </section>
 
     <section style="max-width: 720px; margin: 0 auto 30px; padding: 0 20px;">
@@ -113,20 +116,32 @@
       }
     })();
 
-    // ---- CASE A COCHER : si non cochée, on rappelle à l'utilisateur de la cocher ----
-    document.getElementById('btn-creer').addEventListener('click', function(e) {
-      const coche = document.getElementById('accepte-regles').checked;
-      if (!coche) {
-        e.preventDefault();
-        alert("Veuillez cocher la case en bas des règles pour accepter avant de créer votre boutique.");
-        document.getElementById('accepte-regles').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        // Faire clignoter la case une fois
-        const label = document.getElementById('accepte-regles').parentElement;
-        label.style.background = '#fef3c7';
-        label.style.transition = 'background 0.3s';
-        setTimeout(() => { label.style.background = ''; }, 1500);
+    // ---- CASE A COCHER : affiche/masque les boutons ----
+    const accepteRegles = document.getElementById('accepte-regles');
+    const actionsHero = document.getElementById('actions-hero');
+    const msgCase = document.getElementById('msg-case');
+
+    function majBoutons() {
+      if (accepteRegles.checked) {
+        actionsHero.style.opacity = '1';
+        actionsHero.style.pointerEvents = 'auto';
+        msgCase.style.display = 'none';
+        sessionStorage.setItem('regles_acceptees', '1');
+      } else {
+        actionsHero.style.opacity = '0';
+        actionsHero.style.pointerEvents = 'none';
+        msgCase.style.display = 'block';
+        sessionStorage.removeItem('regles_acceptees');
       }
-    });
+    }
+
+    accepteRegles.addEventListener('change', majBoutons);
+
+    // Si déjà accepté dans cette session
+    if (sessionStorage.getItem('regles_acceptees') === '1') {
+      accepteRegles.checked = true;
+    }
+    majBoutons();
   </script>
 </body>
 </html>
