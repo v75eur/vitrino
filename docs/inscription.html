@@ -399,6 +399,9 @@
 
     // ---- JAUGE ----
     function majJauge() {
+      const selfieEl = document.getElementById('file-selfie');
+      const selfieOk = selfieEl && (selfieEl.files && selfieEl.files[0] || selfieEl.value);
+
       const champs = [
         document.getElementById('prenom').value.trim(),
         document.getElementById('nom').value.trim(),
@@ -409,7 +412,7 @@
         document.getElementById('categorie').value,
         document.getElementById('file-boutique').files[0],
         document.getElementById('latitude').value,
-        document.getElementById('file-selfie').files[0],
+        selfieOk,
         document.getElementById('file-cni').files[0],
         document.getElementById('accepte-conditions').checked
       ];
@@ -468,7 +471,9 @@
       if (!document.getElementById('file-boutique').files[0]) return err("Photo de devanture requise.");
       if (!document.getElementById('latitude').value) return err("Clique sur la carte pour placer ta boutique.");
       if (document.getElementById('gps-utilise').value !== 'oui') return err("Pour des raisons de sécurité, tu dois utiliser ta position GPS réelle (bouton '📍 Utiliser ma position actuelle'). La position manuelle sur la carte n'est pas acceptée.");
-      if (!document.getElementById('file-selfie').files[0]) return err("Selfie requis.");
+      const selfieFile = document.getElementById('file-selfie').files ? document.getElementById('file-selfie').files[0] : null;
+      const selfieVal = selfieFile || document.getElementById('file-selfie').value;
+      if (!selfieVal) return err("Selfie requis.");
       if (!document.getElementById('file-cni').files[0]) return err("Photo CIP requise.");
       if (!document.getElementById('accepte-conditions').checked) return err("Tu dois accepter les règles.");
 
@@ -491,7 +496,10 @@
         await window.sb.auth.getSession();
 
         btn.textContent = "Upload selfie...";
-        const selfieUrl = await window.uploaderImage(document.getElementById('file-selfie').files[0], `${userId}/selfie.jpg`, 'selfies');
+        const selfieEl = document.getElementById('file-selfie');
+        const selfieFichier = (selfieEl.files && selfieEl.files[0]) || null;
+        if (!selfieFichier) throw new Error("Selfie : fichier manquant. Reprends ton selfie.");
+        const selfieUrl = await window.uploaderImage(selfieFichier, `${userId}/selfie.jpg`, 'selfies');
 
         btn.textContent = "Upload CIP...";
         const cniFile = document.getElementById('file-cni').files[0];
