@@ -310,7 +310,7 @@
               <div class="info-item"><b>Nom</b>${v.nom}</div>
               <div class="info-item"><b>Numéro</b>${v.numero}</div>
               <div class="info-item"><b>Email</b>${v.email || (v.email_auth ? 'Non renseigné' : 'Non renseigné')}</div>
-              <div class="info-item"><b>Inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
+              <div class="info-item" style="background:#fef3c7; padding:6px 8px; border-radius:6px;"><b>📅 Inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
               <div class="info-item"><b>Quota produits</b>${v.limite_produits || 'Non défini'}</div>
             </div>
@@ -758,7 +758,7 @@
         // Sous-titre : date + référence
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
-        doc.text('Généré le ' + new Date().toLocaleString('fr-FR') + ' · Réf : ' + v.id.slice(0, 8).toUpperCase(), largeurPage / 2, 24, { align: 'center' });
+        doc.text('Inscrit le ' + new Date(v.cree_le).toLocaleString('fr-FR') + ' · Généré le ' + new Date().toLocaleString('fr-FR') + ' · Réf : ' + v.id.slice(0, 8).toUpperCase(), largeurPage / 2, 24, { align: 'center' });
 
         doc.setTextColor(0, 0, 0);
         y = 36;
