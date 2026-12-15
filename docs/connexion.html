@@ -7,6 +7,22 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
+<style>
+  .form-container { max-width: 460px; margin: 0 auto; padding: 100px 24px 60px; }
+  .form-header { text-align: center; margin-bottom: 32px; }
+  .form-header h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+  .form-header p { color: var(--texte-clair); font-size: 16px; }
+  .form-card { background: white; border: 1px solid var(--bordure); border-radius: var(--radius); padding: 32px; box-shadow: var(--ombre); }
+  .champ { margin-bottom: 20px; }
+  .champ label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .champ input { width: 100%; padding: 14px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; font-family: inherit; background: var(--fond-alt); transition: all 0.2s; }
+  .champ input:focus { outline: none; border-color: var(--primaire); background: white; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1); }
+  .btn-submit { width: 100%; margin-top: 8px; }
+  .lien-bas { text-align: center; margin-top: 24px; font-size: 15px; color: var(--texte-clair); }
+  .lien-bas a { color: var(--primaire); font-weight: 600; text-decoration: none; }
+  .erreur { color: #dc2626; font-size: 14px; margin-bottom: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; display: none; }
+  .info-maj { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 13px; color: #92400e; display: none; }
+</style>
 </head>
 <body>
   <header>
@@ -14,50 +30,147 @@
       <img src="img/logo.svg" alt="Logo Linksh@p">
       <span class="logo-texte">Linksh@p</span>
     </a>
-    <a href="index.html" class="lien-connexion">← Retour</a>
+    <a href="inscription.html" class="lien-connexion">S'inscrire</a>
   </header>
 
   <div class="form-container">
-    <div class="conseil-securite-clignotant">
-      ⚠️ <strong>SÉCURITÉ :</strong> Privilégiez toujours un <strong>lieu public</strong> ou la <strong>boutique</strong> pour toute rencontre. C'est le vendeur qui se déplace. Négociez pour qu'il vous porte le produit et assurez-vous tous les deux des frais du transport. <strong>Ne vous rendez jamais dans un lieu privé ou isolé.</strong>
+    <div class="form-header">
+      <h1>Content de te revoir</h1>
+      <p>Accède à ta boutique.</p>
     </div>
-    <div class="form-header"><h1>Content de te revoir</h1><p>Accède à ta boutique.</p></div>
-    <div class="form-card">
+
+    <div class="form-card" id="etape-connexion">
       <form id="form-connexion">
         <div class="champ"><label>Adresse email</label><input type="email" id="email" placeholder="exemple@gmail.com" required></div>
-        <div class="champ"><label>Mot de passe</label><input type="password" id="mdp" required></div>
+        <div class="champ"><label>Mot de passe</label><input type="password" id="mdp" placeholder="Ton mot de passe" required></div>
         <div id="erreur" class="erreur"></div>
-        <button type="submit" class="btn btn-principal" style="width:100%;">Se connecter</button>
+        <button type="submit" class="btn btn-principal btn-submit" id="btn-submit">Se connecter</button>
       </form>
-      <div style="text-align:center; margin-top:18px; font-size:14px; color:var(--texte-clair);">
-        Pas de compte ? <a href="inscription.html" style="color:var(--primaire); font-weight:700; text-decoration:none;">Créer ma boutique</a>
+      <div class="lien-bas">
+        Pas de compte ? <a href="inscription.html">Créer ma boutique</a>
       </div>
+    </div>
+
+    <!-- ÉCRAN DE MISE À JOUR DU PROFIL -->
+    <div class="form-card" id="etape-maj" style="display:none;">
+      <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Mise à jour de ton profil</h2>
+      <div class="info-maj" id="info-maj" style="display:block;">
+        ⚠️ Nous avons besoin de quelques informations pour mettre à jour ton profil.
+      </div>
+      <form id="form-maj">
+        <div class="champ">
+          <label>Adresse email *</label>
+          <input type="email" id="maj-email" placeholder="exemple@gmail.com" required>
+          <span style="display:block; font-size:12px; color:var(--texte-clair); margin-top:4px;">Doit être une adresse @gmail.com, @yahoo.com ou @outlook.com</span>
+        </div>
+        <div class="champ">
+          <label>Numéro WhatsApp *</label>
+          <input type="tel" id="maj-numero" placeholder="01 97 00 00 00" required>
+        </div>
+        <div id="erreur-maj" class="erreur"></div>
+        <button type="submit" class="btn btn-principal btn-submit" id="btn-maj">Mettre à jour mon profil</button>
+      </form>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js"></script>
-<script src="js/supabase.js"></script>
-<script src="js/app.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
   <script>
+    let userId = null;
+
+    function afficherErreur(msg) {
+      const el = document.getElementById('erreur');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
     document.getElementById('form-connexion').addEventListener('submit', async e => {
       e.preventDefault();
       const el = document.getElementById('erreur');
       el.style.display = 'none';
-      const btn = e.target.querySelector('button[type=submit]');
+      const btn = document.getElementById('btn-submit');
       btn.disabled = true; btn.textContent = "Connexion...";
+
       try {
-        const numero = document.getElementById('numero').value.replace(/\D/g, '');
         const email = document.getElementById('email').value.trim().toLowerCase();
         const mdp = document.getElementById('mdp').value;
-        const { error } = await window.sb.auth.signInWithPassword({ email, password: mdp });
-        if (error) throw new Error(error.message);
-        if (!location.pathname.endsWith('tableau.html')) window.location.href = 'tableau.html';
+
+        const { data: authData, error: authErr } = await window.sb.auth.signInWithPassword({ email, password: mdp });
+        if (authErr) throw new Error("Email ou mot de passe incorrect.");
+        userId = authData.user.id;
+
+        // Vérifier le profil du vendeur
+        const { data: vendeur, error: vErr } = await window.sb.from('vendeurs').select('*').eq('id', userId).maybeSingle();
+        if (vErr) throw new Error("Erreur chargement profil : " + vErr.message);
+        if (!vendeur) {
+          afficherErreur("Aucun profil vendeur trouvé. Refais ton inscription.");
+          btn.disabled = false; btn.textContent = "Se connecter";
+          return;
+        }
+
+        // Vérifier les champs obligatoires manquants ou obsolètes
+        const emailAncienFormat = !vendeur.email || /^\d+@linkshp\./.test(vendeur.email) || !vendeur.email.includes('@gmail') && !vendeur.email.includes('@yahoo') && !vendeur.email.includes('@outlook');
+        const numeroManquant = !vendeur.numero || vendeur.numero.length < 10;
+        const doitMettreAJour = emailAncienFormat || numeroManquant;
+
+        if (doitMettreAJour) {
+          // Afficher l'écran de mise à jour
+          document.getElementById('etape-connexion').style.display = 'none';
+          document.getElementById('etape-maj').style.display = 'block';
+          document.getElementById('maj-email').value = emailAncienFormat ? '' : vendeur.email;
+          document.getElementById('maj-numero').value = vendeur.numero || '';
+          return;
+        }
+
+        // Sinon, redirection vers le tableau de bord
+        window.location.href = 'tableau.html';
+
       } catch (err) {
-        el.textContent = "Numéro ou mot de passe incorrect.";
-        el.style.display = 'block';
-        btn.disabled = false; btn.textContent = "Se connecter";
+        afficherErreur(err.message);
       }
+      btn.disabled = false; btn.textContent = "Se connecter";
+    });
+
+    document.getElementById('form-maj').addEventListener('submit', async e => {
+      e.preventDefault();
+      const el = document.getElementById('erreur-maj');
+      el.style.display = 'none';
+      const btn = document.getElementById('btn-maj');
+      btn.disabled = true; btn.textContent = "Mise à jour...";
+
+      try {
+        const email = document.getElementById('maj-email').value.trim().toLowerCase();
+        const numero = document.getElementById('maj-numero').value.replace(/\D/g, '');
+
+        // Validations
+        if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) throw new Error("Adresse email invalide.");
+        if (!email.endsWith('@gmail.com') && !email.endsWith('@yahoo.com') && !email.endsWith('@outlook.com')) throw new Error("Utilise @gmail.com, @yahoo.com ou @outlook.com.");
+        if (numero.length !== 10 || !numero.startsWith('01')) throw new Error("Numéro invalide (10 chiffres commençant par 01).");
+
+        // Mettre à jour Supabase Auth (email) si changé
+        const { data: userData } = await window.sb.auth.getUser();
+        if (userData.user.email !== email) {
+          const { error: authUpErr } = await window.sb.auth.updateUser({ email });
+          if (authUpErr) throw new Error("Erreur changement email : " + authUpErr.message);
+          el.textContent = "Un email de confirmation a été envoyé à ta nouvelle adresse. Vérifie ta boîte mail (Gmail).";
+          el.style.background = '#fef3c7'; el.style.color = '#92400e'; el.style.display = 'block';
+          setTimeout(() => { window.location.href = 'tableau.html'; }, 3000);
+          return;
+        }
+
+        // Mettre à jour la table vendeurs
+        const { error: vUpErr } = await window.sb.from('vendeurs').update({ email, numero }).eq('id', userId);
+        if (vUpErr) throw new Error("Erreur mise à jour vendeur : " + vUpErr.message);
+
+        window.location.href = 'tableau.html';
+
+      } catch (err) {
+        el.textContent = err.message;
+        el.style.display = 'block';
+      }
+      btn.disabled = false; btn.textContent = "Mettre à jour mon profil";
     });
   </script>
 </body>
