@@ -100,7 +100,7 @@
       document.getElementById('btn-whatsapp').href = `https://wa.me/229${num}?text=${encodeURIComponent('Bonjour ' + b.nom)}`;
       document.getElementById('btn-appel').href = `tel:+229${num}`;
 
-      const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', b.id).order('cree_le', { ascending: false });
+      const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', b.id).eq('suspendu', false).order('cree_le', { ascending: false });
       produits = p || [];
       afficherProduits();
 

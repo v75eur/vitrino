@@ -312,16 +312,29 @@
           </div>
           ` : '<div class="section-detail"><h4>🏪 Boutique</h4><p style="color:var(--texte-clair); font-size:14px;">Aucune boutique.</p></div>'}
 
-          ${produits.length > 0 ? `
           <div class="section-detail">
             <h4>📦 Produits (${produits.length})</h4>
+            ${produits.length > 0 ? `
             <div class="produits-liste">
               ${produits.map(p => {
                 const nbClics = stats.clicsParProduit[p.id] || 0;
-                return `<div class="produit-item">${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}<b>${p.nom}</b><span>${p.prix} F</span><div style="font-size:11px; color:var(--texte-clair); margin-top:4px;">👆 ${nbClics} contact${nbClics > 1 ? 's' : ''}</div></div>`;
+                return `<div class="produit-item" style="${p.suspendu ? 'opacity:0.5; border-color:#dc2626;' : ''}">
+                  ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
+                  <b>${p.nom}</b>
+                  <span>${p.prix} F</span>
+                  ${p.suspendu ? '<div style="color:#dc2626; font-size:11px; font-weight:700;">🚫 SUSPENDU</div>' : ''}
+                  <div style="font-size:11px; color:var(--texte-clair); margin-top:4px;">👆 ${nbClics} contact${nbClics > 1 ? 's' : ''}</div>
+                  <div style="display:flex; gap:4px; margin-top:6px; justify-content:center; flex-wrap:wrap;">
+                    ${p.suspendu
+                      ? `<button onclick="reprendreProduit('${p.id}', '${p.nom.replace(/'/g, "\\'")}')" style="padding:4px 8px; font-size:11px; background:#dcfce7; color:#15803d; border:none; border-radius:4px; cursor:pointer;">▶️ Reprendre</button>`
+                      : `<button onclick="suspendreProduit('${p.id}', '${p.nom.replace(/'/g, "\\'")}')" style="padding:4px 8px; font-size:11px; background:#fef3c7; color:#92400e; border:none; border-radius:4px; cursor:pointer;">⏸️ Suspendre</button>`}
+                    <button onclick="supprimerProduitAdmin('${p.id}', '${p.nom.replace(/'/g, "\\'")}')" style="padding:4px 8px; font-size:11px; background:#fee2e2; color:#dc2626; border:none; border-radius:4px; cursor:pointer;">🗑️ Supprimer</button>
+                  </div>
+                </div>`;
               }).join('')}
             </div>
-          </div>` : ''}
+            ` : '<p style="color:var(--texte-clair); font-size:14px;">Aucun produit.</p>'}
+          </div>
 
           <div class="vendeur-actions">
             <button class="btn-action btn-approuver" onclick="approuver('${v.id}')">✅ Approuver</button>
@@ -617,6 +630,32 @@
         } catch (e) { infoEl.textContent = "Erreur d'itinéraire."; infoEl.style.display = 'block'; }
       }, () => { infoEl.textContent = 'Localisation refusée.'; infoEl.style.display = 'block'; });
     };
+
+
+    // ============ GESTION DES PRODUITS PAR L'ADMIN ============
+    async function suspendreProduit(id, nom) {
+      if (!confirm(`⏸️ Suspendre le produit "${nom}" ?\n\nIl sera masqué de la boutique publique mais restera dans la base.`)) return;
+      await window.sb.from('produits').update({ suspendu: true }).eq('id', id);
+      await logAction('produit_suspendu', id, nom);
+      chargerVendeurs();
+    }
+    window.suspendreProduit = suspendreProduit;
+
+    async function reprendreProduit(id, nom) {
+      if (!confirm(`▶️ Reprendre le produit "${nom}" ?\n\nIl sera de nouveau visible sur la boutique.`)) return;
+      await window.sb.from('produits').update({ suspendu: false }).eq('id', id);
+      await logAction('produit_reprendre', id, nom);
+      chargerVendeurs();
+    }
+    window.reprendreProduit = reprendreProduit;
+
+    async function supprimerProduitAdmin(id, nom) {
+      if (!confirm(`🗑️ SUPPRIMER DÉFINITIVEMENT le produit "${nom}" ?\n\nCette action est irréversible.`)) return;
+      await window.sb.from('produits').delete().eq('id', id);
+      await logAction('produit_supprime', id, nom);
+      chargerVendeurs();
+    }
+    window.supprimerProduitAdmin = supprimerProduitAdmin;
 
 </script>
 </body>
