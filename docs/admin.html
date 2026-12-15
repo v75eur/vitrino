@@ -350,7 +350,7 @@
               <button class="btn-outil" onclick="recentrerAdmin('${v.id}')">🎯 Cibler</button>
               <button class="btn-outil principal" onclick="localiserAdmin('${v.id}', ${boutique.latitude}, ${boutique.longitude})">📍 Ma position</button>
               <a class="btn-outil" href="https://www.google.com/maps/dir/?api=1&destination=${boutique.latitude},${boutique.longitude}" target="_blank">🗺️ Google Maps</a>
-              <a class="btn-outil whatsapp" href="https://wa.me/229${(v.numero || '').replace(/\D/g, '')}?text=${encodeURIComponent('Bonjour ' + v.nom + ', ici l\'administrateur de Linksh@p.')}" target="_blank">💬 Contacter</a>
+              <button class="btn-outil whatsapp" onclick="ouvrirWhatsApp('${(v.numero || '').replace(/\D/g, '')}', '${v.nom.replace(/'/g, "\\'")}')">💬 Contacter</button>
             </div>
             <div id="itineraire-admin-${v.id}" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; margin-top:10px; font-size:13px; font-weight:700; color:var(--primaire); text-align:center; display:none;"></div>
             ` : ''}
@@ -389,7 +389,7 @@
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
             <button class="btn-action" style="background:#ede9fe; color:#5b21b6;" onclick="exporterPDFVendeur('${v.id}')">📄 PDF</button>
             <button class="btn-action" style="background:#e0f2fe; color:#0369a1;" onclick="reinitialiserMdp('${v.id}')">🔑 MDP</button>
-            <button class="btn-action btn-whatsapp" onclick="whatsappVendeur('${v.numero}', '${v.nom.replace(/'/g, "\\'")}')">💬 WhatsApp</button>
+            <button class="btn-action btn-whatsapp" onclick="ouvrirWhatsApp('${(v.numero || '').replace(/\D/g, '')}', '${v.nom.replace(/'/g, "\\'")}')">💬 WhatsApp</button>
           </div>
         `;
         listeEl.appendChild(card);
