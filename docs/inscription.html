@@ -129,17 +129,44 @@
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: true }).addTo(carte);
     let marqueur = null;
     window.maPosition = function() {
-      if (!navigator.geolocation) return alert("Géolocalisation non supportée.");
-      navigator.geolocation.getCurrentPosition((pos) => {
-        const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-        document.getElementById('latitude').value = lat;
-        document.getElementById('longitude').value = lng;
-        document.getElementById('coords-aide').textContent = `Position : ${lat}, ${lng}`;
-        if (marqueur) carte.removeLayer(marqueur);
-        marqueur = L.marker([lat, lng]).addTo(carte);
-        carte.setView([lat, lng], 16);
-        majJauge();
-      }, () => alert("Impossible d'obtenir ta position."));
+      const aide = document.getElementById('coords-aide');
+      if (!navigator.geolocation) { aide.textContent = "❌ Géolocalisation non supportée."; return; }
+      aide.textContent = "🔍 Recherche de ta position... (10-30 secondes)";
+      aide.style.color = "#f59e0b";
+
+      let tentatives = 0;
+      function essayer() {
+        tentatives++;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+            const precision = Math.round(pos.coords.accuracy);
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
+            if (marqueur) carte.removeLayer(marqueur);
+            marqueur = L.marker([lat, lng]).addTo(carte);
+            carte.setView([lat, lng], 17);
+            majJauge();
+            if (precision > 100) {
+              aide.textContent = `⚠️ Position : ${lat}, ${lng} (précision faible : ${precision}m). Sors à l'extérieur pour plus de précision.`;
+              aide.style.color = "#f59e0b";
+            } else {
+              aide.textContent = `✅ Position : ${lat}, ${lng} (précision : ${precision}m)`;
+              aide.style.color = "#15803d";
+            }
+          },
+          (err) => {
+            if (tentatives < 2) {
+              setTimeout(essayer, 2000);
+            } else {
+              aide.textContent = err.code === 1 ? "❌ Localisation refusée. Autorise la localisation." : "❌ Position indisponible. Vérifie le GPS.";
+              aide.style.color = "#dc2626";
+            }
+          },
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
+        );
+      }
+      essayer();
     };
     carte.on('click', e => {
       const lat = e.latlng.lat.toFixed(6), lng = e.latlng.lng.toFixed(6);

@@ -186,28 +186,41 @@
 
     function localiser() {
       const statut = document.getElementById('statut-position');
-      if (!navigator.geolocation) { statut.textContent = "Géolocalisation non supportée."; return; }
-      statut.textContent = "Recherche de ta position...";
-      navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude, lng = pos.coords.longitude;
-        if (marqueurClient) carte.removeLayer(marqueurClient);
-        marqueurClient = L.marker([lat, lng]).addTo(carte).bindPopup('Votre position');
-        try {
-          const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${lng},${lat};${boutique.longitude},${boutique.latitude}?overview=full&geometries=geojson`);
-          const data = await res.json();
-          if (data.routes && data.routes[0]) {
-            const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-            if (ligneItineraire) carte.removeLayer(ligneItineraire);
-            ligneItineraire = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(carte);
-            carte.fitBounds(ligneItineraire.getBounds(), { padding: [30, 30] });
-            const d = (data.routes[0].distance / 1000).toFixed(2);
-            const t = Math.round(data.routes[0].duration / 60);
-            document.getElementById('itineraire-info').textContent = `🛣️ ${d} km · environ ${t} min`;
-            document.getElementById('itineraire-info').style.display = 'block';
-            statut.textContent = '';
+      if (!navigator.geolocation) { statut.textContent = "❌ Géolocalisation non supportée."; return; }
+      statut.textContent = "🔍 Recherche de ta position... (10-30 secondes)";
+
+      let tentatives = 0;
+      function essayer() {
+        tentatives++;
+        navigator.geolocation.getCurrentPosition(async pos => {
+          const lat = pos.coords.latitude, lng = pos.coords.longitude;
+          const precision = Math.round(pos.coords.accuracy);
+          if (marqueurClient) carte.removeLayer(marqueurClient);
+          marqueurClient = L.marker([lat, lng]).addTo(carte).bindPopup('Votre position');
+          try {
+            const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${lng},${lat};${boutique.longitude},${boutique.latitude}?overview=full&geometries=geojson`);
+            const data = await res.json();
+            if (data.routes && data.routes[0]) {
+              const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+              if (ligneItineraire) carte.removeLayer(ligneItineraire);
+              ligneItineraire = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(carte);
+              carte.fitBounds(ligneItineraire.getBounds(), { padding: [30, 30] });
+              const d = (data.routes[0].distance / 1000).toFixed(2);
+              const t = Math.round(data.routes[0].duration / 60);
+              document.getElementById('itineraire-info').textContent = `🛣️ ${d} km · environ ${t} min (précision : ${precision}m)`;
+              document.getElementById('itineraire-info').style.display = 'block';
+              statut.textContent = '';
+            }
+          } catch (e) { statut.textContent = "❌ Erreur d'itinéraire."; }
+        }, (err) => {
+          if (tentatives < 2) {
+            setTimeout(essayer, 2000);
+          } else {
+            statut.textContent = err.code === 1 ? "❌ Localisation refusée." : "❌ Position indisponible. Vérifie le GPS.";
           }
-        } catch (e) { statut.textContent = "Erreur d'itinéraire."; }
-      }, () => statut.textContent = "Localisation refusée.");
+        }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+      }
+      essayer();
     }
     window.localiser = localiser;
 
