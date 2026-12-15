@@ -711,20 +711,29 @@
         const marge = 15;
         let y = marge;
 
-        // En-tête
+        // En-tête avec le NOM DU VENDEUR en titre
         doc.setFillColor(15, 23, 42);
-        doc.rect(0, 0, largeurPage, 22, 'F');
+        doc.rect(0, 0, largeurPage, 28, 'F');
         doc.setTextColor(255, 255, 255);
-        doc.setFontSize(16);
-        doc.setFont('helvetica', 'bold');
-        doc.text('DOSSIER VENDEUR', marge, 10);
-        doc.setFontSize(9);
+
+        // Petit label "DOSSIER VENDEUR" en haut à gauche
+        doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
-        doc.text('CONFIDENTIEL - LINKSH@P', marge, 16);
-        doc.text(new Date().toLocaleString('fr-FR'), largeurPage - marge, 10, { align: 'right' });
-        doc.text('Ref : ' + v.id.slice(0, 8).toUpperCase(), largeurPage - marge, 16, { align: 'right' });
+        doc.text('DOSSIER VENDEUR · CONFIDENTIEL · LINKSH@P', marge, 7);
+
+        // Nom du vendeur en GRAND titre au centre
+        doc.setFontSize(20);
+        doc.setFont('helvetica', 'bold');
+        const nomVendeur = (v.nom || 'Vendeur').toUpperCase();
+        doc.text(nomVendeur, largeurPage / 2, 18, { align: 'center' });
+
+        // Sous-titre : date + référence
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Généré le ' + new Date().toLocaleString('fr-FR') + ' · Réf : ' + v.id.slice(0, 8).toUpperCase(), largeurPage / 2, 24, { align: 'center' });
+
         doc.setTextColor(0, 0, 0);
-        y = 30;
+        y = 36;
 
         // Identité
         doc.setFillColor(240, 253, 244);
