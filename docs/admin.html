@@ -763,49 +763,21 @@
         doc.setTextColor(0, 0, 0);
         y = 36;
 
-        // Capturer la carte AVANT de commencer le PDF (car la carte est dans le DOM)
+        // Image statique de la carte (pas de capture dynamique, plus fiable)
         let carteCapture = null;
-        if (boutique && boutique.latitude) {
-          // On crée une carte temporaire cachée pour capturer la position
+        if (boutique && boutique.latitude && boutique.longitude) {
           try {
-            const mapTempDiv = document.createElement('div');
-            mapTempDiv.id = 'carte-temp-pdf';
-            mapTempDiv.style.cssText = 'position:fixed; left:-9999px; top:0; width:600px; height:400px;';
-            document.body.appendChild(mapTempDiv);
-
-            const mapTemp = L.map('carte-temp-pdf', { zoomControl: false, attributionControl: false }).setView([boutique.latitude, boutique.longitude], 15);
-            window.carteTemp = mapTemp;
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapTemp);
-
-            // Marqueur boutique (vert)
-            const iconeB = L.divIcon({ className: 'mb', html: '<div style="background:#15803d; width:24px; height:24px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
-            L.marker([boutique.latitude, boutique.longitude], { icon: iconeB }).addTo(mapTemp);
-
-            // Si position actuelle disponible, ajouter le marqueur et la ligne
-            const { data: positions } = await window.sb.from('positions_vendeurs').select('*').eq('vendeur_id', v.id).order('cree_le', { ascending: false }).limit(1);
-            if (positions && positions[0]) {
-              const p = positions[0];
-              const iconeP = L.divIcon({ className: 'mp', html: '<div style="background:#0369a1; width:24px; height:24px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
-              L.marker([p.latitude, p.longitude], { icon: iconeP }).addTo(mapTemp);
-              L.polyline([[boutique.latitude, boutique.longitude], [p.latitude, p.longitude]], { color: '#64748b', weight: 3, dashArray: '8, 8' }).addTo(mapTemp);
-              mapTemp.fitBounds([[boutique.latitude, boutique.longitude], [p.latitude, p.longitude]], { padding: [30, 30] });
-            }
-
-            // Attendre le chargement des tuiles
-            await new Promise(r => setTimeout(r, 3000));
-
-            // Capture
-            carteCapture = await capturerCarteLeaflet('carte-temp-pdf');
-
-            // Nettoyer
-            mapTemp.remove(); window.carteTemp = null;
-            mapTempDiv.remove();
+            const mapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${boutique.latitude},${boutique.longitude}&zoom=15&size=800x450&maptype=mapnik&markers=${boutique.latitude},${boutique.longitude},red-pushpin`;
+            console.log('Chargement image statique:', mapUrl);
+            const img = await chargerImageBase64(mapUrl);
+            carteCapture = img;
+            console.log('Image statique chargée:', !!carteCapture);
           } catch (e) {
-            console.error('Erreur carte temp:', e);
+            console.error('Erreur image statique:', e);
           }
         }
 
-        // Identité
+        // // Identité
         doc.setFillColor(240, 253, 244);
         doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
         doc.setFontSize(11);
@@ -999,12 +971,31 @@
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.width; canvas.height = img.height;
-          canvas.getContext('2d').drawImage(img, 0, 0);
-          resolve(canvas.toDataURL('image/jpeg', 0.8));
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          } catch (e) { reject(e); }
         };
-        img.onerror = reject;
+        img.onerror = (e) => {
+          // Si l'image ne charge pas, on essaie avec un proxy CORS
+          const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent(url);
+          const img2 = new Image();
+          img2.crossOrigin = 'anonymous';
+          img2.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img2.width;
+              canvas.height = img2.height;
+              canvas.getContext('2d').drawImage(img2, 0, 0);
+              resolve(canvas.toDataURL('image/jpeg', 0.85));
+            } catch (e) { reject(e); }
+          };
+          img2.onerror = reject;
+          img2.src = proxyUrl;
+        };
         img.src = url;
       });
     }
