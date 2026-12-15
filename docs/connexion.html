@@ -41,7 +41,10 @@
 
     <div class="form-card" id="etape-connexion">
       <form id="form-connexion">
-        <div class="champ"><label>Adresse email</label><input type="email" id="email" placeholder="exemple@gmail.com" required></div>
+        <div class="champ">
+          <label>Email ou numéro WhatsApp</label>
+          <input type="text" id="identifiant" placeholder="exemple@gmail.com ou 0160315458" required>
+        </div>
         <div class="champ"><label>Mot de passe</label><input type="password" id="mdp" placeholder="Ton mot de passe" required></div>
         <div id="erreur" class="erreur"></div>
         <button type="submit" class="btn btn-principal btn-submit" id="btn-submit">Se connecter</button>
@@ -94,8 +97,16 @@
       btn.disabled = true; btn.textContent = "Connexion...";
 
       try {
-        const email = document.getElementById('email').value.trim().toLowerCase();
+        const identifiant = document.getElementById('identifiant').value.trim().toLowerCase();
         const mdp = document.getElementById('mdp').value;
+
+        // Si c'est un numéro (10 chiffres), on cherche l'email_auth correspondant
+        let email = identifiant;
+        if (/^\d{10}$/.test(identifiant.replace(/\D/g, ''))) {
+          const numero = identifiant.replace(/\D/g, '');
+          // On essaie l'email technique interne
+          email = numero + '@vitrino.auth';
+        }
 
         const { data: authData, error: authErr } = await window.sb.auth.signInWithPassword({ email, password: mdp });
         if (authErr) throw new Error("Email ou mot de passe incorrect.");

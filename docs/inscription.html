@@ -263,7 +263,9 @@
 
       try {
         const numero = document.getElementById('numero').value.replace(/\D/g, '');
-        const email = document.getElementById('email').value.trim().toLowerCase();
+        const emailSaisi = document.getElementById('email').value.trim().toLowerCase();
+        // Si l'utilisateur a donné un email, on l'utilise. Sinon, on génère un email technique interne (jamais affiché)
+        const email = emailSaisi || (numero + '@vitrino.auth');
         const { data: authData, error: authError } = await window.sb.auth.signUp({ email, password: mdp });
         if (authError) throw new Error(authError.message);
         const userId = authData.user.id;
@@ -276,7 +278,8 @@
         btn.textContent = "Création du vendeur...";
         const { error: vErr } = await window.sb.from('vendeurs').insert({
           id: userId,
-          email,
+          email: emailSaisi || null,
+          email_auth: email,
           nom: document.getElementById('nom').value.trim(),
           numero,
           selfie_url: selfieUrl,

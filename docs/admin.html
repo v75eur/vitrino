@@ -273,14 +273,14 @@
         card.className = 'vendeur-card';
         card.innerHTML = `
           <h3>${v.nom} <span class="badge badge-${v.statut}">${v.statut}</span></h3>
-          <div style="color:var(--texte-clair); font-size:13px; margin-bottom:12px;">${v.numero} · ${v.email}</div>
+          <div style="color:var(--texte-clair); font-size:13px; margin-bottom:12px;">${v.numero} · ${v.email || (v.email_auth ? 'Non renseigné' : 'Non renseigné')}</div>
 
           <div class="section-detail">
             <h4>👤 Informations</h4>
             <div class="grille-infos">
               <div class="info-item"><b>Nom</b>${v.nom}</div>
               <div class="info-item"><b>Numéro</b>${v.numero}</div>
-              <div class="info-item"><b>Email</b>${v.email}</div>
+              <div class="info-item"><b>Email</b>${v.email || (v.email_auth ? 'Non renseigné' : 'Non renseigné')}</div>
               <div class="info-item"><b>Inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
               <div class="info-item"><b>Quota produits</b>${v.limite_produits || 'Non défini'}</div>
@@ -644,7 +644,7 @@
     async function reinitialiserMdp(id) {
       const v = tousVendeurs.find(x => x.id === id);
       if (!v) return;
-      if (!confirm(`Envoyer un email de réinitialisation de mot de passe à ${v.email} ?`)) return;
+      if (!confirm(`Envoyer un email de réinitialisation de mot de passe à ${v.email || (v.email_auth ? 'Non renseigné' : 'Non renseigné')} ?`)) return;
       const { error } = await window.sb.auth.resetPasswordForEmail(v.email, {
         redirectTo: 'https://vitrino-cvab.onrender.com/connexion.html'
       });
