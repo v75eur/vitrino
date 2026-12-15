@@ -129,12 +129,21 @@
         <div class="section-titre">🔒 Vérification</div>
         <div class="champ">
           <label>Selfie (photo de toi) *</label>
-          <div class="upload">
-            <input type="file" id="file-selfie" accept="image/*" capture="user" required onchange="apercuImage(this, 'apercu-selfie')">
+          <div class="upload" onclick="ouvrirCameraSelfie()" style="cursor:pointer;">
             <div class="texte">📸 Prendre un selfie</div>
             <div class="sous-texte">La caméra avant va s'ouvrir. C'est pour vérifier que tu es une vraie personne.</div>
           </div>
+          <input type="hidden" id="file-selfie">
           <div class="apercu" id="apercu-selfie"></div>
+        </div>
+
+        <!-- MODALE CAMÉRA SELFIE -->
+        <div id="modal-camera" style="display:none; position:fixed; inset:0; z-index:99999; background:#000; flex-direction:column; align-items:center; justify-content:center;">
+          <video id="video-selfie" autoplay playsinline muted style="width:100%; max-width:500px; border-radius:12px; transform:scaleX(-1);"></video>
+          <div style="display:flex; gap:12px; margin-top:20px;">
+            <button type="button" onclick="capturerSelfie()" style="padding:16px 32px; background:#15803d; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">📸 Capturer</button>
+            <button type="button" onclick="fermerCamera()" style="padding:16px 32px; background:#dc2626; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">✕ Annuler</button>
+          </div>
         </div>
 
         <div class="champ">
@@ -505,6 +514,76 @@
     });
 
     majJauge();
-  </script>
+  
+    // ============ CAMÉRA SELFIE EN DIRECT (getUserMedia) ============
+    let streamSelfie = null;
+
+    async function ouvrirCameraSelfie() {
+      const modal = document.getElementById('modal-camera');
+      const video = document.getElementById('video-selfie');
+      modal.style.display = 'flex';
+
+      try {
+        // Demander la caméra AVANT (facingMode: user)
+        streamSelfie = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = streamSelfie;
+      } catch (err) {
+        modal.style.display = 'none';
+        let msg = "❌ Impossible d'ouvrir la caméra.";
+        if (err.name === 'NotAllowedError') msg = "❌ Autorise la caméra dans les paramètres du navigateur.";
+        else if (err.name === 'NotFoundError') msg = "❌ Aucune caméra détectée sur cet appareil.";
+        else if (err.name === 'NotReadableError') msg = "❌ La caméra est occupée par une autre application.";
+        alert(msg);
+      }
+    }
+    window.ouvrirCameraSelfie = ouvrirCameraSelfie;
+
+    function capturerSelfie() {
+      const video = document.getElementById('video-selfie');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      // Miroir horizontal (comme la caméra frontale)
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0);
+
+      canvas.toBlob(blob => {
+        const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
+        // Copier dans l'input caché
+        const hidden = document.getElementById('file-selfie');
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        hidden.files = dt.files;
+        // Aperçu
+        const el = document.getElementById('apercu-selfie');
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(blob);
+        el.appendChild(img);
+        // Fermer la caméra
+        fermerCamera();
+        majJauge();
+      }, 'image/jpeg', 0.85);
+    }
+    window.capturerSelfie = capturerSelfie;
+
+    function fermerCamera() {
+      const modal = document.getElementById('modal-camera');
+      modal.style.display = 'none';
+      if (streamSelfie) {
+        streamSelfie.getTracks().forEach(t => t.stop());
+        streamSelfie = null;
+      }
+      const video = document.getElementById('video-selfie');
+      if (video) video.srcObject = null;
+    }
+    window.fermerCamera = fermerCamera;
+
+</script>
 </body>
 </html>
