@@ -109,6 +109,9 @@
           <div class="apercu" id="apercu-cni"></div>
         </div>
 
+        <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 13px; color: #92400e; line-height: 1.6;">
+          <strong>⚠️ IMPORTANT :</strong> Après avoir envoyé ta demande, un fichier <code>identifiants-linkshp.txt</code> sera téléchargé sur ton téléphone. Il contient ton numéro WhatsApp et ton mot de passe. <strong>Conserve-le précieusement.</strong> En cas de perte, il n'y a <strong>aucune récupération possible</strong> — il faudra nous contacter sur WhatsApp au <strong>0160315458</strong> pour changer ton mot de passe.
+        </div>
         <button type="submit" class="btn btn-principal" style="width:100%; margin-top:20px;" id="btn-submit">Envoyer ma demande</button>
       </form>
     </div>
@@ -306,7 +309,28 @@
         });
         if (bErr) throw new Error(bErr.message);
 
-        alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp pour un entretien.\n\n💬 Rassurez-vous : personne ne vous demandera d'argent. C'est uniquement pour nous assurer que vous êtes une personne de confiance derrière cette boutique.\n\n📞 Contact du site : 0160315458");
+        // Générer le fichier TXT des identifiants
+        try {
+          const numero = document.getElementById('numero').value.replace(/\D/g, '');
+          const mdp = document.getElementById('mdp').value;
+          const contenu = `===== IDENTIFIANTS LINKSH@P =====\n\n` +
+            `Numéro WhatsApp : ${numero}\n` +
+            `Mot de passe : ${mdp}\n\n` +
+            `⚠️ CONSERVE CE FICHIER PRÉCIEUSEMENT.\n` +
+            `Aucune récupération automatique n'est possible.\n` +
+            `En cas de perte, contacte le service au 0160315458 (WhatsApp).\n\n` +
+            `📅 Créé le : ${new Date().toLocaleString('fr-FR')}\n` +
+            `🌐 Site : https://vitrino-cvab.onrender.com\n`;
+          const blob = new Blob([contenu], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'identifiants-linkshp.txt';
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (e) { console.error('Erreur génération TXT :', e); }
+
+        alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp pour un entretien.\n\n💬 Rassurez-vous : personne ne vous demandera d'argent.\n\n📄 Un fichier 'identifiants-linkshp.txt' a été téléchargé.\n\n⚠️ CONSERVEZ-LE PRÉCIEUSEMENT : il contient votre numéro et votre mot de passe.\n\n📞 Contact du site : 0160315458");
         window.location.href = "connexion.html";
 
       } catch (e) {
