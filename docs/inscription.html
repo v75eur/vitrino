@@ -120,7 +120,14 @@
         </div>
         <div class="champ">
           <label>Photo de ta CIP *</label>
-          <div class="upload"><input type="file" id="file-cni" accept="image/*" required><div class="texte">Ajouter la photo de la CIP</div></div>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <button type="button" class="btn btn-secondaire" style="flex:1; padding:12px; font-size:13px;" onclick="document.getElementById('file-cni-camera').click()">📸 Prendre une photo</button>
+            <button type="button" class="btn btn-secondaire" style="flex:1; padding:12px; font-size:13px;" onclick="document.getElementById('file-cni-fichier').click()">📎 Joindre un fichier</button>
+          </div>
+          <input type="file" id="file-cni-camera" accept="image/*" capture="environment" style="display:none;" onchange="setCip(this)">
+          <input type="file" id="file-cni-fichier" accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="setCip(this)">
+          <input type="hidden" id="file-cni" required>
+          <div class="sous-texte" style="text-align:center; font-size:12px; color:var(--texte-clair);">Prends une photo ou joins un fichier (PDF, DOCX, image).</div>
           <div class="apercu" id="apercu-cni"></div>
         </div>
 
