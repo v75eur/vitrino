@@ -239,17 +239,16 @@
     };
 
 
+    
+
+
+    // ============ OUVRIR WHATSAPP (direct, sans demande) ============
     window.ouvrirWhatsApp = function(numero, message) {
       const num = (numero || '').replace(/\D/g, '');
       if (!num) return alert('Numéro invalide.');
       const msg = encodeURIComponent(message || 'Bonjour');
-      const whatsappUrl = 'whatsapp://send?phone=229' + num + '&text=' + msg;
-      const waUrl = 'https://wa.me/229' + num + '?text=' + msg;
-      const start = Date.now();
-      window.location.href = whatsappUrl;
-      setTimeout(() => {
-        if (Date.now() - start < 2000) window.open(waUrl, '_blank');
-      }, 1500);
+      // wa.me ouvre directement WhatsApp si l'app est installée
+      window.location.href = 'https://wa.me/229' + num + '?text=' + msg;
     };
 
 </script>
