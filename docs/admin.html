@@ -145,7 +145,7 @@
     </div>
 
     <div class="section-admin">
-      <h2>👥 Vendeurs</h2>
+      <h2>👥 Vendeurs <button class="btn btn-secondaire" style="float:right; padding:6px 12px; font-size:12px;" onclick="exporterCSV()">📥 Exporter CSV</button></h2>
       <input type="text" class="search-bar" id="recherche" placeholder="🔍 Rechercher...">
       <div class="filters">
         <button class="filter-btn active" data-filter="tous" onclick="filtrer('tous')">Tous</button>
@@ -191,6 +191,7 @@
       await chargerConfig();
       await chargerPubs();
       await chargerJournal();
+      chargerNotifications();
     }
 
     async function chargerVendeurs() {
@@ -350,6 +351,7 @@
             <button class="btn-action btn-reactiver" onclick="reactiver('${v.id}')">▶️ Réactiver</button>
             <button class="btn-action btn-modifier" onclick="changerQuota('${v.id}', ${v.limite_produits || 6})">📦 Quota</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
+            <button class="btn-action" style="background:#e0f2fe; color:#0369a1;" onclick="reinitialiserMdp('${v.id}')">🔑 MDP</button>
             <button class="btn-action btn-whatsapp" onclick="whatsappVendeur('${v.numero}', '${v.nom.replace(/'/g, "\\'")}')">💬 WhatsApp</button>
           </div>
         `;
@@ -614,6 +616,57 @@
       } catch (err) { alert('Erreur : ' + err.message); }
       btn.disabled = false;
     });
-  </script>
+  
+    // ============ EXPORT CSV ============
+    function exporterCSV() {
+      if (!tousVendeurs || tousVendeurs.length === 0) return alert('Aucun vendeur à exporter.');
+      const entetes = ['Nom', 'Numero', 'Email', 'Statut', 'Date inscription', 'Quota'];
+      const lignes = tousVendeurs.map(v => [
+        v.nom || '',
+        v.numero || '',
+        v.email || '',
+        v.statut || '',
+        v.cree_le ? new Date(v.cree_le).toLocaleString('fr-FR') : '',
+        v.limite_produits || ''
+      ].map(x => `"${String(x).replace(/"/g, '""')}"`).join(','));
+      const csv = 'data:text/csv;charset=utf-8,' + encodeURIComponent([entetes.join(','), ...lignes].join('\n'));
+      const a = document.createElement('a');
+      a.href = csv;
+      a.download = 'vendeurs-linkshp-' + Date.now() + '.csv';
+      a.click();
+    }
+    window.exporterCSV = exporterCSV;
+
+    // ============ RÉINITIALISATION MOT DE PASSE ============
+    async function reinitialiserMdp(id) {
+      const v = tousVendeurs.find(x => x.id === id);
+      if (!v) return;
+      if (!confirm(`Envoyer un email de réinitialisation de mot de passe à ${v.email} ?`)) return;
+      const { error } = await window.sb.auth.resetPasswordForEmail(v.email, {
+        redirectTo: 'https://vitrino-cvab.onrender.com/connexion.html'
+      });
+      if (error) alert('Erreur : ' + error.message);
+      else alert('✅ Email envoyé à ' + v.email);
+    }
+    window.reinitialiserMdp = reinitialiserMdp;
+
+    // ============ NOTIFICATIONS (badge) ============
+    async function chargerNotifications() {
+      if (!window.sb) return;
+      const { count } = await window.sb.from('vendeurs').select('*', { count: 'exact', head: true }).eq('statut', 'en_attente');
+      if (count && count > 0) {
+        const h1 = document.querySelector('#admin-content h1');
+        if (h1 && !document.getElementById('badge-notif')) {
+          const badge = document.createElement('span');
+          badge.id = 'badge-notif';
+          badge.style.cssText = 'background:#dc2626; color:white; padding:4px 10px; border-radius:999px; font-size:14px; margin-left:8px;';
+          badge.textContent = '🔴 ' + count + ' nouvelle' + (count > 1 ? 's' : '') + ' inscription' + (count > 1 ? 's' : '');
+          h1.appendChild(badge);
+        }
+      }
+    }
+    window.chargerNotifications = chargerNotifications;
+
+</script>
 </body>
 </html>

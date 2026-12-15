@@ -52,6 +52,7 @@
 
     <div style="max-width:800px; margin:0 auto; padding:0 20px;">
       <input type="text" class="barre-recherche" id="recherche" placeholder="🔍 Rechercher un produit...">
+      <div id="filtres-etiquettes" style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;"></div>
     </div>
 
     <div class="grille-produits" id="grille-produits"></div>
@@ -120,10 +121,32 @@
       document.getElementById('boutique-contenu').style.display = 'block';
     }
 
+    let filtreEtiquette = 'tous';
+
+    function afficherFiltres() {
+      const el = document.getElementById('filtres-etiquettes');
+      const etiquettes = ['tous', ...new Set(produits.map(p => p.etiquette).filter(Boolean))];
+      if (etiquettes.length <= 1) { el.innerHTML = ''; return; }
+      el.innerHTML = etiquettes.map(e => `
+        <button onclick="changerFiltre('${e}')" style="padding:6px 14px; border-radius:999px; border:1px solid ${filtreEtiquette === e ? 'var(--primaire)' : 'var(--bordure)'}; background:${filtreEtiquette === e ? 'var(--primaire)' : 'white'}; color:${filtreEtiquette === e ? 'white' : 'var(--texte)'}; font-size:13px; font-weight:600; cursor:pointer;">
+          ${e === 'tous' ? 'Tous' : e}
+        </button>
+      `).join('');
+    }
+    window.afficherFiltres = afficherFiltres;
+
+    window.changerFiltre = function(e) {
+      filtreEtiquette = e;
+      afficherFiltres();
+      afficherProduits();
+    };
+
     function afficherProduits() {
       const grille = document.getElementById('grille-produits');
-      if (produits.length === 0) { grille.innerHTML = '<p class="message-vide">Aucun produit pour le moment.</p>'; return; }
-      grille.innerHTML = produits.map(p => `
+      afficherFiltres();
+      const listeFiltree = filtreEtiquette === 'tous' ? produits : produits.filter(p => p.etiquette === filtreEtiquette);
+      if (listeFiltree.length === 0) { grille.innerHTML = '<p class="message-vide">Aucun produit pour ce filtre.</p>'; return; }
+      grille.innerHTML = listeFiltree.map(p => `
         <div class="produit-card" data-nom="${(p.nom || '').toLowerCase()}">
           <div class="produit-img-wrapper">
             ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.nom}">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:40px;">📦</div>'}
