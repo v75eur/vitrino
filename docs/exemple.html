@@ -329,6 +329,16 @@
 
     // ============ OUVRIR WHATSAPP (direct, sans demande) ============
     window.ouvrirWhatsApp = function(numero, message) {
+      // Afficher un message d'aide une seule fois (stocké dans localStorage)
+      if (!localStorage.getItem('whatsapp_aide_vue')) {
+        localStorage.setItem('whatsapp_aide_vue', '1');
+        const aide = document.createElement('div');
+        aide.style.cssText = 'position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#1e293b; color:white; padding:14px 20px; border-radius:12px; font-size:13px; font-weight:600; z-index:99999; max-width:340px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.4); line-height:1.5;';
+        aide.innerHTML = '💬 WhatsApp va s\'ouvrir.<br>Si Chrome demande <b>"Ouvrir WhatsApp ?"</b>, cliquez sur <b>"Ouvrir"</b> et cochez <b>"Toujours autoriser"</b> pour que ce soit automatique ensuite.';
+        document.body.appendChild(aide);
+        setTimeout(() => aide.remove(), 8000);
+      }
+
       const num = (numero || '').replace(/\D/g, '');
       if (!num) return alert('Numéro invalide.');
       const msg = encodeURIComponent(message || 'Bonjour');
