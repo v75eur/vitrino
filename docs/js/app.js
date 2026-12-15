@@ -112,3 +112,26 @@
     });
   };
 })();
+
+// ============ BANDEAU PUBLICITAIRE GLOBAL ============
+(function() {
+  // Charger les pubs depuis Supabase (si le client est présent)
+  if (!window.sb) return;
+  window.sb.from('publicites').select('*').eq('active', true).order('ordre', { ascending: true }).limit(10).then(({ data }) => {
+    if (!data || data.length === 0) return;
+    const bandeau = document.createElement('div');
+    bandeau.id = 'liensh-pub-bandeau';
+    const contenu = document.createElement('div');
+    contenu.className = 'pub-contenu';
+    contenu.innerHTML = data.map(p => `
+      <span class="pub-item">
+        ${p.image_url ? `<img src="${p.image_url}" alt="">` : ''}
+        <strong>${p.titre}</strong> — ${p.texte}
+        ${p.lien ? ` <a href="${p.lien}" target="_blank" style="color:#fff; text-decoration:underline;">En savoir plus</a>` : ''}
+      </span>
+    `).join('');
+    bandeau.appendChild(contenu);
+    // Insérer au début du body (avant le header)
+    document.body.insertBefore(bandeau, document.body.firstChild);
+  }).catch(() => {});
+})();

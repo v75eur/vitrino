@@ -112,6 +112,18 @@
     <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px; margin-bottom:20px; text-align:center; font-size:14px;">
       📞 Numéro WhatsApp officiel du site : <strong>0160315458</strong> — les vendeurs vous contacteront sur ce numéro.
     </div>
+    <div class="carte" style="max-width:1200px; margin: 20px auto;">
+      <h2 style="font-size:18px; margin-bottom:12px;">📢 Publicités (bandeau défilant)</h2>
+      <p style="font-size:13px; color:var(--texte-clair); margin-bottom:12px;">Ces publicités s'affichent en haut de toutes les pages du site.</p>
+      <form id="form-pub" style="display:grid; gap:8px; margin-bottom:16px;">
+        <input type="text" id="pub-titre" placeholder="Titre (ex: PROMO)" required style="padding:10px; border:1px solid var(--bordure); border-radius:8px;">
+        <input type="text" id="pub-texte" placeholder="Texte défilant..." required style="padding:10px; border:1px solid var(--bordure); border-radius:8px;">
+        <input type="url" id="pub-lien" placeholder="Lien (optionnel)" style="padding:10px; border:1px solid var(--bordure); border-radius:8px;">
+        <input type="file" id="pub-image" accept="image/*" style="padding:10px; border:1px solid var(--bordure); border-radius:8px;">
+        <button type="submit" class="btn btn-principal">➕ Ajouter la publicité</button>
+      </form>
+      <div id="pubs-liste"></div>
+    </div>
     <div class="stats">
       <div class="stat"><b id="stat-total">0</b><span>vendeurs</span></div>
       <div class="stat"><b id="stat-attente">0</b><span>en attente</span></div>
@@ -164,7 +176,7 @@
       if (data === true) {
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
-        chargerVendeurs(); chargerJournal();
+        chargerVendeurs(); chargerJournal(); chargerPubs();
       } else {
         erreurEl.textContent = "Mot de passe incorrect.";
         erreurEl.style.display = 'block';
@@ -325,7 +337,7 @@
       await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.approuver = approuver;
 
@@ -334,7 +346,7 @@
       if (!confirm(`❌ Confirmer le refus de "${v?.nom || id}" ?`)) return;
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
       await logAction('refuse', id, v?.nom);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.refuser = refuser;
 
@@ -342,14 +354,14 @@
       await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.suspendre = suspendre;
 
     async function supprimer(id) {
       if (!confirm('Supprimer ce vendeur ?')) return;
       await window.sb.from('vendeurs').delete().eq('id', id);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.supprimer = supprimer;
 
@@ -360,7 +372,7 @@
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
       await logAction('bloque', id, v?.nom);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.bloquer = bloquer;
 
@@ -381,7 +393,7 @@
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
       await logAction('suspendu', id, v?.nom);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.suspendreTemporairement = suspendreTemporairement;
 
@@ -398,7 +410,7 @@
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
       await logAction('reactive', id, v?.nom);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.reactiver = reactiver;
 
@@ -412,7 +424,7 @@
       if (!confirm(`✏️ Confirmer la modification de "${v.nom}" ?\n\nNouveau nom : ${nom}\nNouveau numéro : ${numero}`)) return;
       await window.sb.from('vendeurs').update({ nom: nom.trim(), numero: numero.trim() }).eq('id', id);
       await logAction('modifie', id, v.nom);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.modifierVendeur = modifierVendeur;
 
@@ -434,7 +446,7 @@
       const valeur = nouvelle.trim() === '' ? null : parseInt(nouvelle);
       if (valeur !== null && (isNaN(valeur) || valeur < 1)) return alert('Valeur invalide.');
       await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.changerLimiteVendeur = changerLimiteVendeur;
 
@@ -448,7 +460,7 @@
       await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
       await logAction('quota_modifie', id, v?.nom + ' → ' + valeur);
       alert('Quota mis à jour : ' + valeur + ' produits.');
-      chargerVendeurs(); chargerJournal();
+      chargerVendeurs(); chargerJournal(); chargerPubs();
     }
     window.changerQuota = changerQuota;
 
@@ -477,6 +489,67 @@
       window.open('boutique.html?b=' + slug, '_blank');
     }
     window.voirBoutique = voirBoutique;
-  </script>
+  
+    // ============ GESTION DES PUBLICITÉS ============
+    async function chargerPubs() {
+      const el = document.getElementById('pubs-liste');
+      if (!el) return;
+      const { data, error } = await window.sb.from('publicites').select('*').order('ordre', { ascending: true });
+      if (error) { el.textContent = 'Erreur : ' + error.message; return; }
+      if (!data || data.length === 0) { el.textContent = 'Aucune publicité.'; return; }
+      el.innerHTML = data.map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--bordure); border-radius:8px; margin-bottom:8px;">
+          <div style="flex:1; font-size:13px;">
+            ${p.image_url ? `<img src="${p.image_url}" style="width:40px; height:40px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:8px;">` : ''}
+            <strong>${p.titre}</strong> — ${p.texte}
+            ${p.active ? '<span style="color:#15803d; font-size:11px;">● Active</span>' : '<span style="color:#dc2626; font-size:11px;">● Inactive</span>'}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button onclick="togglePub('${p.id}', ${!p.active})" style="padding:6px 10px; font-size:12px; border:1px solid var(--bordure); border-radius:6px; background:white; cursor:pointer;">${p.active ? 'Désactiver' : 'Activer'}</button>
+            <button onclick="supprimerPub('${p.id}')" style="padding:6px 10px; font-size:12px; border:none; border-radius:6px; background:#fee2e2; color:#dc2626; cursor:pointer;">Supprimer</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.chargerPubs = chargerPubs;
+
+    async function togglePub(id, active) {
+      if (!confirm('Confirmer ' + (active ? 'l\'activation' : 'la désactivation') + ' de cette publicité ?')) return;
+      await window.sb.from('publicites').update({ active }).eq('id', id);
+      chargerPubs();
+    }
+    window.togglePub = togglePub;
+
+    async function supprimerPub(id) {
+      if (!confirm('Supprimer cette publicité ?')) return;
+      await window.sb.from('publicites').delete().eq('id', id);
+      chargerPubs();
+    }
+    window.supprimerPub = supprimerPub;
+
+    document.getElementById('form-pub')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Envoi...';
+      try {
+        let imageUrl = null;
+        const file = document.getElementById('pub-image').files[0];
+        if (file) {
+          imageUrl = await window.uploaderImage(file, `pubs/${Date.now()}.jpg`, 'photos');
+        }
+        await window.sb.from('publicites').insert({
+          titre: document.getElementById('pub-titre').value.trim(),
+          texte: document.getElementById('pub-texte').value.trim(),
+          lien: document.getElementById('pub-lien').value.trim() || null,
+          image_url: imageUrl,
+          active: true
+        });
+        e.target.reset();
+        chargerPubs();
+      } catch (err) { alert('Erreur : ' + err.message); }
+      btn.disabled = false; btn.textContent = '➕ Ajouter la publicité';
+    });
+
+</script>
 </body>
 </html>
