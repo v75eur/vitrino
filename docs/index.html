@@ -37,6 +37,12 @@
       </div>
     </section>
 
+    <section style="max-width: 720px; margin: 0 auto 30px; padding: 0 20px;">
+      <div id="places-dispo" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; text-align: center; font-size: 15px; font-weight: 700; color: #15803d;">
+        Chargement des places disponibles...
+      </div>
+    </section>
+
     <section id="regles" style="max-width: 760px; margin: 0 auto 60px; padding: 0 20px;">
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 24px;">
 
@@ -84,6 +90,30 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js">
+    // ============ PLACES DISPONIBLES ============
+    (async function() {
+      if (!window.sb) return;
+      try {
+        const { data } = await window.sb.from('config').select('valeur').eq('cle', 'max_vendeurs').maybeSingle();
+        const max = data ? parseInt(data.valeur) : 80;
+        const { count } = await window.sb.from('vendeurs').select('*', { count: 'exact', head: true });
+        const inscrits = count || 0;
+        const restantes = Math.max(0, max - inscrits);
+        const el = document.getElementById('places-dispo');
+        if (el) {
+          if (restantes === 0) {
+            el.textContent = '⚠️ Toutes les places sont prises pour le moment.';
+            el.style.background = '#fee2e2';
+            el.style.color = '#dc2626';
+            el.style.borderColor = '#fecaca';
+          } else {
+            el.textContent = `✅ ${restantes} place${restantes > 1 ? 's' : ''} disponible${restantes > 1 ? 's' : ''} sur ${max} vendeurs`;
+          }
+        }
+      } catch (e) {}
+    })();
+
+</script>
 </body>
 </html>

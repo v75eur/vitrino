@@ -223,6 +223,16 @@
 
       if (!window.sb) return err("Connexion Supabase indisponible.");
 
+      // Vérifier la limite de vendeurs
+      try {
+        const { data: cfg } = await window.sb.from('config').select('valeur').eq('cle', 'max_vendeurs').maybeSingle();
+        const max = cfg ? parseInt(cfg.valeur) : 80;
+        const { count } = await window.sb.from('vendeurs').select('*', { count: 'exact', head: true });
+        if ((count || 0) >= max) {
+          return err("Désolé, le nombre maximum de vendeurs est atteint (" + max + "). Contacte l'administrateur.");
+        }
+      } catch (e) { /* on laisse passer si erreur */ }
+
       const btn = document.getElementById('btn-submit');
       btn.disabled = true; btn.textContent = "Création du compte...";
 

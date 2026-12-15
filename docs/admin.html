@@ -89,6 +89,21 @@
   .btn-outil-admin.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
   .btn-outil-admin.whatsapp { background: #25D366; color: white; border-color: #25D366; }
   .itineraire-admin-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--primaire); text-align: center; display: none; }
+
+  .photos-grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 768px) { .photos-grille { grid-template-columns: repeat(4, 1fr); } }
+  .photo-item img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; border: 2px solid var(--bordure); cursor: zoom-in; transition: transform 0.2s; }
+  .photo-item img:hover { transform: scale(1.03); border-color: var(--primaire); }
+  .photo-item span { display: block; font-size: 12px; color: var(--texte-clair); margin-top: 6px; font-weight: 700; text-align: center; }
+
+  /* Modal plein écran pour les photos */
+  .modal-photo { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.95); align-items: center; justify-content: center; padding: 20px; }
+  .modal-photo.visible { display: flex; }
+  .modal-photo img { max-width: 100%; max-height: 90vh; border-radius: 12px; box-shadow: 0 0 40px rgba(255,255,255,0.2); }
+  .modal-photo .fermer { position: absolute; top: 20px; right: 20px; background: white; color: #0f172a; border: none; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 16px; cursor: pointer; }
+
+  /* Produits avec images plus grandes */
+  .produit-item img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; cursor: zoom-in; }
 </style>
 </head>
 <body>
@@ -130,6 +145,15 @@
         <button type="submit" class="btn btn-principal">➕ Ajouter la publicité</button>
       </form>
       <div id="pubs-liste"></div>
+    </div>
+    <div class="carte" style="max-width:1200px; margin: 20px auto;">
+      <h2 style="font-size:18px; margin-bottom:12px;">⚙️ Configuration du site</h2>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:14px; font-weight:600;">Nombre maximum de vendeurs :</label>
+        <input type="number" id="max-vendeurs" min="1" max="1000" style="width:100px; padding:8px 12px; border:1px solid var(--bordure); border-radius:8px;">
+        <button class="btn btn-principal" style="padding:8px 16px;" onclick="enregistrerMaxVendeurs()">Enregistrer</button>
+        <span id="places-restantes-info" style="font-size:13px; color:var(--texte-clair);"></span>
+      </div>
     </div>
     <div class="stats">
       <div class="stat"><b id="stat-total">0</b><span>vendeurs</span></div>
@@ -183,7 +207,7 @@
       if (data === true) {
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
-        chargerVendeurs(); chargerJournal(); chargerPubs();
+        chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
       } else {
         erreurEl.textContent = "Mot de passe incorrect.";
         erreurEl.style.display = 'block';
@@ -373,7 +397,7 @@
       await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.approuver = approuver;
 
@@ -382,7 +406,7 @@
       if (!confirm(`❌ Confirmer le refus de "${v?.nom || id}" ?`)) return;
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
       await logAction('refuse', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.refuser = refuser;
 
@@ -390,14 +414,14 @@
       await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.suspendre = suspendre;
 
     async function supprimer(id) {
       if (!confirm('Supprimer ce vendeur ?')) return;
       await window.sb.from('vendeurs').delete().eq('id', id);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.supprimer = supprimer;
 
@@ -408,7 +432,7 @@
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
       await logAction('bloque', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.bloquer = bloquer;
 
@@ -429,7 +453,7 @@
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
       await logAction('suspendu', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.suspendreTemporairement = suspendreTemporairement;
 
@@ -446,7 +470,7 @@
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
       await logAction('reactive', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.reactiver = reactiver;
 
@@ -460,7 +484,7 @@
       if (!confirm(`✏️ Confirmer la modification de "${v.nom}" ?\n\nNouveau nom : ${nom}\nNouveau numéro : ${numero}`)) return;
       await window.sb.from('vendeurs').update({ nom: nom.trim(), numero: numero.trim() }).eq('id', id);
       await logAction('modifie', id, v.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.modifierVendeur = modifierVendeur;
 
@@ -482,7 +506,7 @@
       const valeur = nouvelle.trim() === '' ? null : parseInt(nouvelle);
       if (valeur !== null && (isNaN(valeur) || valeur < 1)) return alert('Valeur invalide.');
       await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.changerLimiteVendeur = changerLimiteVendeur;
 
@@ -496,7 +520,7 @@
       await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
       await logAction('quota_modifie', id, v?.nom + ' → ' + valeur);
       alert('Quota mis à jour : ' + valeur + ' produits.');
-      chargerVendeurs(); chargerJournal(); chargerPubs();
+      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
     }
     window.changerQuota = changerQuota;
 
@@ -656,6 +680,29 @@
       chargerVendeurs();
     }
     window.supprimerProduitAdmin = supprimerProduitAdmin;
+
+
+    // ============ CONFIG MAX VENDEURS ============
+    async function chargerMaxVendeurs() {
+      const { data } = await window.sb.from('config').select('valeur').eq('cle', 'max_vendeurs').maybeSingle();
+      if (data) document.getElementById('max-vendeurs').value = data.valeur;
+
+      const { count } = await window.sb.from('vendeurs').select('*', { count: 'exact', head: true });
+      const max = data ? parseInt(data.valeur) : 80;
+      const restantes = Math.max(0, max - (count || 0));
+      document.getElementById('places-restantes-info').textContent = `${count || 0} vendeurs inscrits · ${restantes} places restantes`;
+    }
+    window.chargerMaxVendeurs = chargerMaxVendeurs;
+
+    async function enregistrerMaxVendeurs() {
+      const v = document.getElementById('max-vendeurs').value;
+      if (!v || v < 1) return alert('Valeur invalide');
+      if (!confirm(`Confirmer la limite de ${v} vendeurs maximum ?`)) return;
+      await window.sb.from('config').upsert({ cle: 'max_vendeurs', valeur: String(v) });
+      alert('Limite mise à jour : ' + v + ' vendeurs');
+      chargerMaxVendeurs();
+    }
+    window.enregistrerMaxVendeurs = enregistrerMaxVendeurs;
 
 </script>
 </body>
