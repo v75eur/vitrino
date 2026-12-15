@@ -25,12 +25,12 @@
     <section class="hero">
       <h1>Ta boutique en ligne,<br><span>sans complication.</span></h1>
       <p>Crée ta vitrine en quelques minutes. Reçois tes commandes sur WhatsApp. Gratuit et libre pour tous.</p>
-      <div class="actions" id="actions-hero" style="opacity:0; pointer-events:none; transition: opacity 0.4s ease;">
+      <div class="actions" id="actions-hero" style="opacity:0.3; pointer-events:none; transition: opacity 0.4s ease;">
         <a href="inscription.html" id="btn-creer" class="btn btn-principal">Créer ma boutique</a>
         <a href="exemple.html" class="btn btn-secondaire">Voir un exemple</a>
       </div>
       <p id="msg-case" style="font-size:14px; color:#64748b; text-align:center; margin-top:12px; font-style:italic;">
-        👇 Coche la case en bas des règles pour afficher les boutons.
+        👇 Les boutons sont visibles mais inactifs. Coche la case en bas des règles pour les activer.
       </p>
     </section>
 
@@ -128,7 +128,7 @@
         msgCase.style.display = 'none';
         sessionStorage.setItem('regles_acceptees', '1');
       } else {
-        actionsHero.style.opacity = '0';
+        actionsHero.style.opacity = '0.3';
         actionsHero.style.pointerEvents = 'none';
         msgCase.style.display = 'block';
         sessionStorage.removeItem('regles_acceptees');
