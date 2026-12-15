@@ -158,6 +158,28 @@
     </div>
   </div>
 
+  
+  <!-- OVERLAY CHARGEMENT PDF -->
+  <div id="pdf-overlay" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.9); align-items:center; justify-content:center; flex-direction:column; gap:20px;">
+    <div style="width:90px; height:90px; border-radius:22px; background:linear-gradient(135deg,#8b5cf6,#6d28d9); display:flex; align-items:center; justify-content:center; font-size:44px; animation: pdf-pulse 1.2s ease-in-out infinite; box-shadow: 0 0 40px rgba(139,92,246,0.6);">📄</div>
+    <div style="color:white; font-size:18px; font-weight:800;">Génération du PDF...</div>
+    <div style="color:#cbd5e1; font-size:13px;">Chargement des photos et des données</div>
+    <div style="width:220px; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
+      <div id="pdf-progress" style="height:100%; width:0%; background:#8b5cf6; animation: pdf-progress-bar 1.8s ease-in-out infinite;"></div>
+    </div>
+  </div>
+  <style>
+    @keyframes pdf-pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(139,92,246,0.6); }
+      50% { transform: scale(1.08); box-shadow: 0 0 60px rgba(139,92,246,0.9); }
+    }
+    @keyframes pdf-progress-bar {
+      0% { width: 5%; }
+      50% { width: 75%; }
+      100% { width: 100%; }
+    }
+  </style>
+
   <div class="modal-photo" id="modal-photo" onclick="fermerPhoto()">
     <button class="fermer" onclick="fermerPhoto()">✕ Fermer</button>
     <img id="modal-photo-img" src="" alt="">
@@ -689,9 +711,14 @@
 
     // ============ EXPORT PDF PAR VENDEUR ============
     async function exporterPDFVendeur(id) {
-      // Afficher l'overlay de chargement
+      // Afficher l'overlay de chargement (forcé)
       const overlay = document.getElementById('pdf-overlay');
-      if (overlay) overlay.style.display = 'flex';
+      if (overlay) {
+        overlay.style.display = 'flex';
+        overlay.style.visibility = 'visible';
+        overlay.style.opacity = '1';
+      }
+      console.log('Overlay affiché:', !!overlay);
 
       try {
         const v = tousVendeurs.find(x => x.id === id);
@@ -888,7 +915,11 @@
         console.error('Erreur complete PDF:', err);
       } finally {
         // Cacher l'overlay
-        if (overlay) setTimeout(() => overlay.style.display = 'none', 500);
+        setTimeout(() => {
+          if (overlay) {
+            overlay.style.display = 'none';
+          }
+        }, 800);
       }
     }
     window.exporterPDFVendeur = exporterPDFVendeur;
@@ -911,26 +942,7 @@
 
 </script>
 
-  <!-- OVERLAY CHARGEMENT PDF -->
-  <div id="pdf-overlay" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.85); align-items:center; justify-content:center; flex-direction:column; gap:20px;">
-    <div style="width:80px; height:80px; border-radius:20px; background:linear-gradient(135deg,#ede9fe,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:36px; animation: pdf-pulse 1.2s ease-in-out infinite;">📄</div>
-    <div style="color:white; font-size:16px; font-weight:700;">Génération du PDF en cours...</div>
-    <div style="color:#cbd5e1; font-size:13px;">Chargement des photos et de la carte...</div>
-    <div style="width:200px; height:4px; background:rgba(255,255,255,0.2); border-radius:2px; overflow:hidden;">
-      <div id="pdf-progress" style="height:100%; width:0%; background:#8b5cf6; animation: pdf-progress-bar 2s ease-in-out infinite;"></div>
-    </div>
-  </div>
-  <style>
-    @keyframes pdf-pulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139,92,246,0.7); }
-      50% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(139,92,246,0); }
-    }
-    @keyframes pdf-progress-bar {
-      0% { width: 0%; }
-      50% { width: 70%; }
-      100% { width: 100%; }
-    }
-  </style>
+  
 
 </body>
 </html>
