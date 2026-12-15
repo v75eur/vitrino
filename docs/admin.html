@@ -164,6 +164,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -351,6 +353,7 @@
             <button class="btn-action btn-reactiver" onclick="reactiver('${v.id}')">▶️ Réactiver</button>
             <button class="btn-action btn-modifier" onclick="changerQuota('${v.id}', ${v.limite_produits || 6})">📦 Quota</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
+            <button class="btn-action" style="background:#ede9fe; color:#5b21b6;" onclick="exporterPDFVendeur('${v.id}')">📄 PDF</button>
             <button class="btn-action" style="background:#e0f2fe; color:#0369a1;" onclick="reinitialiserMdp('${v.id}')">🔑 MDP</button>
             <button class="btn-action btn-whatsapp" onclick="whatsappVendeur('${v.numero}', '${v.nom.replace(/'/g, "\\'")}')">💬 WhatsApp</button>
           </div>
@@ -669,6 +672,132 @@
       }
     }
     window.chargerNotifications = chargerNotifications;
+
+
+    // ============ EXPORT PDF PAR VENDEUR ============
+    async function exporterPDFVendeur(id) {
+      const v = tousVendeurs.find(x => x.id === id);
+      if (!v) return alert('Vendeur introuvable.');
+      if (!window.jspdf) return alert('La librairie PDF n\'est pas chargée. Recharge la page.');
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('p', 'mm', 'a4');
+      const largeurPage = 210;
+      const marge = 15;
+      const largeurContenu = largeurPage - marge * 2;
+      let y = marge;
+
+      // Titre
+      doc.setFontSize(22);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Linksh@p - Fiche vendeur', largeurPage / 2, y, { align: 'center' });
+      y += 10;
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, largeurPage / 2, y, { align: 'center' });
+      y += 12;
+
+      // Identité
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Identité', marge, y); y += 8;
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Nom : ${v.nom || '-'}`, marge, y); y += 6;
+      doc.text(`Numéro WhatsApp : ${v.numero || '-'}`, marge, y); y += 6;
+      const emailAffiche = (v.email && !v.email.includes('@linkshp.com') && !v.email.includes('@vitrino.auth')) ? v.email : 'Non renseigné';
+      doc.text(`Email : ${emailAffiche}`, marge, y); y += 6;
+      doc.text(`Date d'inscription : ${new Date(v.cree_le).toLocaleString('fr-FR')}`, marge, y); y += 6;
+      doc.text(`Statut : ${v.statut || '-'}`, marge, y); y += 6;
+      doc.text(`Quota produits : ${v.limite_produits || 'Non défini'}`, marge, y); y += 10;
+
+      // Photos
+      const photos = [
+        { url: v.selfie_url, label: 'Selfie' },
+        { url: v.cni_url, label: 'CIP' },
+        { url: boutique?.photo_url, label: 'Devanture' }
+      ].filter(p => p.url);
+
+      if (photos.length > 0) {
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Photos de vérification', marge, y); y += 8;
+        const largeurPhoto = (largeurContenu - 10) / Math.max(photos.length, 1);
+        let x = marge;
+        for (const p of photos) {
+          try {
+            const img = await chargerImageBase64(p.url);
+            doc.addImage(img, 'JPEG', x, y, largeurPhoto - 2, 40);
+            doc.setFontSize(9);
+            doc.text(p.label, x + (largeurPhoto / 2), y + 45, { align: 'center' });
+          } catch (e) {}
+          x += largeurPhoto;
+        }
+        y += 55;
+      }
+
+      // Boutique
+      const { data: boutiques } = await window.sb.from('boutiques').select('*').eq('vendeur_id', v.id);
+      const boutique = boutiques && boutiques[0];
+      if (boutique) {
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Boutique', marge, y); y += 8;
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Nom : ${boutique.nom || '-'}`, marge, y); y += 6;
+        doc.text(`Slug : ${boutique.slug || '-'}`, marge, y); y += 6;
+        doc.text(`Catégorie : ${boutique.categorie || '-'}`, marge, y); y += 6;
+        doc.text(`Description : ${(boutique.description || '-').slice(0, 100)}`, marge, y); y += 6;
+        doc.text(`Localisation : ${boutique.latitude || '-'}, ${boutique.longitude || '-'}`, marge, y); y += 10;
+
+        // Statistiques
+        const { data: ev } = await window.sb.from('evenements').select('type').eq('boutique_id', boutique.id);
+        const visites = (ev || []).filter(e => e.type === 'visite').length;
+        const contacts = (ev || []).filter(e => e.type === 'clic').length;
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Statistiques', marge, y); y += 8;
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Visites : ${visites}`, marge, y); y += 6;
+        doc.text(`Contacts WhatsApp : ${contacts}`, marge, y); y += 10;
+
+        // Produits
+        const { data: produits } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id);
+        if (produits && produits.length > 0) {
+          doc.setFontSize(16);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`Produits (${produits.length})`, marge, y); y += 8;
+          doc.setFontSize(11);
+          doc.setFont('helvetica', 'normal');
+          for (const p of produits) {
+            doc.text(`- ${p.nom} : ${p.prix} F ${p.suspendu ? '(SUSPENDU)' : ''}`, marge, y);
+            y += 6;
+            if (y > 270) { doc.addPage(); y = marge; }
+          }
+        }
+      }
+
+      doc.save(`fiche-vendeur-${v.nom.replace(/\s+/g, '-')}.pdf`);
+    }
+    window.exporterPDFVendeur = exporterPDFVendeur;
+
+    // Helper : convertir une URL d'image en base64
+    async function chargerImageBase64(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width; canvas.height = img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          resolve(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
 
 </script>
 </body>
