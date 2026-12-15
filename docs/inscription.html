@@ -50,7 +50,16 @@
       <form id="form-inscription">
 
         <div class="section-titre">👤 Tes informations</div>
-        <div class="champ"><label>Nom complet *</label><input type="text" id="nom" required></div>
+        <div class="champ">
+            <label>Prénom *</label>
+            <input type="text" id="prenom" placeholder="Ex: Fatou" required>
+            <span class="aide">Mets exactement ce qui est écrit sur ta carte d'identité (CIP).</span>
+          </div>
+          <div class="champ">
+            <label>Nom *</label>
+            <input type="text" id="nom" placeholder="Ex: Dossou" required>
+            <span class="aide">⚠️ Mets exactement ce qui est écrit sur ta carte d'identité (CIP).</span>
+          </div>
         <div class="champ">
           <label>Numéro WhatsApp (Bénin, 10 chiffres commençant par 01) *</label>
           <input type="tel" id="numero" placeholder="01 97 00 00 00" maxlength="14" required>
