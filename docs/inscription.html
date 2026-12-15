@@ -41,7 +41,7 @@
       <p>Gratuit et libre pour tous.</p>
     </div>
 
-    <!-- JAUGE DE PROGRESSION -->
+    <!-- JAUGE -->
     <div class="jauge-container">
       <div class="jauge-label"><span>Progression</span><span id="jauge-pourcent">0 %</span></div>
       <div class="jauge-bar"><div class="jauge-fill" id="jauge-fill"></div></div>
@@ -127,6 +127,8 @@
         </div>
 
         <div class="section-titre">🔒 Vérification</div>
+
+        <!-- SELFIE : caméra en direct -->
         <div class="champ">
           <label>Selfie (photo de toi) *</label>
           <div class="upload" onclick="ouvrirCameraSelfie()" style="cursor:pointer;">
@@ -137,15 +139,7 @@
           <div class="apercu" id="apercu-selfie"></div>
         </div>
 
-        <!-- MODALE CAMÉRA SELFIE -->
-        <div id="modal-camera" style="display:none; position:fixed; inset:0; z-index:99999; background:#000; flex-direction:column; align-items:center; justify-content:center;">
-          <video id="video-selfie" autoplay playsinline muted style="width:100%; max-width:500px; border-radius:12px; transform:scaleX(-1);"></video>
-          <div style="display:flex; gap:12px; margin-top:20px;">
-            <button type="button" onclick="capturerSelfie()" style="padding:16px 32px; background:#15803d; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">📸 Capturer</button>
-            <button type="button" onclick="fermerCamera()" style="padding:16px 32px; background:#dc2626; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">✕ Annuler</button>
-          </div>
-        </div>
-
+        <!-- CIP : menu photo / fichier -->
         <div class="champ">
           <label>Photo de ta CIP *</label>
           <div class="upload" onclick="choisirCip()" style="cursor:pointer;">
@@ -184,6 +178,15 @@
     </div>
   </div>
 
+  <!-- MODALE CAMÉRA SELFIE -->
+  <div id="modal-camera" style="display:none; position:fixed; inset:0; z-index:99999; background:#000; flex-direction:column; align-items:center; justify-content:center;">
+    <video id="video-selfie" autoplay playsinline muted style="width:100%; max-width:500px; border-radius:12px; transform:scaleX(-1);"></video>
+    <div style="display:flex; gap:12px; margin-top:20px;">
+      <button type="button" onclick="capturerSelfie()" style="padding:16px 32px; background:#15803d; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">📸 Capturer</button>
+      <button type="button" onclick="fermerCamera()" style="padding:16px 32px; background:#dc2626; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">✕ Annuler</button>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -218,7 +221,7 @@
     }
     window.apercuImage = apercuImage;
 
-    // ---- SET CIP (copie le fichier dans l'input caché) ----
+    // ---- SET CIP ----
     function setCip(input) {
       if (!input.files || !input.files[0]) return;
       const file = input.files[0];
@@ -230,9 +233,11 @@
     }
     window.setCip = setCip;
 
-    // ---- CHOIX CIP (caméra ou fichier) ----
+    // ---- MENU CHOIX CIP ----
     function choisirCip() {
-      // Créer un menu visuel avec 2 boutons
+      const existant = document.getElementById('menu-cip');
+      if (existant) existant.remove();
+
       const menu = document.createElement('div');
       menu.id = 'menu-cip';
       menu.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.85); display:flex; align-items:center; justify-content:center; padding:20px;';
@@ -240,25 +245,80 @@
         <div style="background:white; border-radius:16px; padding:24px; max-width:360px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
           <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:8px; text-align:center;">📎 Ajouter ma CIP</h3>
           <p style="font-size:13px; color:#64748b; text-align:center; margin-bottom:20px;">Choisis comment tu veux ajouter ta carte d'identité</p>
-          
-          <button type="button" onclick="document.getElementById('file-cni-camera').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:linear-gradient(135deg,#15803d,#22c55e); color:white; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
-            📸 Prendre une photo
-          </button>
-          
-          <button type="button" onclick="document.getElementById('file-cni-fichier').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:#f8fafc; color:#0f172a; border:2px solid #e2e8f0; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
-            📎 Joindre un fichier
-          </button>
-          
-          <button type="button" onclick="document.getElementById('menu-cip').remove();" style="width:100%; padding:12px; background:none; color:#64748b; border:none; font-size:14px; font-weight:600; cursor:pointer;">
-            Annuler
-          </button>
+          <button type="button" onclick="document.getElementById('file-cni-camera').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:linear-gradient(135deg,#15803d,#22c55e); color:white; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer;">📸 Prendre une photo</button>
+          <button type="button" onclick="document.getElementById('file-cni-fichier').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:#f8fafc; color:#0f172a; border:2px solid #e2e8f0; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer;">📎 Joindre un fichier</button>
+          <button type="button" onclick="document.getElementById('menu-cip').remove();" style="width:100%; padding:12px; background:none; color:#64748b; border:none; font-size:14px; font-weight:600; cursor:pointer;">Annuler</button>
         </div>
       `;
       document.body.appendChild(menu);
-      // Fermer si on clique en dehors du menu
       menu.addEventListener('click', (e) => { if (e.target === menu) menu.remove(); });
     }
     window.choisirCip = choisirCip;
+
+    // ---- CAMÉRA SELFIE (getUserMedia) ----
+    let streamSelfie = null;
+
+    async function ouvrirCameraSelfie() {
+      const modal = document.getElementById('modal-camera');
+      const video = document.getElementById('video-selfie');
+      modal.style.display = 'flex';
+
+      try {
+        streamSelfie = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = streamSelfie;
+      } catch (err) {
+        modal.style.display = 'none';
+        let msg = "❌ Impossible d'ouvrir la caméra.";
+        if (err.name === 'NotAllowedError') msg = "❌ Autorise la caméra dans les paramètres du navigateur.";
+        else if (err.name === 'NotFoundError') msg = "❌ Aucune caméra détectée sur cet appareil.";
+        else if (err.name === 'NotReadableError') msg = "❌ La caméra est occupée par une autre application.";
+        alert(msg);
+      }
+    }
+    window.ouvrirCameraSelfie = ouvrirCameraSelfie;
+
+    function capturerSelfie() {
+      const video = document.getElementById('video-selfie');
+      if (!video.videoWidth) return alert('La caméra n\'est pas prête. Réessaie dans 1 seconde.');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0);
+
+      canvas.toBlob(blob => {
+        const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
+        const hidden = document.getElementById('file-selfie');
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        hidden.files = dt.files;
+        const el = document.getElementById('apercu-selfie');
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(blob);
+        el.appendChild(img);
+        fermerCamera();
+        majJauge();
+      }, 'image/jpeg', 0.85);
+    }
+    window.capturerSelfie = capturerSelfie;
+
+    function fermerCamera() {
+      const modal = document.getElementById('modal-camera');
+      modal.style.display = 'none';
+      if (streamSelfie) {
+        streamSelfie.getTracks().forEach(t => t.stop());
+        streamSelfie = null;
+      }
+      const video = document.getElementById('video-selfie');
+      if (video) video.srcObject = null;
+    }
+    window.fermerCamera = fermerCamera;
 
     // ---- FORCE MOT DE PASSE ----
     function verifierForce() {
@@ -360,7 +420,7 @@
     document.getElementById('form-inscription').addEventListener('input', majJauge);
     document.getElementById('form-inscription').addEventListener('change', majJauge);
 
-    // ---- GÉNÉRATION PDF DE PREUVE ----
+    // ---- PDF PREUVE ----
     async function genererPDFPreuve(infos) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
@@ -482,19 +542,10 @@
         });
         if (bErr) throw new Error("Boutique : " + bErr.message);
 
-        // PDF preuve
         try { await genererPDFPreuve({ nom: document.getElementById('prenom').value.trim() + ' ' + document.getElementById('nom').value.trim(), numero, email: emailSaisi, date: dateAcceptation, boutique: nomBoutique }); } catch (e) {}
 
-        // Fichier TXT identifiants
         try {
-          const contenu = `===== IDENTIFIANTS LINKSH@P =====\n\n` +
-            `Numéro WhatsApp : ${numero}\n` +
-            `Mot de passe : ${mdp}\n\n` +
-            `⚠️ CONSERVE CE FICHIER PRÉCIEUSEMENT.\n` +
-            `Aucune récupération automatique n'est possible.\n` +
-            `En cas de perte, contacte le service au 0160315458 (WhatsApp).\n\n` +
-            `📅 Créé le : ${new Date().toLocaleString('fr-FR')}\n` +
-            `🌐 Site : https://vitrino-cvab.onrender.com\n`;
+          const contenu = `===== IDENTIFIANTS LINKSH@P =====\n\nNuméro WhatsApp : ${numero}\nMot de passe : ${mdp}\n\n⚠️ CONSERVE CE FICHIER PRÉCIEUSEMENT.\nAucune récupération automatique n'est possible.\nEn cas de perte, contacte le service au 0160315458 (WhatsApp).\n\n📅 Créé le : ${new Date().toLocaleString('fr-FR')}\n🌐 Site : https://vitrino-cvab.onrender.com\n`;
           const blob = new Blob([contenu], { type: 'text/plain;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -504,7 +555,7 @@
           URL.revokeObjectURL(url);
         } catch (e) { console.error('Erreur génération TXT :', e); }
 
-        alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp pour un entretien.\n\n💬 Rassurez-vous : personne ne vous demandera d'argent. C'est uniquement pour nous assurer que vous êtes une personne de confiance.\n\n📄 Un fichier 'identifiants-linkshp.txt' a été téléchargé.\n\n⚠️ CONSERVEZ-LE PRÉCIEUSEMENT : il contient votre numéro et votre mot de passe.\n\n📞 Contact du site : 0160315458");
+        alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp pour un entretien.\n\n💬 Rassurez-vous : personne ne vous demandera d'argent.\n\n📄 Un fichier 'identifiants-linkshp.txt' a été téléchargé.\n\n⚠️ CONSERVEZ-LE PRÉCIEUSEMENT.\n\n📞 Contact du site : 0160315458");
         window.location.href = "connexion.html";
       } catch (e) {
         err("Erreur : " + e.message);
@@ -514,146 +565,6 @@
     });
 
     majJauge();
-  
-    // ============ CAMÉRA SELFIE EN DIRECT (getUserMedia) ============
-    let streamSelfie = null;
-
-    async function ouvrirCameraSelfie() {
-      const modal = document.getElementById('modal-camera');
-      const video = document.getElementById('video-selfie');
-      modal.style.display = 'flex';
-
-      try {
-        // Demander la caméra AVANT (facingMode: user)
-        streamSelfie = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        video.srcObject = streamSelfie;
-      } catch (err) {
-        modal.style.display = 'none';
-        let msg = "❌ Impossible d'ouvrir la caméra.";
-        if (err.name === 'NotAllowedError') msg = "❌ Autorise la caméra dans les paramètres du navigateur.";
-        else if (err.name === 'NotFoundError') msg = "❌ Aucune caméra détectée sur cet appareil.";
-        else if (err.name === 'NotReadableError') msg = "❌ La caméra est occupée par une autre application.";
-        alert(msg);
-      }
-    }
-    window.ouvrirCameraSelfie = ouvrirCameraSelfie;
-
-    function capturerSelfie() {
-      const video = document.getElementById('video-selfie');
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      // Miroir horizontal (comme la caméra frontale)
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0);
-
-      canvas.toBlob(blob => {
-        const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
-        // Copier dans l'input caché
-        const hidden = document.getElementById('file-selfie');
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        hidden.files = dt.files;
-        // Aperçu
-        const el = document.getElementById('apercu-selfie');
-        el.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(blob);
-        el.appendChild(img);
-        // Fermer la caméra
-        fermerCamera();
-        majJauge();
-      }, 'image/jpeg', 0.85);
-    }
-    window.capturerSelfie = capturerSelfie;
-
-    function fermerCamera() {
-      const modal = document.getElementById('modal-camera');
-      modal.style.display = 'none';
-      if (streamSelfie) {
-        streamSelfie.getTracks().forEach(t => t.stop());
-        streamSelfie = null;
-      }
-      const video = document.getElementById('video-selfie');
-      if (video) video.srcObject = null;
-    }
-    window.fermerCamera = fermerCamera;
-
-
-    // ============ CAMÉRA SELFIE EN DIRECT (getUserMedia) ============
-    let streamSelfie = null;
-
-    async function ouvrirCameraSelfie() {
-      const modal = document.getElementById('modal-camera');
-      const video = document.getElementById('video-selfie');
-      modal.style.display = 'flex';
-
-      try {
-        // Demander la caméra AVANT (facingMode: user)
-        streamSelfie = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        video.srcObject = streamSelfie;
-      } catch (err) {
-        modal.style.display = 'none';
-        let msg = "❌ Impossible d'ouvrir la caméra.";
-        if (err.name === 'NotAllowedError') msg = "❌ Autorise la caméra dans les paramètres du navigateur.";
-        else if (err.name === 'NotFoundError') msg = "❌ Aucune caméra détectée sur cet appareil.";
-        else if (err.name === 'NotReadableError') msg = "❌ La caméra est occupée par une autre application.";
-        alert(msg);
-      }
-    }
-    window.ouvrirCameraSelfie = ouvrirCameraSelfie;
-
-    function capturerSelfie() {
-      const video = document.getElementById('video-selfie');
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      // Miroir horizontal (comme la caméra frontale)
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0);
-
-      canvas.toBlob(blob => {
-        const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
-        // Copier dans l'input caché
-        const hidden = document.getElementById('file-selfie');
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        hidden.files = dt.files;
-        // Aperçu
-        const el = document.getElementById('apercu-selfie');
-        el.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(blob);
-        el.appendChild(img);
-        // Fermer la caméra
-        fermerCamera();
-        majJauge();
-      }, 'image/jpeg', 0.85);
-    }
-    window.capturerSelfie = capturerSelfie;
-
-    function fermerCamera() {
-      const modal = document.getElementById('modal-camera');
-      modal.style.display = 'none';
-      if (streamSelfie) {
-        streamSelfie.getTracks().forEach(t => t.stop());
-        streamSelfie = null;
-      }
-      const video = document.getElementById('video-selfie');
-      if (video) video.srcObject = null;
-    }
-    window.fermerCamera = fermerCamera;
-
-</script>
+  </script>
 </body>
 </html>
