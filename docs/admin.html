@@ -191,6 +191,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-image@0.4.0/leaflet-image.js"></script>
   <script>
     const MOT_DE_PASSE = 'RickRoss1994@';
     let tousVendeurs = [], filtreActif = 'tous', rechercheActive = '';
@@ -773,6 +774,7 @@
             document.body.appendChild(mapTempDiv);
 
             const mapTemp = L.map('carte-temp-pdf', { zoomControl: false, attributionControl: false }).setView([boutique.latitude, boutique.longitude], 15);
+            window.carteTemp = mapTemp;
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapTemp);
 
             // Marqueur boutique (vert)
@@ -790,13 +792,13 @@
             }
 
             // Attendre le chargement des tuiles
-            await new Promise(r => setTimeout(r, 2000));
+            await new Promise(r => setTimeout(r, 3000));
 
             // Capture
             carteCapture = await capturerCarteLeaflet('carte-temp-pdf');
 
             // Nettoyer
-            mapTemp.remove();
+            mapTemp.remove(); window.carteTemp = null;
             mapTempDiv.remove();
           } catch (e) {
             console.error('Erreur carte temp:', e);
