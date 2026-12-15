@@ -12,18 +12,15 @@
   .admin-content { max-width: 1200px; margin: 0 auto; padding: 20px; display: none; }
   .admin-content.visible { display: block; }
 
-  .lock-screen { max-width: 400px; margin: 80px auto; padding: 0 20px; text-align: center; }
-  .lock-screen h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
-  .lock-screen p { color: var(--texte-clair); margin-bottom: 24px; }
-  .lock-screen input { width: 100%; padding: 14px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; margin-bottom: 12px; text-align: center; }
-  .lock-screen input:focus { outline: none; border-color: var(--primaire); }
-
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
   .stat { background: white; border: 1px solid var(--bordure); border-radius: 12px; padding: 16px; text-align: center; }
-  .stat b { display: block; font-size: 28px; color: var(--primaire); }
+  .stat b { display: block; font-size: 26px; color: var(--primaire); }
   .stat span { font-size: 12px; color: var(--texte-clair); }
 
-  .search-bar { width: 100%; padding: 12px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 15px; margin-bottom: 16px; }
+  .section-admin { background: white; border: 1px solid var(--bordure); border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+  .section-admin h2 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+
+  .search-bar { width: 100%; padding: 12px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 15px; margin-bottom: 12px; }
   .filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
   .filter-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--bordure); background: white; cursor: pointer; font-size: 13px; font-weight: 600; }
   .filter-btn.active { background: var(--primaire); color: white; border-color: var(--primaire); }
@@ -35,39 +32,51 @@
   .badge-approuve { background: #dcfce7; color: #15803d; }
   .badge-refuse { background: #fee2e2; color: #dc2626; }
   .badge-suspendu { background: #f3f4f6; color: #374151; }
+  .badge-bloque { background: #fecaca; color: #991b1b; }
 
   .section-detail { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--bordure); }
   .section-detail:last-child { border-bottom: none; }
-  .section-detail h4 { font-size: 14px; font-weight: 800; color: var(--primaire); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .section-detail h4 { font-size: 14px; font-weight: 800; color: var(--primaire); margin-bottom: 10px; text-transform: uppercase; }
   .grille-infos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .info-item { font-size: 14px; }
   .info-item b { display: block; color: var(--texte-clair); font-size: 11px; text-transform: uppercase; margin-bottom: 2px; }
 
   .photos-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .photo-item { text-align: center; cursor: pointer; }
-  .photo-item img { width: 100%; height: 130px; object-fit: cover; border-radius: 10px; border: 2px solid var(--bordure); transition: transform 0.2s; }
-  .photo-item img:hover { transform: scale(1.03); border-color: var(--primaire); }
-  .photo-item span { display: block; font-size: 11px; color: var(--texte-clair); margin-top: 4px; font-weight: 600; }
+  .photo-item { text-align: center; cursor: zoom-in; }
+  .photo-item img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; border: 2px solid var(--bordure); }
+  .photo-item span { display: block; font-size: 11px; color: var(--texte-clair); margin-top: 4px; font-weight: 700; }
 
-  .vendeur-carte { height: 220px; border-radius: 10px; border: 1px solid var(--bordure); }
+  .carte-admin { height: 240px; width: 100%; border-radius: 10px; border: 1px solid var(--bordure); margin-top: 8px; }
+  .outils-carte { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .btn-outil { flex: 1; min-width: 120px; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--bordure); background: var(--fond-alt); color: var(--texte); cursor: pointer; text-decoration: none; text-align: center; }
+  .btn-outil.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
+  .btn-outil.whatsapp { background: #25D366; color: white; border-color: #25D366; }
 
   .produits-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .produit-item { background: var(--fond-alt); border-radius: 10px; padding: 10px; font-size: 13px; border: 1px solid var(--bordure); }
-  .produit-item img { width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; }
+  .produit-item img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; cursor: zoom-in; }
   .produit-item b { display: block; font-size: 13px; }
   .produit-item span { color: var(--primaire); font-weight: 700; }
 
   .vendeur-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
-  .btn-action { padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; border: none; }
+  .btn-action { padding: 10px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12px; border: none; }
   .btn-approuver { background: var(--primaire); color: white; }
   .btn-refuser { background: #fee2e2; color: #dc2626; }
-  .btn-suspendre { background: #f3f4f6; color: #374151; }
+  .btn-bloquer { background: #fef3c7; color: #92400e; }
+  .btn-suspendre { background: #fde68a; color: #78350f; }
+  .btn-reactiver { background: #dcfce7; color: #15803d; }
+  .btn-modifier { background: #e0f2fe; color: #0369a1; }
   .btn-supprimer { background: #fecaca; color: #991b1b; }
-  .btn-reset { background: #e0f2fe; color: #0369a1; }
+  .btn-whatsapp { background: #25D366; color: white; }
 
-  .modal-photo { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; padding: 20px; }
+  .modal-photo { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.95); align-items: center; justify-content: center; padding: 20px; }
   .modal-photo.visible { display: flex; }
   .modal-photo img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
+  .modal-photo .fermer { position: absolute; top: 20px; right: 20px; background: white; border: none; padding: 12px 20px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+
+  .lock-screen { max-width: 400px; margin: 80px auto; padding: 0 20px; text-align: center; }
+  .lock-screen h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .lock-screen input { width: 100%; padding: 14px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; margin-bottom: 12px; text-align: center; }
 
   @media (max-width: 768px) {
     .stats { grid-template-columns: 1fr 1fr; }
@@ -75,35 +84,6 @@
     .photos-grille { grid-template-columns: 1fr 1fr; }
     .vendeur-actions { grid-template-columns: 1fr 1fr; }
   }
-
-  .btn-bloquer { background: #fef3c7; color: #92400e; }
-  .btn-suspendre-temp { background: #fde68a; color: #78350f; }
-  .btn-reactiver { background: #dcfce7; color: #15803d; }
-  .btn-modifier { background: #e0f2fe; color: #0369a1; }
-  .info-item.bloque { background: #fee2e2; padding: 8px 10px; border-radius: 8px; }
-  .info-item.suspendu { background: #fef3c7; padding: 8px 10px; border-radius: 8px; }
-
-  .carte-admin { height: 280px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; }
-  .outils-carte-admin { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .btn-outil-admin { flex: 1; min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--fond-alt); color: var(--texte); padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--bordure); cursor: pointer; text-decoration: none; }
-  .btn-outil-admin.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
-  .btn-outil-admin.whatsapp { background: #25D366; color: white; border-color: #25D366; }
-  .itineraire-admin-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--primaire); text-align: center; display: none; }
-
-  .photos-grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  @media (min-width: 768px) { .photos-grille { grid-template-columns: repeat(4, 1fr); } }
-  .photo-item img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; border: 2px solid var(--bordure); cursor: zoom-in; transition: transform 0.2s; }
-  .photo-item img:hover { transform: scale(1.03); border-color: var(--primaire); }
-  .photo-item span { display: block; font-size: 12px; color: var(--texte-clair); margin-top: 6px; font-weight: 700; text-align: center; }
-
-  /* Modal plein écran pour les photos */
-  .modal-photo { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.95); align-items: center; justify-content: center; padding: 20px; }
-  .modal-photo.visible { display: flex; }
-  .modal-photo img { max-width: 100%; max-height: 90vh; border-radius: 12px; box-shadow: 0 0 40px rgba(255,255,255,0.2); }
-  .modal-photo .fermer { position: absolute; top: 20px; right: 20px; background: white; color: #0f172a; border: none; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 16px; cursor: pointer; }
-
-  /* Produits avec images plus grandes */
-  .produit-item img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; cursor: zoom-in; }
 </style>
 </head>
 <body>
@@ -115,28 +95,39 @@
     <a href="index.html" class="lien-connexion">← Retour</a>
   </header>
 
-  <!-- ÉCRAN DE MOT DE PASSE (TOUJOURS AFFICHÉ AU DÉBUT) -->
   <div id="lock-screen" class="lock-screen">
     <h1>🔒 Accès administrateur</h1>
-    <p>Entre le mot de passe pour accéder au panneau de contrôle.</p>
-    <input type="password" id="admin-mdp" placeholder="Mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter')deverrouiller()">
+    <input type="password" id="admin-mdp" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')deverrouiller()">
     <div id="erreur-lock" class="erreur"></div>
     <button class="btn btn-principal" style="width:100%;" onclick="deverrouiller()">Déverrouiller</button>
   </div>
 
-  <!-- CONTENU ADMIN -->
   <div id="admin-content" class="admin-content">
-    <div class="form-header" style="text-align:center; margin: 20px 0;">
-      <h1>Tableau de bord admin</h1>
-      <p>Tous les détails de chaque vendeur.</p>
+    <div style="text-align:center; margin: 20px 0;">
+      <h1 style="font-size: 28px; font-weight: 800;">Tableau de bord admin</h1>
+      <p style="color: var(--texte-clair);">📞 Numéro WhatsApp officiel : <strong>0160315458</strong></p>
     </div>
 
-    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px; margin-bottom:20px; text-align:center; font-size:14px;">
-      📞 Numéro WhatsApp officiel du site : <strong>0160315458</strong> — les vendeurs vous contacteront sur ce numéro.
+    <div class="stats">
+      <div class="stat"><b id="stat-total">0</b><span>vendeurs</span></div>
+      <div class="stat"><b id="stat-attente">0</b><span>en attente</span></div>
+      <div class="stat"><b id="stat-approuve">0</b><span>approuvés</span></div>
+      <div class="stat"><b id="stat-refuse">0</b><span>refusés</span></div>
+      <div class="stat"><b id="stat-suspendu">0</b><span>suspendus</span></div>
     </div>
-    <div class="carte" style="max-width:1200px; margin: 20px auto;">
-      <h2 style="font-size:18px; margin-bottom:12px;">📢 Publicités (bandeau défilant)</h2>
-      <p style="font-size:13px; color:var(--texte-clair); margin-bottom:12px;">Ces publicités s'affichent en haut de toutes les pages du site.</p>
+
+    <div class="section-admin">
+      <h2>⚙️ Configuration</h2>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:14px; font-weight:600;">Nombre maximum de vendeurs :</label>
+        <input type="number" id="max-vendeurs" min="1" style="width:100px; padding:8px 12px; border:1px solid var(--bordure); border-radius:8px;">
+        <button class="btn btn-principal" style="padding:8px 16px;" onclick="enregistrerMaxVendeurs()">Enregistrer</button>
+        <span id="places-info" style="font-size:13px; color:var(--texte-clair);"></span>
+      </div>
+    </div>
+
+    <div class="section-admin">
+      <h2>📢 Publicités (bandeau défilant)</h2>
       <form id="form-pub" style="display:grid; gap:8px; margin-bottom:16px;">
         <input type="text" id="pub-titre" placeholder="Titre (ex: PROMO)" required style="padding:10px; border:1px solid var(--bordure); border-radius:8px;">
         <input type="text" id="pub-texte" placeholder="Texte défilant..." required style="padding:10px; border:1px solid var(--bordure); border-radius:8px;">
@@ -146,41 +137,28 @@
       </form>
       <div id="pubs-liste"></div>
     </div>
-    <div class="carte" style="max-width:1200px; margin: 20px auto;">
-      <h2 style="font-size:18px; margin-bottom:12px;">⚙️ Configuration du site</h2>
-      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-        <label style="font-size:14px; font-weight:600;">Nombre maximum de vendeurs :</label>
-        <input type="number" id="max-vendeurs" min="1" max="1000" style="width:100px; padding:8px 12px; border:1px solid var(--bordure); border-radius:8px;">
-        <button class="btn btn-principal" style="padding:8px 16px;" onclick="enregistrerMaxVendeurs()">Enregistrer</button>
-        <span id="places-restantes-info" style="font-size:13px; color:var(--texte-clair);"></span>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="stat-total">0</b><span>vendeurs</span></div>
-      <div class="stat"><b id="stat-attente">0</b><span>en attente</span></div>
-      <div class="stat"><b id="stat-approuve">0</b><span>approuvés</span></div>
-      <div class="stat"><b id="stat-refuse">0</b><span>refusés</span></div>
-    </div>
 
-    <input type="text" class="search-bar" id="recherche" placeholder="🔍 Rechercher un vendeur...">
-    <div class="filters">
-      <button class="filter-btn active" data-filter="tous" onclick="filtrer('tous')">Tous</button>
-      <button class="filter-btn" data-filter="en_attente" onclick="filtrer('en_attente')">En attente</button>
-      <button class="filter-btn" data-filter="approuve" onclick="filtrer('approuve')">Approuvés</button>
-      <button class="filter-btn" data-filter="refuse" onclick="filtrer('refuse')">Refusés</button>
-      <button class="filter-btn" data-filter="suspendu" onclick="filtrer('suspendu')">Suspendus</button>
-    </div>
-
-    
-    
-    <div class="carte" style="max-width:1200px; margin: 20px auto;">
-      <h2 style="font-size:18px; margin-bottom:12px;">📋 Journal des actions admin</h2>
+    <div class="section-admin">
+      <h2>📋 Journal des actions admin</h2>
       <div id="journal-admin" style="font-size:13px; color:var(--texte-clair);">Chargement...</div>
     </div>
-    <div id="vendeurs-liste"></div>
+
+    <div class="section-admin">
+      <h2>👥 Vendeurs</h2>
+      <input type="text" class="search-bar" id="recherche" placeholder="🔍 Rechercher (nom, numéro, email)...">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="tous" onclick="filtrer('tous')">Tous</button>
+        <button class="filter-btn" data-filter="en_attente" onclick="filtrer('en_attente')">En attente</button>
+        <button class="filter-btn" data-filter="approuve" onclick="filtrer('approuve')">Approuvés</button>
+        <button class="filter-btn" data-filter="refuse" onclick="filtrer('refuse')">Refusés</button>
+        <button class="filter-btn" data-filter="suspendu" onclick="filtrer('suspendu')">Suspendus</button>
+      </div>
+      <div id="vendeurs-liste"></div>
+    </div>
   </div>
 
   <div class="modal-photo" id="modal-photo" onclick="fermerPhoto()">
+    <button class="fermer" onclick="fermerPhoto()">✕ Fermer</button>
     <img id="modal-photo-img" src="" alt="">
   </div>
 
@@ -190,24 +168,18 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let tousVendeurs = [], filtreActif = 'tous', rechercheActive = '';
-    const cartes = [];
-
-    // On force l'affichage de l'écran de mot de passe au démarrage
-    // (plus de sessionStorage : chaque visite demande le mot de passe)
 
     async function deverrouiller() {
       const mdp = document.getElementById('admin-mdp').value;
       const erreurEl = document.getElementById('erreur-lock');
       erreurEl.style.display = 'none';
       if (!mdp) { erreurEl.textContent = "Entre le mot de passe."; erreurEl.style.display = 'block'; return; }
-
-      // Vérification côté Supabase (le mot de passe n'est jamais dans le code)
       const { data, error } = await window.sb.rpc('verifier_admin', { mdp });
-      if (error) { erreurEl.textContent = "Erreur serveur : " + error.message; erreurEl.style.display = 'block'; return; }
+      if (error) { erreurEl.textContent = "Erreur : " + error.message; erreurEl.style.display = 'block'; return; }
       if (data === true) {
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('admin-content').classList.add('visible');
-        chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+        chargerTout();
       } else {
         erreurEl.textContent = "Mot de passe incorrect.";
         erreurEl.style.display = 'block';
@@ -215,20 +187,66 @@
     }
     window.deverrouiller = deverrouiller;
 
-    function ouvrirPhoto(src) { document.getElementById('modal-photo-img').src = src; document.getElementById('modal-photo').classList.add('visible'); }
+    function ouvrirPhoto(src) {
+      if (!src) return;
+      document.getElementById('modal-photo-img').src = src;
+      document.getElementById('modal-photo').classList.add('visible');
+    }
     function fermerPhoto() { document.getElementById('modal-photo').classList.remove('visible'); }
     window.ouvrirPhoto = ouvrirPhoto; window.fermerPhoto = fermerPhoto;
 
+    async function chargerTout() {
+      await chargerVendeurs();
+      await chargerConfig();
+      await chargerPubs();
+      await chargerJournal();
+    }
+
     async function chargerVendeurs() {
-      const listeEl = document.getElementById('vendeurs-liste');
-      const { data: vendeurs, error } = await window.sb.from('vendeurs').select('*').order('cree_le', { ascending: false });
-      if (error) { listeEl.innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>'; return; }
-      tousVendeurs = vendeurs;
-      document.getElementById('stat-total').textContent = vendeurs.length;
-      document.getElementById('stat-attente').textContent = vendeurs.filter(v => v.statut === 'en_attente').length;
-      document.getElementById('stat-approuve').textContent = vendeurs.filter(v => v.statut === 'approuve').length;
-      document.getElementById('stat-refuse').textContent = vendeurs.filter(v => v.statut === 'refuse').length;
+      const { data, error } = await window.sb.from('vendeurs').select('*').order('cree_le', { ascending: false });
+      if (error) { document.getElementById('vendeurs-liste').innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>'; return; }
+      tousVendeurs = data || [];
+      document.getElementById('stat-total').textContent = tousVendeurs.length;
+      document.getElementById('stat-attente').textContent = tousVendeurs.filter(v => v.statut === 'en_attente').length;
+      document.getElementById('stat-approuve').textContent = tousVendeurs.filter(v => v.statut === 'approuve').length;
+      document.getElementById('stat-refuse').textContent = tousVendeurs.filter(v => v.statut === 'refuse').length;
+      document.getElementById('stat-suspendu').textContent = tousVendeurs.filter(v => v.statut === 'suspendu').length;
       afficherVendeurs();
+    }
+
+    async function chargerConfig() {
+      const { data } = await window.sb.from('config').select('valeur').eq('cle', 'max_vendeurs').maybeSingle();
+      if (data) document.getElementById('max-vendeurs').value = data.valeur;
+      const max = data ? parseInt(data.valeur) : 80;
+      const restantes = Math.max(0, max - tousVendeurs.length);
+      document.getElementById('places-info').textContent = `${tousVendeurs.length} inscrits · ${restantes} places restantes`;
+    }
+
+    async function chargerPubs() {
+      const el = document.getElementById('pubs-liste');
+      const { data } = await window.sb.from('publicites').select('*').order('ordre', { ascending: true });
+      if (!data || data.length === 0) { el.textContent = 'Aucune publicité.'; return; }
+      el.innerHTML = data.map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--bordure); border-radius:8px; margin-bottom:8px;">
+          <div style="flex:1; font-size:13px;">
+            ${p.image_url ? `<img src="${p.image_url}" style="width:40px; height:40px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:8px;">` : ''}
+            <strong>${p.titre}</strong> — ${p.texte} ${p.active ? '<span style="color:#15803d;">● Active</span>' : '<span style="color:#dc2626;">● Inactive</span>'}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button onclick="togglePub('${p.id}', ${!p.active})" style="padding:6px 10px; font-size:12px; border:1px solid var(--bordure); border-radius:6px; background:white; cursor:pointer;">${p.active ? 'Désactiver' : 'Activer'}</button>
+            <button onclick="supprimerPub('${p.id}')" style="padding:6px 10px; font-size:12px; border:none; border-radius:6px; background:#fee2e2; color:#dc2626; cursor:pointer;">Supprimer</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function chargerJournal() {
+      const el = document.getElementById('journal-admin');
+      const { data } = await window.sb.from('logs_admin').select('*').order('cree_le', { ascending: false }).limit(30);
+      if (!data || data.length === 0) { el.textContent = 'Aucune action pour le moment.'; return; }
+      el.innerHTML = data.map(l => `<div style="padding:6px 0; border-bottom:1px solid var(--bordure);">
+        <strong>${new Date(l.cree_le).toLocaleString('fr-FR')}</strong> — <span style="color:var(--primaire);">${l.action}</span>${l.cible_nom ? ' → ' + l.cible_nom : ''}
+      </div>`).join('');
     }
 
     function filtrer(f) {
@@ -243,26 +261,15 @@
       afficherVendeurs();
     });
 
-    async function statsDetaillees(boutiqueId) {
-      if (!boutiqueId) return { visites: 0, clics: 0, contacts: 0, visites7j: 0, clicsParProduit: {} };
-      const { data: ev } = await window.sb.from('evenements').select('*').eq('boutique_id', boutiqueId);
-      const visites = ev.filter(e => e.type === 'visite').length;
-      const clics = ev.filter(e => e.type === 'clic').length;
-      const depuis7j = new Date(Date.now() - 7 * 864e5).toISOString();
-      const visites7j = ev.filter(e => e.type === 'visite' && e.cree_le >= depuis7j).length;
-      const clicsParProduit = {};
-      ev.filter(e => e.type === 'clic' && e.details).forEach(e => { clicsParProduit[e.details] = (clicsParProduit[e.details] || 0) + 1; });
-      return { visites, clics, contacts: clics, visites7j, clicsParProduit };
-    }
-
     async function afficherVendeurs() {
       const listeEl = document.getElementById('vendeurs-liste');
       listeEl.innerHTML = '';
-      cartes.length = 0;
       let filtres = tousVendeurs;
       if (filtreActif !== 'tous') filtres = filtres.filter(v => v.statut === filtreActif);
       if (rechercheActive) filtres = filtres.filter(v =>
-        (v.nom || '').toLowerCase().includes(rechercheActive) || (v.numero || '').includes(rechercheActive) || (v.email || '').toLowerCase().includes(rechercheActive)
+        (v.nom || '').toLowerCase().includes(rechercheActive) ||
+        (v.numero || '').includes(rechercheActive) ||
+        (v.email || '').toLowerCase().includes(rechercheActive)
       );
       if (filtres.length === 0) { listeEl.innerHTML = '<p style="text-align:center; color:var(--texte-clair);">Aucun vendeur trouvé.</p>'; return; }
 
@@ -270,169 +277,185 @@
         const { data: boutiques } = await window.sb.from('boutiques').select('*').eq('vendeur_id', v.id);
         const boutique = boutiques && boutiques[0];
         let produits = [];
-        if (boutique) { const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id); produits = p || []; }
-        const stats = boutique ? await statsDetaillees(boutique.id) : { visites: 0, clics: 0, contacts: 0, visites7j: 0, clicsParProduit: {} };
+        if (boutique) {
+          const { data: p } = await window.sb.from('produits').select('*').eq('boutique_id', boutique.id);
+          produits = p || [];
+        }
+        let visites = 0, clics = 0;
+        if (boutique) {
+          const { data: ev } = await window.sb.from('evenements').select('type').eq('boutique_id', boutique.id);
+          if (ev) { visites = ev.filter(e => e.type === 'visite').length; clics = ev.filter(e => e.type === 'clic').length; }
+        }
 
         const card = document.createElement('div');
         card.className = 'vendeur-card';
         card.innerHTML = `
           <h3>${v.nom} <span class="badge-statut badge-${v.statut}">${v.statut}</span></h3>
-          <div style="color:var(--texte-clair); font-size:14px; margin-bottom:12px;">ID : ${v.id}</div>
+          <div style="color:var(--texte-clair); font-size:13px; margin-bottom:12px;">ID : ${v.id}</div>
 
           <div class="section-detail">
-            <h4>👤 Informations personnelles</h4>
+            <h4>👤 Informations</h4>
             <div class="grille-infos">
-              <div class="info-item"><b>Nom complet</b>${v.nom}</div>
-              <div class="info-item"><b>Numéro WhatsApp</b>${v.numero}</div>
+              <div class="info-item"><b>Nom</b>${v.nom}</div>
+              <div class="info-item"><b>Numéro</b>${v.numero}</div>
               <div class="info-item"><b>Email</b>${v.email}</div>
-              <div class="info-item"><b>Date d'inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
+              <div class="info-item"><b>Inscription</b>${new Date(v.cree_le).toLocaleString('fr-FR')}</div>
               <div class="info-item"><b>Statut</b>${v.statut}</div>
-              <div class="info-item"><b>Quota produits</b>${v.limite_produits ? v.limite_produits + ' produits' : '⚠️ Non défini'}</div>
-              <div class="info-item"><b>Limite produits</b>${v.limite_produits ? v.limite_produits + ' (personnalisée)' : 'Globale'}</div>
-              ${v.bloque ? `<div class="info-item bloque"><b>🚫 Bloqué</b>Oui</div>` : ''}
-              ${v.date_suspension ? `<div class="info-item suspendu"><b>⏱️ Suspendu depuis</b>${new Date(v.date_suspension).toLocaleString('fr-FR')}</div>` : ''}
-              ${v.date_fin_suspension ? `<div class="info-item suspendu"><b>⏳ Fin de suspension</b>${new Date(v.date_fin_suspension).toLocaleString('fr-FR')}</div>` : ''}
-              ${v.motif_suspension ? `<div class="info-item suspendu"><b>Motif</b>${v.motif_suspension}</div>` : ''}
+              <div class="info-item"><b>Quota produits</b>${v.limite_produits || 'Non défini'}</div>
             </div>
           </div>
 
           <div class="section-detail">
-            <h4>📸 Photos de vérification</h4>
+            <h4>📸 Photos de vérification (cliquer pour agrandir)</h4>
             <div class="photos-grille">
-              ${v.selfie_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url}')"><img src="${v.selfie_url}" alt=""><span>Selfie</span></div>` : ''}
-              ${v.cni_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}" alt=""><span>CIP</span></div>` : ''}
-              ${boutique && boutique.photo_url ? `<div class="photo-item" onclick="ouvrirPhoto('${boutique.photo_url}')"><img src="${boutique.photo_url}" alt=""><span>Devanture</span></div>` : ''}
+              ${v.selfie_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url}')"><img src="${v.selfie_url}" alt="Selfie"><span>Selfie</span></div>` : '<div class="photo-item"><span>❌ Pas de selfie</span></div>'}
+              ${v.cni_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}" alt="CIP"><span>CIP</span></div>` : '<div class="photo-item"><span>❌ Pas de CIP</span></div>'}
+              ${boutique && boutique.photo_url ? `<div class="photo-item" onclick="ouvrirPhoto('${boutique.photo_url}')"><img src="${boutique.photo_url}" alt="Devanture"><span>Devanture</span></div>` : '<div class="photo-item"><span>❌ Pas de devanture</span></div>'}
             </div>
           </div>
 
           ${boutique ? `
           <div class="section-detail">
-            <h4>🏪 Boutique & Trafic</h4>
+            <h4>🏪 Boutique</h4>
             <div class="grille-infos">
               <div class="info-item"><b>Nom</b>${boutique.nom}</div>
               <div class="info-item"><b>Slug</b>${boutique.slug}</div>
               <div class="info-item"><b>Catégorie</b>${boutique.categorie || '—'}</div>
-              <div class="info-item"><b>Description</b>${boutique.description || '—'}</div>
               <div class="info-item"><b>WhatsApp</b>${boutique.whatsapp || '—'}</div>
               <div class="info-item"><b>Validée</b>${boutique.valide ? '✅ Oui' : '❌ Non'}</div>
-              <div class="info-item"><b>👁️ Visites totales</b>${stats.visites}</div>
-              <div class="info-item"><b>👁️ Visites 7 jours</b>${stats.visites7j}</div>
-              <div class="info-item"><b>👆 Contacts WhatsApp</b>${stats.contacts}</div>
-              <div class="info-item"><b>Latitude</b>${boutique.latitude || '—'}</div>
-              <div class="info-item"><b>Longitude</b>${boutique.longitude || '—'}</div>
+              <div class="info-item"><b>👁️ Visites</b>${visites}</div>
+              <div class="info-item"><b>👆 Contacts</b>${clics}</div>
             </div>
             ${boutique.latitude ? `
-              <div style="margin-top: 12px;">
-                <div class="carte-admin" id="carte-admin-${v.id}"></div>
-                <div class="outils-carte-admin">
-                  <button class="btn-outil-admin" onclick="recentrerAdmin('${v.id}')">🎯 Cibler</button>
-                  <button class="btn-outil-admin principal" onclick="localiserAdmin('${v.id}', ${boutique.latitude}, ${boutique.longitude})">📍 Ma position</button>
-                  <a class="btn-outil-admin" href="https://www.google.com/maps/dir/?api=1&destination=${boutique.latitude},${boutique.longitude}" target="_blank">🗺️ Google Maps</a>
-                  <a class="btn-outil-admin whatsapp" href="https://wa.me/229${(v.numero || '').replace(/\D/g, '')}?text=${encodeURIComponent('Bonjour ' + v.nom + ', ici l\'administrateur de Linksh@p.')}" target="_blank">💬 Contacter</a>
-                </div>
-                <div class="itineraire-admin-info" id="itineraire-admin-${v.id}"></div>
-              </div>
+            <div class="carte-admin" id="carte-admin-${v.id}"></div>
+            <div class="outils-carte">
+              <button class="btn-outil" onclick="recentrerAdmin('${v.id}')">🎯 Cibler</button>
+              <button class="btn-outil principal" onclick="localiserAdmin('${v.id}', ${boutique.latitude}, ${boutique.longitude})">📍 Ma position</button>
+              <a class="btn-outil" href="https://www.google.com/maps/dir/?api=1&destination=${boutique.latitude},${boutique.longitude}" target="_blank">🗺️ Google Maps</a>
+              <a class="btn-outil whatsapp" href="https://wa.me/229${(v.numero || '').replace(/\\D/g, '')}?text=${encodeURIComponent('Bonjour ' + v.nom + ', ici l\\'administrateur de Linksh@p.')}" target="_blank">💬 Contacter</a>
+            </div>
+            <div id="itineraire-admin-${v.id}" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; margin-top:10px; font-size:13px; font-weight:700; color:var(--primaire); text-align:center; display:none;"></div>
             ` : ''}
           </div>
-          ` : '<div class="section-detail"><h4>🏪 Boutique</h4><p style="color:var(--texte-clair); font-size:14px;">Aucune boutique.</p></div>'}
+          ` : ''}
 
+          ${produits.length > 0 ? `
           <div class="section-detail">
             <h4>📦 Produits (${produits.length})</h4>
-            ${produits.length > 0 ? `
             <div class="produits-liste">
-              ${produits.map(p => {
-                const nbClics = stats.clicsParProduit[p.id] || 0;
-                return `<div class="produit-item" style="${p.suspendu ? 'opacity:0.5; border-color:#dc2626;' : ''}">
-                  ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
+              ${produits.map(p => `
+                <div class="produit-item" style="${p.suspendu ? 'opacity:0.5; border-color:#dc2626;' : ''}">
+                  ${p.photo_url ? `<img src="${p.photo_url}" alt="" onclick="ouvrirPhoto('${p.photo_url}')">` : ''}
                   <b>${p.nom}</b>
                   <span>${p.prix} F</span>
                   ${p.suspendu ? '<div style="color:#dc2626; font-size:11px; font-weight:700;">🚫 SUSPENDU</div>' : ''}
-                  <div style="font-size:11px; color:var(--texte-clair); margin-top:4px;">👆 ${nbClics} contact${nbClics > 1 ? 's' : ''}</div>
                   <div style="display:flex; gap:4px; margin-top:6px; justify-content:center; flex-wrap:wrap;">
                     ${p.suspendu
-                      ? `<button onclick="reprendreProduit('${p.id}', '${p.nom.replace(/'/g, "\\'")}')" style="padding:4px 8px; font-size:11px; background:#dcfce7; color:#15803d; border:none; border-radius:4px; cursor:pointer;">▶️ Reprendre</button>`
-                      : `<button onclick="suspendreProduit('${p.id}', '${p.nom.replace(/'/g, "\\'")}')" style="padding:4px 8px; font-size:11px; background:#fef3c7; color:#92400e; border:none; border-radius:4px; cursor:pointer;">⏸️ Suspendre</button>`}
-                    <button onclick="supprimerProduitAdmin('${p.id}', '${p.nom.replace(/'/g, "\\'")}')" style="padding:4px 8px; font-size:11px; background:#fee2e2; color:#dc2626; border:none; border-radius:4px; cursor:pointer;">🗑️ Supprimer</button>
+                      ? `<button onclick="reprendreProduit('${p.id}', '${p.nom.replace(/'/g, "\\\\'")}')" style="padding:4px 8px; font-size:11px; background:#dcfce7; color:#15803d; border:none; border-radius:4px; cursor:pointer;">▶️</button>`
+                      : `<button onclick="suspendreProduit('${p.id}', '${p.nom.replace(/'/g, "\\\\'")}')" style="padding:4px 8px; font-size:11px; background:#fef3c7; color:#92400e; border:none; border-radius:4px; cursor:pointer;">⏸️</button>`}
+                    <button onclick="supprimerProduitAdmin('${p.id}', '${p.nom.replace(/'/g, "\\\\'")}')" style="padding:4px 8px; font-size:11px; background:#fee2e2; color:#dc2626; border:none; border-radius:4px; cursor:pointer;">🗑️</button>
                   </div>
-                </div>`;
-              }).join('')}
+                </div>
+              `).join('')}
             </div>
-            ` : '<p style="color:var(--texte-clair); font-size:14px;">Aucun produit.</p>'}
           </div>
+          ` : ''}
 
           <div class="vendeur-actions">
             <button class="btn-action btn-approuver" onclick="approuver('${v.id}')">✅ Approuver</button>
             <button class="btn-action btn-refuser" onclick="refuser('${v.id}')">❌ Refuser</button>
             <button class="btn-action btn-bloquer" onclick="bloquer('${v.id}')">🚫 Bloquer</button>
-            <button class="btn-action btn-suspendre-temp" onclick="suspendreTemporairement('${v.id}')">⏱️ Suspendre (durée)</button>
+            <button class="btn-action btn-suspendre" onclick="suspendreTemporairement('${v.id}')">⏱️ Suspendre</button>
             <button class="btn-action btn-reactiver" onclick="reactiver('${v.id}')">▶️ Réactiver</button>
-            <button class="btn-action btn-modifier" onclick="modifierVendeur('${v.id}')">✏️ Modifier</button>
-            <button class="btn-action" style="background:#fef3c7; color:#92400e;" onclick="changerQuota('${v.id}', ${v.limite_produits || 6})">📦 Changer quota</button>
-            <button class="btn-action" style="background:#fef3c7; color:#92400e;" onclick="changerLimiteVendeur('${v.id}', ${v.limite_produits || 'null'})">📦 Limite produits</button>
+            <button class="btn-action btn-modifier" onclick="changerQuota('${v.id}', ${v.limite_produits || 6})">📦 Quota</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
-            <button class="btn-action" style="background:var(--fond-alt);" onclick="voirBoutique('${boutique ? boutique.slug : ''}')">🔗 Voir boutique</button>
-            <button class="btn-action" style="background:#25D366; color:white;" onclick="whatsappVendeur('${v.numero}', '${v.nom}')">💬 Écrire sur WhatsApp</button>
+            <button class="btn-action btn-whatsapp" onclick="whatsappVendeur('${v.numero}', '${v.nom.replace(/'/g, "\\\\'")}')">💬 WhatsApp</button>
           </div>
         `;
         listeEl.appendChild(card);
 
+        // Initialiser la carte
         if (boutique && boutique.latitude) {
           const mapEl = document.getElementById('carte-admin-' + v.id);
           if (mapEl) {
-            const c = L.map(mapEl, { scrollWheelZoom: false, tap: true }).setView([boutique.latitude, boutique.longitude], 15);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: true }).addTo(c);
-            const marqueur = L.marker([boutique.latitude, boutique.longitude]).addTo(c).bindPopup('<b>' + boutique.nom + '</b>');
+            const c = L.map(mapEl, { scrollWheelZoom: false }).setView([boutique.latitude, boutique.longitude], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(c);
+            L.marker([boutique.latitude, boutique.longitude]).addTo(c).bindPopup(boutique.nom);
             setTimeout(() => c.invalidateSize(), 200);
-            // Stocker la carte et le marqueur pour les outils
             window['carte_' + v.id] = c;
-            window['marqueur_' + v.id] = marqueur;
-            window['boutiqueCoords_' + v.id] = { lat: boutique.latitude, lng: boutique.longitude, nom: boutique.nom };
-            cartes.push(c);
+            window['coords_' + v.id] = { lat: boutique.latitude, lng: boutique.longitude };
           }
         }
       }
     }
 
+    // ---- OUTILS CARTE ----
+    window.recentrerAdmin = function(id) {
+      const c = window['carte_' + id], coords = window['coords_' + id];
+      if (c && coords) c.setView([coords.lat, coords.lng], 16);
+    };
+
+    window.localiserAdmin = function(id, lat, lng) {
+      const c = window['carte_' + id];
+      if (!c) return;
+      const infoEl = document.getElementById('itineraire-admin-' + id);
+      infoEl.style.display = 'none';
+      if (!navigator.geolocation) { alert('Géolocalisation non supportée.'); return; }
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const userLat = pos.coords.latitude, userLng = pos.coords.longitude;
+        const icon = L.divIcon({ className: 'marqueur-admin', html: '<div style="background:#0ea5e9; width:18px; height:18px; border-radius:50%; border:3px solid white;"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+        if (window['marqueurAdmin_' + id]) c.removeLayer(window['marqueurAdmin_' + id]);
+        window['marqueurAdmin_' + id] = L.marker([userLat, userLng], { icon }).addTo(c).bindPopup('Ma position');
+        try {
+          const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${lng},${lat}?overview=full&geometries=geojson`);
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            const coords = data.routes[0].geometry.coordinates.map(x => [x[1], x[0]]);
+            if (window['ligneAdmin_' + id]) c.removeLayer(window['ligneAdmin_' + id]);
+            window['ligneAdmin_' + id] = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(c);
+            c.fitBounds(window['ligneAdmin_' + id].getBounds(), { padding: [30, 30] });
+            const d = (data.routes[0].distance / 1000).toFixed(2);
+            const t = Math.round(data.routes[0].duration / 60);
+            infoEl.textContent = `🛣️ ${d} km · environ ${t} min`;
+            infoEl.style.display = 'block';
+          }
+        } catch (e) { infoEl.textContent = "Erreur d'itinéraire."; infoEl.style.display = 'block'; }
+      }, () => { infoEl.textContent = 'Localisation refusée.'; infoEl.style.display = 'block'; });
+    };
+
+    // ---- ACTIONS SUR LES VENDEURS ----
     async function approuver(id) {
-      await window.sb.from('vendeurs').update({ statut: 'approuve' }).eq('id', id);
+      const v = tousVendeurs.find(x => x.id === id);
+      const quota = prompt(`Quota de produits pour "${v?.nom}" ? (OBLIGATOIRE)`, '');
+      if (quota === null || quota.trim() === '') return alert('Approbation annulée.');
+      const n = parseInt(quota);
+      if (isNaN(n) || n < 1) return alert('Valeur invalide.');
+      if (!confirm(`✅ Approuver "${v?.nom}" avec ${n} produits ?`)) return;
+      await window.sb.from('vendeurs').update({ statut: 'approuve', limite_produits: n }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true }).eq('id', b[0].id);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+      await logAction('approuve', id, v?.nom);
+      chargerTout();
     }
     window.approuver = approuver;
 
     async function refuser(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!confirm(`❌ Confirmer le refus de "${v?.nom || id}" ?`)) return;
+      if (!confirm(`❌ Refuser "${v?.nom}" ?`)) return;
       await window.sb.from('vendeurs').update({ statut: 'refuse' }).eq('id', id);
       await logAction('refuse', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+      chargerTout();
     }
     window.refuser = refuser;
 
-    async function suspendre(id) {
-      await window.sb.from('vendeurs').update({ statut: 'suspendu' }).eq('id', id);
-      const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
-      if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
-    }
-    window.suspendre = suspendre;
-
-    async function supprimer(id) {
-      if (!confirm('Supprimer ce vendeur ?')) return;
-      await window.sb.from('vendeurs').delete().eq('id', id);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
-    }
-    window.supprimer = supprimer;
-
     async function bloquer(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!confirm(`🚫 Confirmer le BLOCAGE DÉFINITIF de "${v?.nom || id}" ?\n\nCette action est irréversible.`)) return;
+      if (!confirm(`🚫 Bloquer définitivement "${v?.nom}" ?`)) return;
       await window.sb.from('vendeurs').update({ statut: 'bloque', bloque: true }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false, bloque: true }).eq('id', b[0].id);
       await logAction('bloque', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+      chargerTout();
     }
     window.bloquer = bloquer;
 
@@ -440,141 +463,97 @@
       const v = tousVendeurs.find(x => x.id === id);
       const duree = prompt('Durée de la suspension en jours (ex: 3, 7, 30) :');
       if (!duree || isNaN(duree)) return;
-      const motif = prompt('Motif de la suspension :') || 'Non spécifié';
-      if (!confirm(`⏱️ Confirmer la SUSPENSION de "${v?.nom || id}" pour ${duree} jours ?\n\nMotif : ${motif}`)) return;
+      const motif = prompt('Motif :') || 'Non spécifié';
+      if (!confirm(`⏱️ Suspendre "${v?.nom}" pendant ${duree} jours ?`)) return;
       const maintenant = new Date();
       const fin = new Date(maintenant.getTime() + parseInt(duree) * 864e5);
-      await window.sb.from('vendeurs').update({
-        statut: 'suspendu',
-        date_suspension: maintenant.toISOString(),
-        date_fin_suspension: fin.toISOString(),
-        motif_suspension: motif
-      }).eq('id', id);
+      await window.sb.from('vendeurs').update({ statut: 'suspendu', date_suspension: maintenant.toISOString(), date_fin_suspension: fin.toISOString(), motif_suspension: motif }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: false }).eq('id', b[0].id);
-      await logAction('suspendu', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+      await logAction('suspendu', id, v?.nom + ' (' + duree + 'j)');
+      chargerTout();
     }
     window.suspendreTemporairement = suspendreTemporairement;
 
     async function reactiver(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!confirm(`▶️ Confirmer la RÉACTIVATION de "${v?.nom || id}" ?`)) return;
-      await window.sb.from('vendeurs').update({
-        statut: 'approuve',
-        bloque: false,
-        date_suspension: null,
-        date_fin_suspension: null,
-        motif_suspension: null
-      }).eq('id', id);
+      if (!confirm(`▶️ Réactiver "${v?.nom}" ?`)) return;
+      await window.sb.from('vendeurs').update({ statut: 'approuve', bloque: false, date_suspension: null, date_fin_suspension: null, motif_suspension: null }).eq('id', id);
       const { data: b } = await window.sb.from('boutiques').select('id').eq('vendeur_id', id);
       if (b && b[0]) await window.sb.from('boutiques').update({ valide: true, bloque: false }).eq('id', b[0].id);
       await logAction('reactive', id, v?.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+      chargerTout();
     }
     window.reactiver = reactiver;
 
-    async function modifierVendeur(id) {
+    async function supprimer(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      if (!v) return;
-      const nom = prompt('Nom complet :', v.nom);
-      if (nom === null) return;
-      const numero = prompt('Numéro WhatsApp :', v.numero);
-      if (numero === null) return;
-      if (!confirm(`✏️ Confirmer la modification de "${v.nom}" ?\n\nNouveau nom : ${nom}\nNouveau numéro : ${numero}`)) return;
-      await window.sb.from('vendeurs').update({ nom: nom.trim(), numero: numero.trim() }).eq('id', id);
-      await logAction('modifie', id, v.nom);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+      if (!confirm(`🗑️ SUPPRIMER "${v?.nom}" et sa boutique ?`)) return;
+      await window.sb.from('vendeurs').delete().eq('id', id);
+      await logAction('supprime', id, v?.nom);
+      chargerTout();
     }
-    window.modifierVendeur = modifierVendeur;
-
-    async function chargerLimite() {
-      const { data } = await window.sb.from('config').select('valeur').eq('cle', 'limite_produits').maybeSingle();
-      if (data) document.getElementById('limite-produits').value = data.valeur;
-    }
-    async function enregistrerLimite() {
-      const v = document.getElementById('limite-produits').value;
-      if (!v || v < 1) return alert('Valeur invalide');
-      await window.sb.from('config').upsert({ cle: 'limite_produits', valeur: String(v) });
-      alert('Limite mise à jour : ' + v);
-    }
-    window.enregistrerLimite = enregistrerLimite;
-
-    async function changerLimiteVendeur(id, limiteActuelle) {
-      const nouvelle = prompt('Nombre maximum de produits pour ce vendeur (laisser vide pour utiliser la limite globale) :', limiteActuelle || '');
-      if (nouvelle === null) return;
-      const valeur = nouvelle.trim() === '' ? null : parseInt(nouvelle);
-      if (valeur !== null && (isNaN(valeur) || valeur < 1)) return alert('Valeur invalide.');
-      await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
-    }
-    window.changerLimiteVendeur = changerLimiteVendeur;
+    window.supprimer = supprimer;
 
     async function changerQuota(id, quotaActuel) {
       const v = tousVendeurs.find(x => x.id === id);
-      const n = prompt('Nouveau quota de produits pour ce vendeur :', quotaActuel || 6);
+      const n = prompt(`Nouveau quota pour "${v?.nom}" :`, quotaActuel || 6);
       if (n === null) return;
       const valeur = parseInt(n);
       if (isNaN(valeur) || valeur < 1) return alert('Valeur invalide.');
-      if (!confirm(`📦 Confirmer le changement de quota de "${v?.nom || id}" à ${valeur} produits ?`)) return;
+      if (!confirm(`📦 Changer le quota de "${v?.nom}" à ${valeur} ?`)) return;
       await window.sb.from('vendeurs').update({ limite_produits: valeur }).eq('id', id);
       await logAction('quota_modifie', id, v?.nom + ' → ' + valeur);
-      alert('Quota mis à jour : ' + valeur + ' produits.');
-      chargerVendeurs(); chargerJournal(); chargerPubs(); chargerMaxVendeurs();
+      chargerTout();
     }
     window.changerQuota = changerQuota;
 
-    
     function whatsappVendeur(numero, nom) {
       const num = (numero || '').replace(/\D/g, '');
-      const message = encodeURIComponent(`Bonjour ${nom}, ici l'administrateur de Linksh@p. Nous avons bien reçu votre demande d'inscription. Pouvons-nous discuter pour vérifier votre profil ?`);
+      const message = encodeURIComponent(`Bonjour ${nom}, ici l'administrateur de Linksh@p. Pouvons-nous discuter pour vérifier votre profil ?`);
       window.open(`https://wa.me/229${num}?text=${message}`, '_blank');
     }
     window.whatsappVendeur = whatsappVendeur;
 
-    async function chargerJournal() {
-      const el = document.getElementById('journal-admin');
-      if (!window.sb) return;
-      const { data, error } = await window.sb.from('logs_admin').select('*').order('cree_le', { ascending: false }).limit(50);
-      if (error) { el.textContent = 'Erreur : ' + error.message; return; }
-      if (!data || data.length === 0) { el.textContent = 'Aucune action pour le moment.'; return; }
-      el.innerHTML = data.map(l => `<div style="padding:6px 0; border-bottom:1px solid var(--bordure);">
-        <strong>${new Date(l.cree_le).toLocaleString('fr-FR')}</strong> — <span style="color:var(--primaire);">${l.action}</span>${l.cible_nom ? ' → ' + l.cible_nom : ''}
-      </div>`).join('');
+    // ---- GESTION DES PRODUITS ----
+    async function suspendreProduit(id, nom) {
+      if (!confirm(`⏸️ Suspendre "${nom}" ?`)) return;
+      await window.sb.from('produits').update({ suspendu: true }).eq('id', id);
+      await logAction('produit_suspendu', id, nom);
+      chargerTout();
     }
-    window.chargerJournal = chargerJournal;
+    window.suspendreProduit = suspendreProduit;
 
-    function voirBoutique(slug) {
-      if (!slug) return alert('Aucune boutique.');
-      window.open('boutique.html?b=' + slug, '_blank');
+    async function reprendreProduit(id, nom) {
+      if (!confirm(`▶️ Reprendre "${nom}" ?`)) return;
+      await window.sb.from('produits').update({ suspendu: false }).eq('id', id);
+      await logAction('produit_reprendre', id, nom);
+      chargerTout();
     }
-    window.voirBoutique = voirBoutique;
-  
-    // ============ GESTION DES PUBLICITÉS ============
-    async function chargerPubs() {
-      const el = document.getElementById('pubs-liste');
-      if (!el) return;
-      const { data, error } = await window.sb.from('publicites').select('*').order('ordre', { ascending: true });
-      if (error) { el.textContent = 'Erreur : ' + error.message; return; }
-      if (!data || data.length === 0) { el.textContent = 'Aucune publicité.'; return; }
-      el.innerHTML = data.map(p => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--bordure); border-radius:8px; margin-bottom:8px;">
-          <div style="flex:1; font-size:13px;">
-            ${p.image_url ? `<img src="${p.image_url}" style="width:40px; height:40px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:8px;">` : ''}
-            <strong>${p.titre}</strong> — ${p.texte}
-            ${p.active ? '<span style="color:#15803d; font-size:11px;">● Active</span>' : '<span style="color:#dc2626; font-size:11px;">● Inactive</span>'}
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button onclick="togglePub('${p.id}', ${!p.active})" style="padding:6px 10px; font-size:12px; border:1px solid var(--bordure); border-radius:6px; background:white; cursor:pointer;">${p.active ? 'Désactiver' : 'Activer'}</button>
-            <button onclick="supprimerPub('${p.id}')" style="padding:6px 10px; font-size:12px; border:none; border-radius:6px; background:#fee2e2; color:#dc2626; cursor:pointer;">Supprimer</button>
-          </div>
-        </div>
-      `).join('');
-    }
-    window.chargerPubs = chargerPubs;
+    window.reprendreProduit = reprendreProduit;
 
+    async function supprimerProduitAdmin(id, nom) {
+      if (!confirm(`🗑️ Supprimer "${nom}" ?`)) return;
+      await window.sb.from('produits').delete().eq('id', id);
+      await logAction('produit_supprime', id, nom);
+      chargerTout();
+    }
+    window.supprimerProduitAdmin = supprimerProduitAdmin;
+
+    // ---- CONFIG ----
+    async function enregistrerMaxVendeurs() {
+      const v = document.getElementById('max-vendeurs').value;
+      if (!v || v < 1) return alert('Valeur invalide');
+      if (!confirm(`Confirmer ${v} vendeurs maximum ?`)) return;
+      await window.sb.from('config').upsert({ cle: 'max_vendeurs', valeur: String(v) });
+      alert('Limite mise à jour');
+      chargerConfig();
+    }
+    window.enregistrerMaxVendeurs = enregistrerMaxVendeurs;
+
+    // ---- PUBLICITÉS ----
     async function togglePub(id, active) {
-      if (!confirm('Confirmer ' + (active ? 'l\'activation' : 'la désactivation') + ' de cette publicité ?')) return;
+      if (!confirm((active ? 'Activer' : 'Désactiver') + ' cette publicité ?')) return;
       await window.sb.from('publicites').update({ active }).eq('id', id);
       chargerPubs();
     }
@@ -590,13 +569,11 @@
     document.getElementById('form-pub')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type=submit]');
-      btn.disabled = true; btn.textContent = 'Envoi...';
+      btn.disabled = true;
       try {
         let imageUrl = null;
         const file = document.getElementById('pub-image').files[0];
-        if (file) {
-          imageUrl = await window.uploaderImage(file, `pubs/${Date.now()}.jpg`, 'photos');
-        }
+        if (file) imageUrl = await window.uploaderImage(file, `pubs/${Date.now()}.jpg`, 'photos');
         await window.sb.from('publicites').insert({
           titre: document.getElementById('pub-titre').value.trim(),
           texte: document.getElementById('pub-texte').value.trim(),
@@ -607,103 +584,15 @@
         e.target.reset();
         chargerPubs();
       } catch (err) { alert('Erreur : ' + err.message); }
-      btn.disabled = false; btn.textContent = '➕ Ajouter la publicité';
+      btn.disabled = false;
     });
 
-
-    // ============ OUTILS CARTE ADMIN ============
-    window.recentrerAdmin = function(id) {
-      const c = window['carte_' + id];
-      const coords = window['boutiqueCoords_' + id];
-      if (c && coords) c.setView([coords.lat, coords.lng], 16);
-    };
-
-    window.localiserAdmin = function(id, lat, lng) {
-      const c = window['carte_' + id];
-      if (!c) return;
-      const infoEl = document.getElementById('itineraire-admin-' + id);
-      infoEl.style.display = 'none';
-      if (!navigator.geolocation) { alert('Géolocalisation non supportée.'); return; }
-
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        const userLat = pos.coords.latitude, userLng = pos.coords.longitude;
-        // Marqueur admin
-        const icon = L.divIcon({
-          className: 'marqueur-admin',
-          html: '<div style="background:#0ea5e9; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>',
-          iconSize: [18, 18], iconAnchor: [9, 9]
-        });
-        if (window['marqueurAdmin_' + id]) c.removeLayer(window['marqueurAdmin_' + id]);
-        window['marqueurAdmin_' + id] = L.marker([userLat, userLng], { icon }).addTo(c).bindPopup('Ma position');
-
-        // Itinéraire OSRM
-        try {
-          const url = `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${lng},${lat}?overview=full&geometries=geojson`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data.routes && data.routes[0]) {
-            const coords = data.routes[0].geometry.coordinates.map(x => [x[1], x[0]]);
-            if (window['ligneAdmin_' + id]) c.removeLayer(window['ligneAdmin_' + id]);
-            window['ligneAdmin_' + id] = L.polyline(coords, { color: '#15803d', weight: 5, dashArray: '10, 10' }).addTo(c);
-            c.fitBounds(window['ligneAdmin_' + id].getBounds(), { padding: [30, 30] });
-            const d = (data.routes[0].distance / 1000).toFixed(2);
-            const t = Math.round(data.routes[0].duration / 60);
-            infoEl.textContent = `🛣️ ${d} km · environ ${t} min en voiture`;
-            infoEl.style.display = 'block';
-          }
-        } catch (e) { infoEl.textContent = "Erreur d'itinéraire."; infoEl.style.display = 'block'; }
-      }, () => { infoEl.textContent = 'Localisation refusée.'; infoEl.style.display = 'block'; });
-    };
-
-
-    // ============ GESTION DES PRODUITS PAR L'ADMIN ============
-    async function suspendreProduit(id, nom) {
-      if (!confirm(`⏸️ Suspendre le produit "${nom}" ?\n\nIl sera masqué de la boutique publique mais restera dans la base.`)) return;
-      await window.sb.from('produits').update({ suspendu: true }).eq('id', id);
-      await logAction('produit_suspendu', id, nom);
-      chargerVendeurs();
+    // ---- LOG ----
+    async function logAction(action, cibleId, cibleNom) {
+      try {
+        await window.sb.from('logs_admin').insert({ action, cible_id: cibleId, cible_nom: cibleNom || null });
+      } catch (e) {}
     }
-    window.suspendreProduit = suspendreProduit;
-
-    async function reprendreProduit(id, nom) {
-      if (!confirm(`▶️ Reprendre le produit "${nom}" ?\n\nIl sera de nouveau visible sur la boutique.`)) return;
-      await window.sb.from('produits').update({ suspendu: false }).eq('id', id);
-      await logAction('produit_reprendre', id, nom);
-      chargerVendeurs();
-    }
-    window.reprendreProduit = reprendreProduit;
-
-    async function supprimerProduitAdmin(id, nom) {
-      if (!confirm(`🗑️ SUPPRIMER DÉFINITIVEMENT le produit "${nom}" ?\n\nCette action est irréversible.`)) return;
-      await window.sb.from('produits').delete().eq('id', id);
-      await logAction('produit_supprime', id, nom);
-      chargerVendeurs();
-    }
-    window.supprimerProduitAdmin = supprimerProduitAdmin;
-
-
-    // ============ CONFIG MAX VENDEURS ============
-    async function chargerMaxVendeurs() {
-      const { data } = await window.sb.from('config').select('valeur').eq('cle', 'max_vendeurs').maybeSingle();
-      if (data) document.getElementById('max-vendeurs').value = data.valeur;
-
-      const { count } = await window.sb.from('vendeurs').select('*', { count: 'exact', head: true });
-      const max = data ? parseInt(data.valeur) : 80;
-      const restantes = Math.max(0, max - (count || 0));
-      document.getElementById('places-restantes-info').textContent = `${count || 0} vendeurs inscrits · ${restantes} places restantes`;
-    }
-    window.chargerMaxVendeurs = chargerMaxVendeurs;
-
-    async function enregistrerMaxVendeurs() {
-      const v = document.getElementById('max-vendeurs').value;
-      if (!v || v < 1) return alert('Valeur invalide');
-      if (!confirm(`Confirmer la limite de ${v} vendeurs maximum ?`)) return;
-      await window.sb.from('config').upsert({ cle: 'max_vendeurs', valeur: String(v) });
-      alert('Limite mise à jour : ' + v + ' vendeurs');
-      chargerMaxVendeurs();
-    }
-    window.enregistrerMaxVendeurs = enregistrerMaxVendeurs;
-
-</script>
+  </script>
 </body>
 </html>
