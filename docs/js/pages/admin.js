@@ -1,18 +1,20 @@
-const MOT_DE_PASSE = 'RickRoss1994@';
     let tousVendeurs = [], filtreActif = 'tous', rechercheActive = '';
 
-    function deverrouiller() {
-      const mdp = document.getElementById('admin-mdp').value;
+    async function deverrouiller() {
       const erreurEl = document.getElementById('erreur-lock');
       erreurEl.style.display = 'none';
-      if (mdp === MOT_DE_PASSE) {
-        document.getElementById('lock-screen').style.display = 'none';
-        document.getElementById('admin-content').classList.add('visible');
-        chargerTout();
-      } else {
-        erreurEl.textContent = "Mot de passe incorrect.";
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-mdp').value;
+      const { error } = await window.sb.auth.signInWithPassword({ email, password });
+      const { data: ok } = error ? { data: false } : await window.sb.rpc('is_admin');
+      if (!ok) {
+        erreurEl.textContent = "Accès refusé.";
         erreurEl.style.display = 'block';
+        return;
       }
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('admin-content').classList.add('visible');
+      chargerTout();
     }
     window.deverrouiller = deverrouiller;
 
@@ -28,6 +30,14 @@ const MOT_DE_PASSE = 'RickRoss1994@';
       const { data, error } = await window.sb.from('vendeurs').select('*').order('cree_le', { ascending: false });
       if (error) { document.getElementById('vendeurs-liste').innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>'; return; }
       tousVendeurs = data || [];
+      await Promise.all(tousVendeurs.map(async v => {
+        for (const [champ, bucket] of [['selfie_url','selfies'], ['cni_url','cip']]) {
+          const chemin = (v[champ] || '').split('/object/public/' + bucket + '/')[1];
+          if (!chemin) continue;
+          const { data: s } = await window.sb.storage.from(bucket).createSignedUrl(decodeURIComponent(chemin), 3600);
+          if (s) v[champ] = s.signedUrl;
+        }
+      }));
       document.getElementById('stat-total').textContent = tousVendeurs.length;
       document.getElementById('stat-attente').textContent = tousVendeurs.filter(v => v.statut === 'en_attente').length;
       document.getElementById('stat-approuve').textContent = tousVendeurs.filter(v => v.statut === 'approuve').length;
@@ -127,7 +137,7 @@ const MOT_DE_PASSE = 'RickRoss1994@';
             <div class="photos-grille">
               ${v.selfie_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url}')"><img src="${v.selfie_url}"><span>Selfie</span></div>` : '<div class="photo-item"><span>❌ Pas de selfie</span></div>'}
               ${v.cni_url ? (
-              /\\.(pdf|docx?|txt)$/i.test(v.cni_url) ? 
+              /\.(pdf|docx?|txt)(\?|$)/i.test(v.cni_url) ? 
                 `<div class="photo-item"><a href="${v.cni_url}" target="_blank" style="display:block; padding:20px; background:#f8fafc; border:2px dashed #cbd5e1; border-radius:10px; text-decoration:none; color:#0369a1; font-weight:700; font-size:13px;">📄 Ouvrir le document<br><span style="font-size:11px; font-weight:400;">(PDF/DOCX)</span></a><span>CIP</span></div>` :
                 `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}"><span>CIP</span></div>`
             ) : '<div class="photo-item"><span>❌ Pas de CIP</span></div>'}

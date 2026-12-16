@@ -38,15 +38,11 @@
     try { await window.sb.from('evenements').insert({ boutique_id: boutiqueId, type: 'visite' }); } catch (e) {}
   };
 
-  window.lireVisites = async function(boutiqueId) {
-    if (!window.sb || !boutiqueId) return 0;
-    const { count } = await window.sb.from('evenements').select('*', { count: 'exact', head: true }).eq('boutique_id', boutiqueId).eq('type', 'visite');
-    return count || 0;
+  const compter = async (id, t) => {
+    if (!window.sb || !id) return 0;
+    const { data } = await window.sb.rpc('compter_evenements', { b: id, t });
+    return data || 0;
   };
-
-  window.lireClics = async function(boutiqueId) {
-    if (!window.sb || !boutiqueId) return 0;
-    const { count } = await window.sb.from('evenements').select('*', { count: 'exact', head: true }).eq('boutique_id', boutiqueId).eq('type', 'clic');
-    return count || 0;
-  };
+  window.lireVisites = id => compter(id, 'visite');
+  window.lireClics = id => compter(id, 'clic');
 })();

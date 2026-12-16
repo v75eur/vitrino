@@ -20,6 +20,7 @@
 
   <div id="lock-screen" class="lock-screen">
     <h1>🔒 Accès administrateur</h1>
+    <input type="email" id="admin-email" placeholder="Email admin">
     <input type="password" id="admin-mdp" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')deverrouiller()">
     <div id="erreur-lock" class="erreur"></div>
     <button class="btn btn-principal" style="width:100%;" onclick="deverrouiller()">Déverrouiller</button>

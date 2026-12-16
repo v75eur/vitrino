@@ -5,7 +5,7 @@
         if (!window.sb) { el.textContent = 'Places disponibles : information indisponible.'; return; }
         const { data: cfg } = await window.sb.from('config').select('valeur').eq('cle', 'max_vendeurs').maybeSingle();
         const max = cfg ? parseInt(cfg.valeur) : 80;
-        const { count } = await window.sb.from('vendeurs').select('*', { count: 'exact', head: true });
+        const { data: count } = await window.sb.rpc('nb_vendeurs');
         const inscrits = count || 0;
         const restantes = Math.max(0, max - inscrits);
         if (restantes === 0) {
