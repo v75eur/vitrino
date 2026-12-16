@@ -78,7 +78,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
             ${p.description ? `<p class="produit-desc">${p.description}</p>` : ''}
             <div class="produit-prix">${p.prix} F</div>
             <div class="action-group">
-              <a href="javascript:void(0)" onclick="ouvrirWhatsApp('${(boutique.whatsapp || '').replace(/\D/g,'')}', 'Bonjour, je veux : ' + '${p.nom}')" class="btn-action btn-whatsapp" onclick="enregistrerClic('${p.id}')">Commander ou négocier</a>
+              <a href="javascript:void(0)" onclick="enregistrerClic('${p.id}'); ouvrirWhatsApp('${(boutique.whatsapp || '').replace(/\D/g,'')}', 'Bonjour, je veux : ' + this.closest('.produit-card').querySelector('.produit-titre').textContent)" class="btn-action btn-whatsapp">Commander ou négocier</a>
               ${p.video_url ? `<a href="${p.video_url}" target="_blank" class="btn-action btn-video">Voir la vidéo</a>` : ''}
             </div>
           </div>
@@ -179,5 +179,5 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       if (!num) return alert('Numéro invalide.');
       const msg = encodeURIComponent(message || 'Bonjour');
       // wa.me ouvre directement WhatsApp si l'app est installée
-      window.location.href = 'https://wa.me/229' + num + '?text=' + msg;
+      setTimeout(() => { window.location.href = 'https://wa.me/229' + num + '?text=' + msg; }, 400);
     };

@@ -31,7 +31,7 @@
       if (error) { document.getElementById('vendeurs-liste').innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>'; return; }
       tousVendeurs = data || [];
       await Promise.all(tousVendeurs.map(async v => {
-        for (const [champ, bucket] of [['selfie_url','selfies'], ['cni_url','cip']]) {
+        for (const [champ, bucket] of [['selfie_url','selfies'], ['cni_url','cip'], ['impots_url','cip']]) {
           const chemin = (v[champ] || '').split('/object/public/' + bucket + '/')[1];
           if (!chemin) continue;
           const { data: s } = await window.sb.storage.from(bucket).createSignedUrl(decodeURIComponent(chemin), 3600);
@@ -141,6 +141,7 @@
                 `<div class="photo-item"><a href="${v.cni_url}" target="_blank" style="display:block; padding:20px; background:#f8fafc; border:2px dashed #cbd5e1; border-radius:10px; text-decoration:none; color:#0369a1; font-weight:700; font-size:13px;">📄 Ouvrir le document<br><span style="font-size:11px; font-weight:400;">(PDF/DOCX)</span></a><span>CIP</span></div>` :
                 `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}"><span>CIP</span></div>`
             ) : '<div class="photo-item"><span>❌ Pas de CIP</span></div>'}
+              ${v.impots_url ? `<div class="photo-item"><a href="${v.impots_url}" target="_blank">📄 Ouvrir</a><span>Justificatif</span></div>` : ''}
               ${boutique && boutique.photo_url ? `<div class="photo-item" onclick="ouvrirPhoto('${boutique.photo_url}')"><img src="${boutique.photo_url}"><span>Devanture</span></div>` : '<div class="photo-item"><span>❌ Pas de devanture</span></div>'}
             </div>
           </div>
@@ -170,7 +171,7 @@
               <button class="btn-outil" onclick="recentrerAdmin('${v.id}')">🎯 Cibler</button>
               <button class="btn-outil principal" onclick="localiserAdmin('${v.id}', ${boutique.latitude}, ${boutique.longitude})">📍 Ma position</button>
               <a class="btn-outil" href="https://www.google.com/maps/dir/?api=1&destination=${boutique.latitude},${boutique.longitude}" target="_blank">🗺️ Google Maps</a>
-              <button class="btn-outil whatsapp" onclick="ouvrirWhatsApp('${(v.numero || '').replace(/\D/g, '')}', '${v.nom.replace(/'/g, "\\'")}')">💬 Contacter</button>
+              <button class="btn-outil whatsapp" onclick="whatsappVendeur('${(v.numero || '').replace(/\D/g, '')}', '${v.nom.replace(/'/g, "\\'")}')">💬 Contacter</button>
             </div>
             <div id="itineraire-admin-${v.id}" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; margin-top:10px; font-size:13px; font-weight:700; color:var(--primaire); text-align:center; display:none;"></div>
             ` : ''}
@@ -209,7 +210,7 @@
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
             <button class="btn-action" style="background:#ede9fe; color:#5b21b6;" onclick="exporterPDFVendeur('${v.id}')">📄 PDF</button>
             <button class="btn-action" style="background:#e0f2fe; color:#0369a1;" onclick="reinitialiserMdp('${v.id}')">🔑 MDP</button>
-            <button class="btn-action btn-whatsapp" onclick="ouvrirWhatsApp('${(v.numero || '').replace(/\D/g, '')}', '${v.nom.replace(/'/g, "\\'")}')">💬 WhatsApp</button>
+            <button class="btn-action btn-whatsapp" onclick="whatsappVendeur('${(v.numero || '').replace(/\D/g, '')}', '${v.nom.replace(/'/g, "\\'")}')">💬 WhatsApp</button>
           </div>
         `;
         listeEl.appendChild(card);

@@ -22,7 +22,8 @@ let userId = null;
         if (/^\d{10}$/.test(identifiant.replace(/\D/g, ''))) {
           const numero = identifiant.replace(/\D/g, '');
           // On essaie l'email technique interne
-          email = numero + '@vitrino.auth';
+          const { data: trouve } = await window.sb.rpc('email_connexion', { n: numero });
+          email = trouve || numero + '@vitrino.auth';
         }
 
         const { data: authData, error: authErr } = await window.sb.auth.signInWithPassword({ email, password: mdp });
@@ -39,7 +40,7 @@ let userId = null;
         }
 
         // Vérifier les champs obligatoires manquants ou obsolètes
-        const emailAncienFormat = !vendeur.email || /^\d+@linkshp\./.test(vendeur.email) || !vendeur.email.includes('@gmail') && !vendeur.email.includes('@yahoo') && !vendeur.email.includes('@outlook');
+        const emailAncienFormat = false;
         const numeroManquant = !vendeur.numero || vendeur.numero.length < 10;
         const doitMettreAJour = emailAncienFormat || numeroManquant;
 

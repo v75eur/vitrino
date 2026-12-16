@@ -161,6 +161,14 @@ function validerNumeroBenin(v) {
         btn.textContent = "Upload devanture...";
         const devantureUrl = await window.uploaderImage(document.getElementById('file-boutique').files[0], `${userId}/devanture.jpg`, 'photos');
 
+        let impotsUrl = null;
+        const impots = document.getElementById('file-impots').files[0];
+        if (impots) {
+          const chemin = `${userId}/impots-${Date.now()}.${impots.name.split('.').pop()}`;
+          const { error: iErr } = await window.sb.storage.from('cip').upload(chemin, impots);
+          if (iErr) throw new Error("Justificatif : " + iErr.message);
+          impotsUrl = window.sb.storage.from('cip').getPublicUrl(chemin).data.publicUrl;
+        }
         btn.textContent = "Création du vendeur...";
         const { error: vErr } = await window.sb.from('vendeurs').insert({
           id: userId,
@@ -174,7 +182,8 @@ function validerNumeroBenin(v) {
           statut: 'en_attente',
           conditions_acceptees: true,
           date_acceptation: dateAcceptation.toISOString(),
-          localisation_verifiee: true
+          localisation_verifiee: true,
+          impots_url: impotsUrl
         });
         if (vErr) throw new Error("Vendeur : " + vErr.message);
 
@@ -191,6 +200,10 @@ function validerNumeroBenin(v) {
         });
         if (bErr) throw new Error("Boutique : " + bErr.message);
 
+        const fiche = document.createElement('a');
+        fiche.href = URL.createObjectURL(new Blob([`Linksh@p\nBoutique : ${nomBoutique}\nIdentifiant : ${numero}\nEmail : ${emailSaisi || '-'}\nNote ton mot de passe en lieu sûr.\nContact : 0160315458\n`], { type: 'text/plain' }));
+        fiche.download = 'identifiants-linkshp.txt';
+        fiche.click();
         alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp.\n\n📞 Contact : 0160315458");
         window.location.href = "connexion.html";
       } catch (e) {
