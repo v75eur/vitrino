@@ -19,6 +19,8 @@ let userId = null, boutique = null, produits = [], edite = null;
 
       const lien = new URL('boutique.html?b=' + b.slug, location.href).href;
       document.getElementById('voir').href = lien;
+      const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=' + encodeURIComponent(lien);
+      document.getElementById('voir').insertAdjacentHTML('afterend', `<div style="text-align:center;margin-top:12px;"><img src="${qr}" width="160" height="160" alt="QR code"><br><a href="${qr}" target="_blank">Ouvrir le QR code pour l'imprimer</a></div>`);
       document.getElementById('partager').onclick = () => {
         if (navigator.share) navigator.share({ title: b.nom, url: lien }).catch(()=>{});
         else { navigator.clipboard.writeText(lien); alert('Lien copié !'); }
@@ -146,16 +148,6 @@ let userId = null, boutique = null, produits = [], edite = null;
       const btn = e.target.querySelector('button[type=submit]');
       btn.disabled = true;
       try {
-        if (!document.getElementById('fp-video').value.trim()) {
-          alert('Le lien vidéo est obligatoire.');
-          btn.disabled = false;
-          return;
-        }
-        if (!document.getElementById('fp-video').value.trim()) {
-          alert('Le lien vidéo est obligatoire.');
-          btn.disabled = false;
-          return;
-        }
         const d = {
           boutique_id: boutique.id,
           nom: document.getElementById('fp-nom').value.trim(),

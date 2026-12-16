@@ -208,6 +208,7 @@
             <button class="btn-action btn-reactiver" onclick="reactiver('${v.id}')">▶️ Réactiver</button>
             <button class="btn-action btn-modifier" onclick="changerQuota('${v.id}', ${v.limite_produits || 6})">📦 Quota</button>
             <button class="btn-action btn-supprimer" onclick="supprimer('${v.id}')">🗑️ Supprimer</button>
+            ${v.statut === 'approuve' ? `<button class="btn-action btn-whatsapp" onclick="prevenirVendeur('${v.id}')">📣 Prévenir</button>` : ''}
             <button class="btn-action" style="background:#ede9fe; color:#5b21b6;" onclick="exporterPDFVendeur('${v.id}')">📄 PDF</button>
             <button class="btn-action" style="background:#e0f2fe; color:#0369a1;" onclick="reinitialiserMdp('${v.id}')">🔑 MDP</button>
             <button class="btn-action btn-whatsapp" onclick="whatsappVendeur('${(v.numero || '').replace(/\D/g, '')}', '${v.nom.replace(/'/g, "\\'")}')">💬 WhatsApp</button>
@@ -320,6 +321,24 @@
       try { await window.sb.from('logs_admin').insert({ action, cible_id: cibleId, cible_nom: cibleNom || null }); } catch (e) {}
     }
 
+    async function executerAction(question, texte, action) {
+      if (!confirm(question)) return;
+      const o = document.getElementById('action-overlay');
+      document.getElementById('action-overlay-text').textContent = texte;
+      o.style.display = 'flex';
+      try { await action(); } catch (e) { alert('Erreur : ' + e.message); }
+      o.style.display = 'none';
+    }
+
+    function envoyerWa(v, texte) {
+      const num = (v.numero || '').replace(/\D/g, '');
+      window.location.href = 'https://wa.me/229' + num + '?text=' + encodeURIComponent(texte);
+    }
+    window.prevenirVendeur = function(id) {
+      const v = tousVendeurs.find(x => x.id === id);
+      envoyerWa(v, 'Bonjour ' + v.nom + ', ta boutique Linksh@p est approuvée. Connecte-toi : ' + new URL('connexion.html', location.href).href);
+    };
+
     async function approuver(id) {
       const v = tousVendeurs.find(x => x.id === id);
       const quota = prompt(`Quota de produits pour "${v?.nom}" ? (OBLIGATOIRE)`, '');
@@ -408,7 +427,8 @@
         `🗑️ SUPPRIMER DÉFINITIVEMENT "${v?.nom}" et sa boutique ?`,
         'Suppression en cours...',
         async () => {
-          await window.sb.from('vendeurs').delete().eq('id', id);
+          const { error } = await window.sb.rpc('admin_supprimer', { uid: id });
+          if (error) throw error;
           await logAction('supprime', id, v?.nom);
           chargerTout();
         }
@@ -534,12 +554,13 @@
     async function reinitialiserMdp(id) {
       const v = tousVendeurs.find(x => x.id === id);
       if (!v) return;
-      if (!confirm(`Envoyer un email de réinitialisation de mot de passe à ${v.email || (v.email_auth ? 'Non renseigné' : 'Non renseigné')} ?`)) return;
-      const { error } = await window.sb.auth.resetPasswordForEmail(v.email, {
-        redirectTo: 'https://vitrino-cvab.onrender.com/connexion.html'
-      });
-      if (error) alert('Erreur : ' + error.message);
-      else alert('✅ Email envoyé à ' + v.email);
+      const mdp = prompt('Nouveau mot de passe pour ' + v.nom + ' (8 caractères min) :');
+      if (!mdp) return;
+      if (mdp.length < 8) return alert('8 caractères minimum.');
+      const { error } = await window.sb.rpc('admin_mdp', { uid: id, mdp });
+      if (error) return alert('Erreur : ' + error.message);
+      await logAction('mdp_reinitialise', id, v.nom);
+      if (confirm('Mot de passe changé. L\'envoyer sur WhatsApp ?')) envoyerWa(v, 'Ton nouveau mot de passe Linksh@p : ' + mdp);
     }
     window.reinitialiserMdp = reinitialiserMdp;
 
