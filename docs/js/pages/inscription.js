@@ -201,7 +201,7 @@ function validerNumeroBenin(v) {
         if (bErr) throw new Error("Boutique : " + bErr.message);
 
         const fiche = document.createElement('a');
-        fiche.href = URL.createObjectURL(new Blob([`Linksh@p\nBoutique : ${nomBoutique}\nIdentifiant : ${numero}\nEmail : ${emailSaisi || '-'}\nNote ton mot de passe en lieu sûr.\nContact : 0160315458\n`], { type: 'text/plain' }));
+        fiche.href = URL.createObjectURL(new Blob([`Linksh@p\nBoutique : ${nomBoutique}\nIdentifiant : ${numero}\nEmail : ${emailSaisi || '-'}\nMot de passe : ${mdp}\nNe montre ce fichier à personne.\nContact : 0160315458\n`], { type: 'text/plain' }));
         fiche.download = 'identifiants-linkshp.txt';
         fiche.click();
         alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp.\n\n📞 Contact : 0160315458");
