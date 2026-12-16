@@ -70,7 +70,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       grille.innerHTML = listeFiltree.map(p => `
         <div class="produit-card" data-nom="${(p.nom || '').toLowerCase()}">
           <div class="produit-img-wrapper">
-            ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.nom}">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:40px;">📦</div>'}
+            ${p.photo_url ? `<img loading="lazy" src="${p.photo_url}" alt="${p.nom}">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:40px;">📦</div>'}
             ${p.etiquette ? `<span class="etiquette-produit ${p.etiquette === 'Promo' ? 'promo' : 'nouveau'}">${p.etiquette}</span>` : ''}
           </div>
           <div class="produit-contenu">

@@ -184,7 +184,7 @@
             <div class="produits-liste">
               ${produits.map(p => `
                 <div class="produit-item" style="${p.suspendu ? 'opacity:0.5; border-color:#dc2626;' : ''}">
-                  ${p.photo_url ? `<img src="${p.photo_url}" onclick="ouvrirPhoto('${p.photo_url}')">` : ''}
+                  ${p.photo_url ? `<img loading="lazy" src="${p.photo_url}" onclick="ouvrirPhoto('${p.photo_url}')">` : ''}
                   <b>${p.nom}</b>
                   <span>${p.prix} F</span>
                   ${p.suspendu ? '<div style="color:#dc2626; font-size:11px; font-weight:700;">🚫 SUSPENDU</div>' : ''}

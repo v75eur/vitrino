@@ -226,3 +226,16 @@ footer { text-align: center; padding: 32px 20px; color: var(--texte-clair); font
   0% { transform: translateX(0); }
   100% { transform: translateX(-100%); }
 }
+
+/* FLUIDITE */
+@view-transition { navigation: auto; }
+html { scroll-behavior: smooth; }
+html, body { touch-action: manipulation; }
+img { max-width: 100%; }
+main, .form-container, #boutique-contenu { animation: apparition .35s ease both; }
+@keyframes apparition { from { opacity: 0; } to { opacity: 1; } }
+.btn, .btn-action, .btn-extra, .btn-outil, .carte, .produit-card, input, select, textarea { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease; }
+.btn-action:active, .btn-extra:active, .btn-outil:active { transform: scale(.97); }
+:focus-visible { outline: 3px solid rgba(21,128,61,.45); outline-offset: 2px; }
+main > .carte { margin-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

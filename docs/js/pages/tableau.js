@@ -86,7 +86,7 @@ let userId = null, boutique = null, produits = [], edite = null;
       }
       document.getElementById('produits-liste').innerHTML = produits.map(p => `
         <div class="produit-mini">
-          ${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}
+          ${p.photo_url ? `<img loading="lazy" src="${p.photo_url}" alt="">` : ''}
           <h3>${p.nom} ${p.suspendu ? '<span style="color:#dc2626; font-size:11px;">🚫 SUSPENDU</span>' : ''}</h3>
           <div class="prix">${p.prix} F</div>
           <div class="actions">
