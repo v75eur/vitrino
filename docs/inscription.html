@@ -24,6 +24,7 @@
   .upload { position: relative; border: 2px dashed var(--bordure); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; background: var(--fond-alt); }
   .upload .texte { font-size: 14px; font-weight: 600; color: var(--primaire); }
   .upload .sous-texte { font-size: 12px; color: var(--texte-clair); margin-top: 4px; }
+  .upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -41,7 +42,6 @@
       <p>Gratuit et libre pour tous.</p>
     </div>
 
-    <!-- JAUGE -->
     <div class="jauge-container">
       <div class="jauge-label"><span>Progression</span><span id="jauge-pourcent">0 %</span></div>
       <div class="jauge-bar"><div class="jauge-fill" id="jauge-fill"></div></div>
@@ -69,7 +69,6 @@
         <div class="champ">
           <label>Adresse email <span style="font-weight: 400; color: #94a3b8; font-size: 12px;">(facultatif)</span></label>
           <input type="email" id="email" placeholder="exemple@gmail.com">
-          <span class="aide">Si tu la donnes, elle servira pour te reconnecter. Sinon, tu utiliseras ton numéro WhatsApp.</span>
         </div>
         <div class="champ">
           <label>Mot de passe *</label>
@@ -127,28 +126,23 @@
         </div>
 
         <div class="section-titre">🔒 Vérification</div>
-
-        <!-- SELFIE : caméra en direct -->
         <div class="champ">
           <label>Selfie (photo de toi) *</label>
-          <div class="upload" onclick="ouvrirCameraSelfie()" style="cursor:pointer;">
+          <div class="upload">
+            <input type="file" id="file-selfie" accept="image/*" capture="user" required onchange="apercuImage(this, 'apercu-selfie')">
             <div class="texte">📸 Prendre un selfie</div>
-            <div class="sous-texte">La caméra avant va s'ouvrir. C'est pour vérifier que tu es une vraie personne.</div>
+            <div class="sous-texte">La caméra avant va s'ouvrir</div>
           </div>
-          <input type="hidden" id="file-selfie">
           <div class="apercu" id="apercu-selfie"></div>
         </div>
 
-        <!-- CIP : menu photo / fichier -->
         <div class="champ">
           <label>Photo de ta CIP *</label>
-          <div class="upload" onclick="choisirCip()" style="cursor:pointer;">
+          <div class="upload">
+            <input type="file" id="file-cni" accept="image/*,.pdf,.doc,.docx" required onchange="apercuImage(this, 'apercu-cni')">
             <div class="texte">📎 Ajouter ma CIP</div>
-            <div class="sous-texte">Prendre une photo ou joindre un fichier (PDF, DOCX)</div>
+            <div class="sous-texte">Photo, PDF ou DOCX acceptés</div>
           </div>
-          <input type="file" id="file-cni-camera" accept="image/*" capture="environment" style="display:none;" onchange="setCip(this)">
-          <input type="file" id="file-cni-fichier" accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="setCip(this)">
-          <input type="hidden" id="file-cni">
           <div class="apercu" id="apercu-cni"></div>
         </div>
 
@@ -157,35 +151,24 @@
           <div class="upload">
             <input type="file" id="file-impots" accept="image/*,.pdf,.doc,.docx" onchange="apercuImage(this, 'apercu-impots')">
             <div class="texte">📄 Ajouter un document</div>
-            <div class="sous-texte">Impôts, registre de commerce... (PDF, DOCX, image)</div>
+            <div class="sous-texte">Optionnel</div>
           </div>
           <div class="apercu" id="apercu-impots"></div>
         </div>
 
         <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 13px; color: #92400e; line-height: 1.6;">
-          <strong>⚠️ IMPORTANT :</strong> Après avoir envoyé ta demande, un fichier <code>identifiants-linkshp.txt</code> sera téléchargé sur ton téléphone. Il contient ton numéro WhatsApp et ton mot de passe. <strong>Conserve-le précieusement.</strong> En cas de perte, il n'y a <strong>aucune récupération possible</strong> — il faudra nous contacter sur WhatsApp au <strong>0160315458</strong> pour changer ton mot de passe.
+          <strong>⚠️ IMPORTANT :</strong> Après l'envoi, un fichier <code>identifiants-linkshp.txt</code> sera téléchargé. Conserve-le précieusement. Aucune récupération automatique. Contact : <strong>0160315458</strong>.
         </div>
 
         <div class="champ" style="background: #f0fdf4; border: 2px solid #15803d; border-radius: 12px; padding: 16px; margin-top: 16px;">
           <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: #0f172a;">
             <input type="checkbox" id="accepte-conditions" required style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;">
-            <span>Je certifie avoir lu et accepté les <a href="regles.html" target="_blank" style="color: var(--primaire); font-weight: 700;">règles de Linksh@p</a>, être l'auteur des documents envoyés, et être seul responsable du contenu que je publie. J'accepte que cette acceptation soit horodatée et conservée comme preuve.</span>
+            <span>Je certifie avoir lu et accepté les <a href="regles.html" target="_blank" style="color: var(--primaire); font-weight: 700;">règles de Linksh@p</a>.</span>
           </label>
         </div>
 
         <button type="submit" class="btn btn-principal" style="width:100%; margin-top:20px;" id="btn-submit">Envoyer ma demande</button>
       </form>
-    </div>
-  </div>
-
-  <!-- MODALE CAMÉRA SELFIE -->
-  <div id="modal-camera" style="display:none; position:fixed; inset:0; z-index:99999; background:#000; flex-direction:column; align-items:center; justify-content:space-between; padding:20px; box-sizing:border-box;">
-    <div style="flex:1; display:flex; align-items:center; justify-content:center; width:100%; overflow:hidden;">
-      <video id="video-selfie" autoplay playsinline muted style="max-width:100%; max-height:100%; border-radius:12px; transform:scaleX(-1);"></video>
-    </div>
-    <div style="display:flex; gap:12px; margin-top:20px; flex-shrink:0;">
-      <button type="button" onclick="capturerSelfie()" style="padding:16px 32px; background:#15803d; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">📸 Capturer</button>
-      <button type="button" onclick="fermerCamera()" style="padding:16px 32px; background:#dc2626; color:white; border:none; border-radius:50px; font-size:16px; font-weight:700; cursor:pointer;">✕ Annuler</button>
     </div>
   </div>
 
@@ -196,13 +179,11 @@
   <script src="js/supabase.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // ---- VALIDATION NUMÉRO BÉNIN ----
     function validerNumeroBenin(v) {
       const chiffres = (v || '').replace(/\D/g, '');
       return chiffres.length === 10 && chiffres.startsWith('01');
     }
 
-    // ---- APERÇU IMAGE ----
     function apercuImage(input, apercuId) {
       const el = document.getElementById(apercuId);
       if (!el) return;
@@ -216,110 +197,13 @@
         } else {
           const div = document.createElement('div');
           div.style.cssText = 'background:#f8fafc; border:2px dashed #cbd5e1; border-radius:10px; padding:16px; text-align:center; font-size:13px; color:#475569; font-weight:600;';
-          div.textContent = '📄 ' + f.name + ' (' + Math.round(f.size / 1024) + ' Ko)';
+          div.textContent = '📄 ' + f.name;
           el.appendChild(div);
         }
       }
       majJauge();
     }
-    window.apercuImage = apercuImage;
 
-    // ---- SET CIP ----
-    function setCip(input) {
-      if (!input.files || !input.files[0]) return;
-      const file = input.files[0];
-      window.cipFile = file;
-      const hidden = document.getElementById('file-cni');
-      try {
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        hidden.files = dt.files;
-      } catch (e) {}
-      apercuImage(input, 'apercu-cni');
-    }
-    window.setCip = setCip;
-
-    // ---- MENU CHOIX CIP ----
-    function choisirCip() {
-      const existant = document.getElementById('menu-cip');
-      if (existant) existant.remove();
-      const menu = document.createElement('div');
-      menu.id = 'menu-cip';
-      menu.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.85); display:flex; align-items:center; justify-content:center; padding:20px;';
-      menu.innerHTML = `
-        <div style="background:white; border-radius:16px; padding:24px; max-width:360px; width:100%;">
-          <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:8px; text-align:center;">📎 Ajouter ma CIP</h3>
-          <p style="font-size:13px; color:#64748b; text-align:center; margin-bottom:20px;">Choisis comment tu veux ajouter ta carte d'identité</p>
-          <button type="button" onclick="document.getElementById('file-cni-camera').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:linear-gradient(135deg,#15803d,#22c55e); color:white; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer;">📸 Prendre une photo</button>
-          <button type="button" onclick="document.getElementById('file-cni-fichier').click(); document.getElementById('menu-cip').remove();" style="width:100%; padding:16px; margin-bottom:10px; background:#f8fafc; color:#0f172a; border:2px solid #e2e8f0; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer;">📎 Joindre un fichier</button>
-          <button type="button" onclick="document.getElementById('menu-cip').remove();" style="width:100%; padding:12px; background:none; color:#64748b; border:none; font-size:14px; font-weight:600; cursor:pointer;">Annuler</button>
-        </div>`;
-      document.body.appendChild(menu);
-      menu.addEventListener('click', (e) => { if (e.target === menu) menu.remove(); });
-    }
-    window.choisirCip = choisirCip;
-
-    // ---- CAMÉRA SELFIE ----
-    let streamSelfie = null;
-    window.selfieFile = null;
-
-    async function ouvrirCameraSelfie() {
-      const modal = document.getElementById('modal-camera');
-      const video = document.getElementById('video-selfie');
-      modal.style.display = 'flex';
-      try {
-        streamSelfie = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        video.srcObject = streamSelfie;
-      } catch (err) {
-        modal.style.display = 'none';
-        let msg = "❌ Impossible d'ouvrir la caméra.";
-        if (err.name === 'NotAllowedError') msg = "❌ Autorise la caméra dans les paramètres du navigateur.";
-        else if (err.name === 'NotFoundError') msg = "❌ Aucune caméra détectée.";
-        alert(msg);
-      }
-    }
-    window.ouvrirCameraSelfie = ouvrirCameraSelfie;
-
-    function capturerSelfie() {
-      const video = document.getElementById('video-selfie');
-      if (!video.videoWidth) return alert('La caméra n\'est pas prête. Attends 1 seconde.');
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0);
-      canvas.toBlob(blob => {
-        const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
-        window.selfieFile = file;
-        const el = document.getElementById('apercu-selfie');
-        el.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(blob);
-        el.appendChild(img);
-        fermerCamera();
-        majJauge();
-      }, 'image/jpeg', 0.85);
-    }
-    window.capturerSelfie = capturerSelfie;
-
-    function fermerCamera() {
-      const modal = document.getElementById('modal-camera');
-      modal.style.display = 'none';
-      if (streamSelfie) {
-        streamSelfie.getTracks().forEach(t => t.stop());
-        streamSelfie = null;
-      }
-      const video = document.getElementById('video-selfie');
-      if (video) video.srcObject = null;
-    }
-    window.fermerCamera = fermerCamera;
-
-    // ---- FORCE MOT DE PASSE ----
     function verifierForce() {
       const mdp = document.getElementById('mdp').value;
       const bars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3')];
@@ -335,47 +219,35 @@
       else if (score >= 3) { bars.forEach(b => b.classList.add('fort')); texte.textContent = "Fort"; texte.style.color = "#22c55e"; }
       majJauge();
     }
-    window.verifierForce = verifierForce;
 
-    // ---- CARTE ----
     let carte = L.map('carte', { scrollWheelZoom: false, tap: true }).setView([6.3703, 2.3912], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: true }).addTo(carte);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(carte);
     let marqueur = null;
 
-    window.maPosition = function() {
+    function maPosition() {
       const aide = document.getElementById('coords-aide');
       if (!navigator.geolocation) { aide.textContent = "❌ Géolocalisation non supportée."; return; }
       aide.textContent = "🔍 Recherche de ta position...";
-      aide.style.color = "#f59e0b";
-      let tentatives = 0;
-      function essayer() {
-        tentatives++;
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-            const precision = Math.round(pos.coords.accuracy);
-            document.getElementById('latitude').value = lat;
-            document.getElementById('longitude').value = lng;
-            document.getElementById('gps-utilise').value = 'oui';
-            if (marqueur) carte.removeLayer(marqueur);
-            marqueur = L.marker([lat, lng]).addTo(carte);
-            carte.setView([lat, lng], 17);
-            majJauge();
-            aide.textContent = `✅ Position : ${lat}, ${lng} (précision : ${precision}m)`;
-            aide.style.color = "#15803d";
-          },
-          (err) => {
-            if (tentatives < 2) setTimeout(essayer, 2000);
-            else {
-              aide.textContent = err.code === 1 ? "❌ Localisation refusée." : "❌ Position indisponible.";
-              aide.style.color = "#dc2626";
-            }
-          },
-          { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
-        );
-      }
-      essayer();
-    };
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+          document.getElementById('latitude').value = lat;
+          document.getElementById('longitude').value = lng;
+          document.getElementById('gps-utilise').value = 'oui';
+          if (marqueur) carte.removeLayer(marqueur);
+          marqueur = L.marker([lat, lng]).addTo(carte);
+          carte.setView([lat, lng], 17);
+          aide.textContent = `✅ Position : ${lat}, ${lng}`;
+          aide.style.color = "#15803d";
+          majJauge();
+        },
+        (err) => {
+          aide.textContent = err.code === 1 ? "❌ Localisation refusée." : "❌ Position indisponible.";
+          aide.style.color = "#dc2626";
+        },
+        { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
+      );
+    }
 
     carte.on('click', e => {
       const lat = e.latlng.lat.toFixed(6), lng = e.latlng.lng.toFixed(6);
@@ -387,27 +259,18 @@
       majJauge();
     });
 
-    // ---- JAUGE (VERSION CORRIGÉE) ----
     function majJauge() {
       function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
       function fval(id) { const el = document.getElementById(id); return el && el.files && el.files[0] ? el.files[0] : null; }
-
-      const selfieOk = window.selfieFile || fval('file-selfie');
-      const cipOk = window.cipFile || fval('file-cni');
-
       const champs = [
-        val('prenom'),
-        val('nom'),
+        val('prenom'), val('nom'),
         validerNumeroBenin(val('numero')),
         val('mdp').length >= 8,
         val('mdp2') === val('mdp') && val('mdp').length >= 8,
-        val('boutique-nom'),
-        val('categorie'),
-        fval('file-boutique'),
-        val('latitude'),
-        selfieOk,
-        cipOk,
-        document.getElementById('accepte-conditions') ? document.getElementById('accepte-conditions').checked : false
+        val('boutique-nom'), val('categorie'),
+        fval('file-boutique'), val('latitude'),
+        fval('file-selfie'), fval('file-cni'),
+        document.getElementById('accepte-conditions')?.checked
       ];
       const remplis = champs.filter(Boolean).length;
       const pourcent = Math.round((remplis / champs.length) * 100);
@@ -416,46 +279,20 @@
       if (fill) fill.style.width = pourcent + '%';
       if (txt) txt.textContent = pourcent + ' %';
     }
-    window.majJauge = majJauge;
 
     document.getElementById('form-inscription').addEventListener('input', majJauge);
     document.getElementById('form-inscription').addEventListener('change', majJauge);
 
-    // ---- PDF PREUVE ----
-    async function genererPDFPreuve(infos) {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      doc.setFontSize(18);
-      doc.text("Preuve d'acceptation - Linksh@p", 20, 25);
-      doc.setFontSize(11);
-      doc.text("Je soussigné(e) :", 20, 45);
-      doc.setFontSize(13);
-      doc.text(infos.nom, 20, 53);
-      doc.setFontSize(11);
-      doc.text("Numéro WhatsApp : " + infos.numero, 20, 65);
-      doc.text("Email : " + (infos.email || "Non renseigné"), 20, 73);
-      doc.text("Boutique : " + infos.boutique, 20, 81);
-      doc.text("Date et heure : " + infos.date.toLocaleString('fr-FR'), 20, 95);
-      doc.setFontSize(10);
-      const texte = "Je certifie avoir lu et accepté les règles de Linksh@p, être l'auteur des documents envoyés, et être seul responsable du contenu que je publie.";
-      doc.text(doc.splitTextToSize(texte, 170), 20, 115);
-      doc.save("preuve-acceptation-linkshp-" + infos.numero + ".pdf");
-    }
-
-    // ---- SOUMISSION ----
     document.getElementById('form-inscription').addEventListener('submit', async e => {
       e.preventDefault();
       const erreurEl = document.getElementById('erreur');
       erreurEl.style.display = 'none';
       function err(msg) { erreurEl.textContent = msg; erreurEl.style.display = 'block'; window.scrollTo(0, 0); }
-
       const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
 
       if (!validerNumeroBenin(val('numero'))) return err("Numéro WhatsApp invalide (10 chiffres commençant par 01).");
       const emailVal = val('email').toLowerCase();
-      if (emailVal) {
-        if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(emailVal)) return err("Adresse email invalide.");
-      }
+      if (emailVal && !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(emailVal)) return err("Adresse email invalide.");
       const mdp = val('mdp');
       if (mdp.length < 8) return err("Mot de passe : 8 caractères minimum.");
       if (!/[A-Z]/.test(mdp) || !/[a-z]/.test(mdp) || !/[0-9]/.test(mdp)) return err("Mot de passe : majuscule, minuscule et chiffre requis.");
@@ -467,8 +304,8 @@
       if (!document.getElementById('file-boutique').files[0]) return err("Photo de devanture requise.");
       if (!val('latitude')) return err("Clique sur la carte pour placer ta boutique.");
       if (document.getElementById('gps-utilise').value !== 'oui') return err("Utilise ta position GPS réelle (bouton '📍 Utiliser ma position actuelle').");
-      if (!window.selfieFile) return err("Selfie requis. Clique sur '📸 Prendre un selfie' et capture ta photo.");
-      if (!window.cipFile && !document.getElementById('file-cni').files[0]) return err("Photo CIP requise.");
+      if (!document.getElementById('file-selfie').files[0]) return err("Selfie requis.");
+      if (!document.getElementById('file-cni').files[0]) return err("Photo CIP requise.");
       if (!document.getElementById('accepte-conditions').checked) return err("Tu dois accepter les règles.");
 
       if (!window.sb) return err("Connexion Supabase indisponible.");
@@ -486,13 +323,12 @@
         if (authError) throw new Error("Compte : " + authError.message);
         const userId = authData.user.id;
         await new Promise(r => setTimeout(r, 500));
-        await window.sb.auth.getSession();
 
         btn.textContent = "Upload selfie...";
-        const selfieUrl = await window.uploaderImage(window.selfieFile, `${userId}/selfie.jpg`, 'selfies');
+        const selfieUrl = await window.uploaderImage(document.getElementById('file-selfie').files[0], `${userId}/selfie.jpg`, 'selfies');
 
         btn.textContent = "Upload CIP...";
-        const cniFile = window.cipFile || document.getElementById('file-cni').files[0];
+        const cniFile = document.getElementById('file-cni').files[0];
         let cniUrl;
         if (cniFile.type.startsWith('image/')) {
           cniUrl = await window.uploaderImage(cniFile, `${userId}/cni.jpg`, 'cip');
@@ -500,8 +336,7 @@
           const chemin = `${userId}/cni-${Date.now()}.${cniFile.name.split('.').pop()}`;
           const { error: upErr } = await window.sb.storage.from('cip').upload(chemin, cniFile);
           if (upErr) throw new Error("Upload CIP : " + upErr.message);
-          const { data: urlData } = window.sb.storage.from('cip').getPublicUrl(chemin);
-          cniUrl = urlData.publicUrl;
+          cniUrl = window.sb.storage.from('cip').getPublicUrl(chemin).data.publicUrl;
         }
 
         btn.textContent = "Upload devanture...";
@@ -527,35 +362,17 @@
         btn.textContent = "Création de la boutique...";
         const nomBoutique = val('boutique-nom');
         const slug = nomBoutique.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'boutique-' + Date.now();
-
         const { error: bErr } = await window.sb.from('boutiques').insert({
-          vendeur_id: userId,
-          nom: nomBoutique,
-          slug,
-          categorie: val('categorie'),
-          description: val('description'),
+          vendeur_id: userId, nom: nomBoutique, slug,
+          categorie: val('categorie'), description: val('description'),
           photo_url: devantureUrl,
           latitude: parseFloat(val('latitude')),
           longitude: parseFloat(val('longitude')),
-          whatsapp: numero,
-          valide: false
+          whatsapp: numero, valide: false
         });
         if (bErr) throw new Error("Boutique : " + bErr.message);
 
-        try { await genererPDFPreuve({ nom: val('prenom') + ' ' + val('nom'), numero, email: emailSaisi, date: dateAcceptation, boutique: nomBoutique }); } catch (e) {}
-
-        try {
-          const contenu = `===== IDENTIFIANTS LINKSH@P =====\n\nNuméro WhatsApp : ${numero}\nMot de passe : ${mdp}\n\n⚠️ CONSERVE CE FICHIER.\nAucune récupération automatique.\nContact : 0160315458\n\n📅 ${new Date().toLocaleString('fr-FR')}`;
-          const blob = new Blob([contenu], { type: 'text/plain;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'identifiants-linkshp.txt';
-          a.click();
-          URL.revokeObjectURL(url);
-        } catch (e) {}
-
-        alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp.\n\n📄 Un fichier 'identifiants-linkshp.txt' a été téléchargé. Conservez-le précieusement.\n\n📞 Contact : 0160315458");
+        alert("✅ Vos informations ont été envoyées !\n\n📱 Le service vous contactera sur WhatsApp.\n\n📞 Contact : 0160315458");
         window.location.href = "connexion.html";
       } catch (e) {
         err("Erreur : " + e.message);
