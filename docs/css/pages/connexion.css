@@ -1,0 +1,14 @@
+.form-container { max-width: 460px; margin: 0 auto; padding: 100px 24px 60px; }
+  .form-header { text-align: center; margin-bottom: 32px; }
+  .form-header h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+  .form-header p { color: var(--texte-clair); font-size: 16px; }
+  .form-card { background: white; border: 1px solid var(--bordure); border-radius: var(--radius); padding: 32px; box-shadow: var(--ombre); }
+  .champ { margin-bottom: 20px; }
+  .champ label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .champ input { width: 100%; padding: 14px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; font-family: inherit; background: var(--fond-alt); transition: all 0.2s; }
+  .champ input:focus { outline: none; border-color: var(--primaire); background: white; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1); }
+  .btn-submit { width: 100%; margin-top: 8px; }
+  .lien-bas { text-align: center; margin-top: 24px; font-size: 15px; color: var(--texte-clair); }
+  .lien-bas a { color: var(--primaire); font-weight: 600; text-decoration: none; }
+  .erreur { color: #dc2626; font-size: 14px; margin-bottom: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; display: none; }
+  .info-maj { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 13px; color: #92400e; display: none; }

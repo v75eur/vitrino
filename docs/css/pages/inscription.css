@@ -1,0 +1,16 @@
+#carte { height: 240px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; }
+  .jauge-container { margin-bottom: 24px; }
+  .jauge-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--texte-clair); }
+  .jauge-bar { height: 8px; background: var(--bordure); border-radius: 4px; overflow: hidden; }
+  .jauge-fill { height: 100%; width: 0%; background: var(--primaire); border-radius: 4px; transition: width 0.3s ease; }
+  .section-titre { font-size: 16px; font-weight: 800; color: var(--primaire); margin: 24px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--bordure); }
+  .force-container { margin-top: 8px; display: flex; gap: 4px; height: 4px; }
+  .force-bar { flex: 1; background: #e2e8f0; border-radius: 2px; transition: background 0.3s; }
+  .force-bar.faible { background: #ef4444; }
+  .force-bar.moyen { background: #f59e0b; }
+  .force-bar.fort { background: #22c55e; }
+  .force-texte { font-size: 12px; margin-top: 4px; font-weight: 600; }
+  .upload { position: relative; border: 2px dashed var(--bordure); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; background: var(--fond-alt); }
+  .upload .texte { font-size: 14px; font-weight: 600; color: var(--primaire); }
+  .upload .sous-texte { font-size: 12px; color: var(--texte-clair); margin-top: 4px; }
+  .upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
