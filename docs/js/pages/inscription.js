@@ -190,14 +190,20 @@ function validerNumeroBenin(v) {
         btn.textContent = "Création de la boutique...";
         const nomBoutique = val('boutique-nom');
         const slug = nomBoutique.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'boutique-' + Date.now();
-        const { error: bErr } = await window.sb.from('boutiques').insert({
+        const fiche_boutique = {
           vendeur_id: userId, nom: nomBoutique, slug,
           categorie: val('categorie'), description: val('description'),
           photo_url: devantureUrl,
           latitude: parseFloat(val('latitude')),
           longitude: parseFloat(val('longitude')),
           whatsapp: numero, valide: false
-        });
+        };
+      let { error: bErr } = await window.sb.from('boutiques').insert(fiche_boutique);
+      // Nom déjà pris : on ajoute un suffixe au lien de la boutique
+      if (bErr && bErr.code === '23505') {
+        fiche_boutique.slug = slug + '-' + Math.random().toString(36).slice(2, 6);
+        ({ error: bErr } = await window.sb.from('boutiques').insert(fiche_boutique));
+      }
         if (bErr) throw new Error("Boutique : " + bErr.message);
 
         const fiche = document.createElement('a');

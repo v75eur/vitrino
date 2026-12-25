@@ -79,6 +79,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
             <div class="produit-prix">${p.prix} F</div>
             <div class="action-group">
               <a href="javascript:void(0)" onclick="commander('${p.id}')" class="btn-action btn-whatsapp">Commander ou négocier</a>
+              ${p.etiquette === 'Épuisé' ? '' : `<button class="btn-action btn-video" onclick="ajouterPanier('${p.id}')">🛒 Ajouter au panier</button>`}
               ${p.video_url ? `<a href="${p.video_url}" target="_blank" class="btn-action btn-video">Voir la vidéo</a>` : ''}
             </div>
           </div>
@@ -94,6 +95,40 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       const lien = new URL('boutique.html?b=' + encodeURIComponent(boutique.slug), location.href).href;
       window.ouvrirWhatsApp(boutique.whatsapp, `Bonjour, je veux : ${p.nom}\nPrix : ${p.prix} F\n${lien}`);
     };
+
+    // Panier : plusieurs produits dans un seul message WhatsApp
+    const panier = {};
+    const lignesPanier = () => Object.entries(panier).map(([id, q]) => ({ p: produits.find(x => String(x.id) === id), q }));
+    const totalPanier = () => lignesPanier().reduce((t, l) => t + l.p.prix * l.q, 0);
+
+    function majPanier() {
+      let barre = document.getElementById('barre-panier');
+      if (!barre) {
+        barre = document.createElement('div');
+        barre.id = 'barre-panier';
+        barre.style.cssText = 'position:fixed; left:12px; right:12px; bottom:56px; z-index:200; display:flex; gap:8px;';
+        barre.innerHTML = '<button id="envoyer-panier" class="btn btn-principal" style="flex:1;"></button><button id="vider-panier" class="btn btn-secondaire" style="width:auto;">Vider</button>';
+        document.body.appendChild(barre);
+        document.getElementById('envoyer-panier').onclick = envoyerPanier;
+        document.getElementById('vider-panier').onclick = () => { Object.keys(panier).forEach(k => delete panier[k]); majPanier(); };
+      }
+      const n = Object.values(panier).reduce((a, b) => a + b, 0);
+      barre.style.display = n ? 'flex' : 'none';
+      document.getElementById('envoyer-panier').textContent = `🛒 Commander (${n}) · ${totalPanier()} F`;
+    }
+
+    window.ajouterPanier = function(id) {
+      panier[id] = (panier[id] || 0) + 1;
+      majPanier();
+    };
+
+    function envoyerPanier() {
+      const lignes = lignesPanier();
+      lignes.forEach(l => window.enregistrerClic(l.p.id));
+      const lien = new URL('boutique.html?b=' + encodeURIComponent(boutique.slug), location.href).href;
+      const detail = lignes.map(l => `- ${l.q} x ${l.p.nom} (${l.p.prix} F)`).join('\n');
+      window.ouvrirWhatsApp(boutique.whatsapp, `Bonjour, je veux :\n${detail}\nTotal : ${totalPanier()} F\n${lien}`);
+    }
 
     document.getElementById('recherche').addEventListener('input', function() {
       const q = this.value.toLowerCase().trim();
