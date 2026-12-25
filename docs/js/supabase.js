@@ -1,4 +1,4 @@
-// ============ LINKSH@P SUPABASE MODULE ============
+// ============ VITRINO SUPABASE MODULE ============
 (function() {
   if (!window.supabase || !window.LINKSH_CONFIG) return;
   window.sb = window.supabase.createClient(window.LINKSH_CONFIG.url, window.LINKSH_CONFIG.anonKey);

@@ -10,7 +10,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       if (b.bloque) { document.getElementById('chargement').textContent = "Cette boutique est temporairement suspendue."; return; }
       boutique = b;
 
-      document.title = b.nom + ' - Linksh@p';
+      document.title = b.nom + ' - Vitrino';
       document.getElementById('nom-boutique').textContent = b.nom;
       document.getElementById('lieu-categorie').textContent = b.categorie || '';
       document.getElementById('description-boutique').textContent = b.description || '';

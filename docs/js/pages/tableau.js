@@ -21,6 +21,30 @@ let userId = null, boutique = null, produits = [], edite = null;
       document.getElementById('voir').href = lien;
       const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=' + encodeURIComponent(lien);
       document.getElementById('voir').insertAdjacentHTML('afterend', `<div style="text-align:center;margin-top:12px;"><img src="${qr}" width="160" height="160" alt="QR code"><br><a href="${qr}" target="_blank">Ouvrir le QR code pour l'imprimer</a></div>`);
+      document.getElementById('voir').insertAdjacentHTML('afterend', '<button id="affiche" class="btn btn-secondaire" style="width:100%;margin-top:12px;">🖨️ Télécharger mon affiche QR</button>');
+      document.getElementById('affiche').onclick = () => {
+        const i = new Image();
+        i.crossOrigin = 'anonymous';
+        i.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 1240; c.height = 1754;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1240, 1754);
+          g.textAlign = 'center';
+          g.fillStyle = '#15803d'; g.font = 'bold 90px sans-serif';
+          g.fillText(boutique.nom, 620, 220, 1140);
+          g.fillStyle = '#0f172a'; g.font = '56px sans-serif';
+          g.fillText('Scannez pour voir nos produits', 620, 360);
+          g.drawImage(i, 220, 480, 800, 800);
+          g.fillText('Commandez sur WhatsApp', 620, 1450);
+          g.fillStyle = '#64748b'; g.font = '32px sans-serif';
+          g.fillText(lien, 620, 1580, 1140);
+          const a = document.createElement('a');
+          a.href = c.toDataURL('image/png'); a.download = 'affiche-vitrino.png'; a.click();
+        };
+        i.onerror = () => alert('QR code indisponible. Vérifie ta connexion.');
+        i.src = qr;
+      };
       document.getElementById('partager').onclick = () => {
         if (navigator.share) navigator.share({ title: b.nom, url: lien }).catch(()=>{});
         else { navigator.clipboard.writeText(lien); alert('Lien copié !'); }

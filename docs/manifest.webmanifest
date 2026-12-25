@@ -1,6 +1,6 @@
 {
-  "name": "Linksh@p",
-  "short_name": "Linksh@p",
+  "name": "Vitrino",
+  "short_name": "Vitrino",
   "description": "Ta boutique en ligne, sans complication.",
   "start_url": "./index.html",
   "scope": "./",
