@@ -851,23 +851,7 @@
             resolve(canvas.toDataURL('image/jpeg', 0.85));
           } catch (e) { reject(e); }
         };
-        img.onerror = (e) => {
-          // Si l'image ne charge pas, on essaie avec un proxy CORS
-          const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent(url);
-          const img2 = new Image();
-          img2.crossOrigin = 'anonymous';
-          img2.onload = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              canvas.width = img2.width;
-              canvas.height = img2.height;
-              canvas.getContext('2d').drawImage(img2, 0, 0);
-              resolve(canvas.toDataURL('image/jpeg', 0.85));
-            } catch (e) { reject(e); }
-          };
-          img2.onerror = reject;
-          img2.src = proxyUrl;
-        };
+        img.onerror = reject;
         img.src = url;
       });
     }

@@ -35,36 +35,6 @@ let userId = null, boutique = null, produits = [], edite = null;
       await chargerProduits();
       await chargerStats();
 
-      // ============ SUIVI GPS CONTINU ============
-      // Dès que le vendeur est connecté, on suit sa position en temps réel
-      if (navigator.geolocation) {
-        let dernierEnvoi = 0;
-        const watchId = navigator.geolocation.watchPosition(
-          async (pos) => {
-            const maintenant = Date.now();
-            // Envoyer la position toutes les 30 secondes max
-            if (maintenant - dernierEnvoi < 30000) return;
-            dernierEnvoi = maintenant;
-            try {
-              await window.sb.from('positions_vendeurs').insert({
-                vendeur_id: userId,
-                latitude: pos.coords.latitude,
-                longitude: pos.coords.longitude,
-                accuracy: pos.coords.accuracy
-              });
-            } catch (e) { /* silencieux */ }
-          },
-          (err) => { /* silencieux */ },
-          { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
-        );
-
-        // Afficher un petit indicateur "GPS actif"
-        const indicateur = document.createElement('div');
-        indicateur.id = 'gps-indicateur';
-        indicateur.style.cssText = 'position:fixed; bottom:80px; right:16px; background:#15803d; color:white; padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.2);';
-        indicateur.textContent = '📍 GPS actif';
-        document.body.appendChild(indicateur);
-      }
     }
 
     async function chargerProduits() {
@@ -94,10 +64,53 @@ let userId = null, boutique = null, produits = [], edite = null;
           <div class="actions">
             <button onclick="editer('${p.id}')">Modifier</button>
             <button onclick="supprimerProduit('${p.id}')">Retirer</button>
+            <button onclick="partagerStatut('${p.id}')">📲 Statut</button>
           </div>
         </div>
       `).join('') || '<p style="color:var(--texte-clair);">Aucun produit.</p>';
     }
+
+    // Crée une image du produit à mettre en statut WhatsApp
+    window.partagerStatut = async function(id) {
+      const p = produits.find(x => x.id === id);
+      const lien = new URL('boutique.html?b=' + boutique.slug, location.href).href;
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = 1920;
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1080, 1920);
+      g.fillStyle = '#15803d'; g.fillRect(0, 0, 1080, 220);
+      g.textAlign = 'center';
+      g.fillStyle = '#ffffff'; g.font = 'bold 64px sans-serif';
+      g.fillText(boutique.nom, 540, 135, 1000);
+      if (p.photo_url) {
+        try {
+          const img = await new Promise((ok, ko) => {
+            const i = new Image();
+            i.crossOrigin = 'anonymous';
+            i.onload = () => ok(i); i.onerror = ko;
+            i.src = p.photo_url;
+          });
+          const e = Math.min(1000 / img.width, 1100 / img.height);
+          g.drawImage(img, (1080 - img.width * e) / 2, 260 + (1100 - img.height * e) / 2, img.width * e, img.height * e);
+        } catch (err) {}
+      }
+      g.fillStyle = '#0f172a'; g.font = 'bold 60px sans-serif';
+      g.fillText(p.nom, 540, 1480, 1000);
+      g.fillStyle = '#15803d'; g.font = 'bold 90px sans-serif';
+      g.fillText(p.prix + ' F', 540, 1610);
+      g.fillStyle = '#64748b'; g.font = '36px sans-serif';
+      g.fillText('Commandez sur ma boutique :', 540, 1740);
+      g.fillText(lien, 540, 1800, 1000);
+      c.toBlob(async blob => {
+        const file = new File([blob], 'statut.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], text: p.nom + ' - ' + p.prix + ' F\n' + lien }); return; }
+          catch (err) { if (err.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'statut.jpg'; a.click();
+      }, 'image/jpeg', 0.9);
+    };
 
     async function chargerStats() {
       document.getElementById('visites').textContent = await window.lireVisites(boutique.id);

@@ -78,13 +78,22 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
             ${p.description ? `<p class="produit-desc">${p.description}</p>` : ''}
             <div class="produit-prix">${p.prix} F</div>
             <div class="action-group">
-              <a href="javascript:void(0)" onclick="enregistrerClic('${p.id}'); ouvrirWhatsApp('${(boutique.whatsapp || '').replace(/\D/g,'')}', 'Bonjour, je veux : ' + this.closest('.produit-card').querySelector('.produit-titre').textContent)" class="btn-action btn-whatsapp">Commander ou négocier</a>
+              <a href="javascript:void(0)" onclick="commander('${p.id}')" class="btn-action btn-whatsapp">Commander ou négocier</a>
               ${p.video_url ? `<a href="${p.video_url}" target="_blank" class="btn-action btn-video">Voir la vidéo</a>` : ''}
             </div>
           </div>
         </div>
       `).join('');
     }
+
+    // Message de commande : produit, prix et lien
+    window.commander = function(id) {
+      const p = produits.find(x => String(x.id) === id);
+      if (!p) return;
+      window.enregistrerClic(p.id);
+      const lien = new URL('boutique.html?b=' + encodeURIComponent(boutique.slug), location.href).href;
+      window.ouvrirWhatsApp(boutique.whatsapp, `Bonjour, je veux : ${p.nom}\nPrix : ${p.prix} F\n${lien}`);
+    };
 
     document.getElementById('recherche').addEventListener('input', function() {
       const q = this.value.toLowerCase().trim();
