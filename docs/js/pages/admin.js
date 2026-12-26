@@ -60,7 +60,7 @@
       el.innerHTML = data.map(p => `
         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--bordure); border-radius:8px; margin-bottom:8px;">
           <div style="flex:1; font-size:13px;">
-            ${p.image_url ? `<img src="${p.image_url}" style="width:40px; height:40px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:8px;">` : ''}
+            ${/\.(mp4|webm)$/i.test(p.image_url || '') ? '🎬 ' : p.image_url ? `<img src="${p.image_url}" style="width:40px; height:40px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:8px;">` : ''}
             <strong>${p.titre}</strong> — ${p.texte} ${p.active ? '<span style="color:#15803d;">● Active</span>' : '<span style="color:#dc2626;">● Inactive</span>'}
           </div>
           <div style="display:flex; gap:6px;">
@@ -509,6 +509,24 @@
     }
     window.supprimerPub = supprimerPub;
 
+    // Réglages de la bulle TV
+    window.sb.from('config').select('valeur').eq('cle', 'tv').maybeSingle().then(({ data }) => {
+      if (!data) return;
+      const r = JSON.parse(data.valeur);
+      document.getElementById('tv-active').checked = r.active !== false;
+      ['taille', 'police', 'police-taille', 'fermeture'].forEach(k => {
+        const v = r[k.replace('-', '_')];
+        if (v) document.getElementById('tv-' + k).value = v;
+      });
+    });
+    document.getElementById('form-tv').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lire = k => document.getElementById('tv-' + k).value;
+      const valeur = JSON.stringify({ active: document.getElementById('tv-active').checked, taille: lire('taille'), police: lire('police'), police_taille: lire('police-taille'), fermeture: lire('fermeture') });
+      const { error } = await window.sb.from('config').upsert({ cle: 'tv', valeur });
+      alert(error ? 'Erreur : ' + error.message : 'Réglages enregistrés.');
+    });
+
     document.getElementById('form-pub').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type=submit]');
@@ -516,7 +534,13 @@
       try {
         let imageUrl = null;
         const file = document.getElementById('pub-image').files[0];
-        if (file) imageUrl = await window.uploaderImage(file, `pubs/${Date.now()}.jpg`, 'photos');
+        if (file && file.type.startsWith('video/')) {
+          if (file.size > 10 * 1024 * 1024) throw new Error('Vidéo trop lourde : 10 Mo maximum.');
+          const chemin = `pubs/${Date.now()}.${file.type === 'video/webm' ? 'webm' : 'mp4'}`;
+          const { error } = await window.sb.storage.from('photos').upload(chemin, file, { contentType: file.type });
+          if (error) throw error;
+          imageUrl = window.sb.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
+        } else if (file) imageUrl = await window.uploaderImage(file, `pubs/${Date.now()}.jpg`, 'photos');
         await window.sb.from('publicites').insert({
           titre: document.getElementById('pub-titre').value.trim(),
           texte: document.getElementById('pub-texte').value.trim(),

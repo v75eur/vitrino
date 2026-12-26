@@ -106,7 +106,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       if (!barre) {
         barre = document.createElement('div');
         barre.id = 'barre-panier';
-        barre.style.cssText = 'position:fixed; left:12px; right:12px; bottom:56px; z-index:200; display:flex; gap:8px;';
+        barre.style.cssText = 'position:fixed; left:12px; right:12px; bottom:12px; z-index:200; display:flex; gap:8px;';
         barre.innerHTML = '<button id="envoyer-panier" class="btn btn-principal" style="flex:1;"></button><button id="vider-panier" class="btn btn-secondaire" style="width:auto;">Vider</button>';
         document.body.appendChild(barre);
         document.getElementById('envoyer-panier').onclick = envoyerPanier;
@@ -114,7 +114,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       }
       const n = Object.values(panier).reduce((a, b) => a + b, 0);
       barre.style.display = n ? 'flex' : 'none';
-      document.body.style.paddingBottom = n ? '130px' : '50px';
+      document.body.style.paddingBottom = n ? '90px' : '';
       document.getElementById('envoyer-panier').textContent = `🛒 Commander (${n}) · ${totalPanier()} F`;
     }
 
