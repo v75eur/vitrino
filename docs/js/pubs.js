@@ -111,7 +111,31 @@
     b.textContent = '📺 Ouvrir la TV';
     b.style.cssText = 'position:fixed; top:76px; right:10px; z-index:300; border:none; border-radius:20px; padding:9px 14px; background:#dc2626; color:#fff; font-weight:800; cursor:pointer;';
     b.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1000, iterations: Infinity });
-    b.onclick = () => { b.remove(); ouvrir(true); };
+    // Déplaçable au doigt ; un simple toucher ouvre la TV
+    b.style.touchAction = 'none';
+    let d = null, deplace = false;
+    b.addEventListener('pointerdown', e => {
+      const r = b.getBoundingClientRect();
+      d = { x: e.clientX, y: e.clientY, g: r.left, h: r.top };
+      deplace = false;
+      b.setPointerCapture(e.pointerId);
+    });
+    b.addEventListener('pointermove', e => {
+      if (!d) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!deplace && Math.hypot(dx, dy) < 8) return;
+      deplace = true;
+      b.style.right = 'auto';
+      b.style.left = Math.max(0, Math.min(innerWidth - b.offsetWidth, d.g + dx)) + 'px';
+      b.style.top = Math.max(0, Math.min(innerHeight - b.offsetHeight, d.h + dy)) + 'px';
+    });
+    b.addEventListener('pointerup', () => { d = null; });
+    b.addEventListener('pointercancel', () => { d = null; });
+    b.onclick = () => {
+      if (deplace) { deplace = false; return; }
+      b.remove();
+      ouvrir(true);
+    };
     document.body.appendChild(b);
   }
 
