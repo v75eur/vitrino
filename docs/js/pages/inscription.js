@@ -1,3 +1,32 @@
+// Ce que l'admin demande à l'inscription
+const champs = { selfie: 'requis', cip: 'requis', impots: 'facultatif', devanture: 'requis', position: 'requis' };
+let inscriptionOuverte = true;
+(async function() {
+  if (!window.sb) return;
+  const { data } = await window.sb.from('config').select('valeur').eq('cle', 'inscription').maybeSingle();
+  let r = {};
+  try { r = JSON.parse(data.valeur); } catch (e) {}
+  if (r.ouverte === false) {
+    inscriptionOuverte = false;
+    document.getElementById('form-inscription').textContent = r.message || 'Les inscriptions sont fermées pour le moment.';
+    return;
+  }
+  Object.assign(champs, r.champs || {});
+  const ids = { selfie: 'file-selfie', cip: 'file-cni', impots: 'file-impots', devanture: 'file-boutique', position: 'carte' };
+  Object.entries(ids).forEach(([k, id]) => {
+    const e = document.getElementById(id);
+    const bloc = e.closest('.champ');
+    if (champs[k] !== 'requis') e.required = false;
+    if (champs[k] === 'cache') {
+      bloc.style.display = 'none';
+      const titre = bloc.previousElementSibling;
+      if (titre && titre.classList.contains('section-titre') && (k === 'position' || k === 'devanture')) titre.style.display = 'none';
+    }
+    const label = bloc.querySelector('label');
+    if (label && champs[k] === 'facultatif') label.textContent = label.textContent.replace('*', '(facultatif)');
+  });
+})();
+
 function validerNumeroBenin(v) {
       const chiffres = (v || '').replace(/\D/g, '');
       return chiffres.length === 10 && chiffres.startsWith('01');
@@ -120,16 +149,20 @@ function validerNumeroBenin(v) {
       if (!val('nom')) return err("Nom requis.");
       if (!val('boutique-nom')) return err("Nom de boutique requis.");
       if (!val('categorie')) return err("Choisis une catégorie.");
-      if (!document.getElementById('file-boutique').files[0]) return err("Photo de devanture requise.");
-      if (!val('latitude')) return err("Clique sur la carte pour placer ta boutique.");
-      if (document.getElementById('gps-utilise').value !== 'oui') return err("Utilise ta position GPS réelle (bouton '📍 Utiliser ma position actuelle').");
-      if (!document.getElementById('file-selfie').files[0]) return err("Selfie requis.");
-      if (!document.getElementById('file-cni').files[0]) return err("Photo CIP requise.");
+      if (champs.devanture === 'requis' && !document.getElementById('file-boutique').files[0]) return err("Photo de devanture requise.");
+      if (champs.position === 'requis' && !val('latitude')) return err("Clique sur la carte pour placer ta boutique.");
+      if (champs.position === 'requis' && document.getElementById('gps-utilise').value !== 'oui') return err("Utilise ta position GPS réelle (bouton '📍 Utiliser ma position actuelle').");
+      if (champs.selfie === 'requis' && !document.getElementById('file-selfie').files[0]) return err("Selfie requis.");
+      if (champs.cip === 'requis' && !document.getElementById('file-cni').files[0]) return err("Photo CIP requise.");
       if (!document.getElementById('accepte-conditions').checked) return err("Tu dois accepter les règles.");
 
       if (!window.sb) return err("Connexion Supabase indisponible.");
 
-      const btn = document.getElementById('btn-submit');
+      if (!inscriptionOuverte) return err("Les inscriptions sont fermées.");
+  const { data: banni } = await window.sb.rpc('numero_banni', { n: val('numero').replace(/\D/g, '') });
+  if (banni === true) return err("Ce numéro ne peut pas s'inscrire.");
+
+  const btn = document.getElementById('btn-submit');
       btn.disabled = true;
       const dateAcceptation = new Date();
 
@@ -144,12 +177,14 @@ function validerNumeroBenin(v) {
         await new Promise(r => setTimeout(r, 500));
 
         btn.textContent = "Upload selfie...";
-        const selfieUrl = await window.uploaderImage(document.getElementById('file-selfie').files[0], `${userId}/selfie.jpg`, 'selfies');
+        const selfie = document.getElementById('file-selfie').files[0];
+    const selfieUrl = selfie && champs.selfie !== 'cache' ? await window.uploaderImage(selfie, `${userId}/selfie.jpg`, 'selfies') : null;
 
         btn.textContent = "Upload CIP...";
         const cniFile = document.getElementById('file-cni').files[0];
-        let cniUrl;
-        if (cniFile.type.startsWith('image/')) {
+        let cniUrl = null;
+        if (!cniFile || champs.cip === 'cache') {}
+        else if (cniFile.type.startsWith('image/')) {
           cniUrl = await window.uploaderImage(cniFile, `${userId}/cni.jpg`, 'cip');
         } else {
           const chemin = `${userId}/cni-${Date.now()}.${cniFile.name.split('.').pop()}`;
@@ -159,7 +194,8 @@ function validerNumeroBenin(v) {
         }
 
         btn.textContent = "Upload devanture...";
-        const devantureUrl = await window.uploaderImage(document.getElementById('file-boutique').files[0], `${userId}/devanture.jpg`, 'photos');
+        const devanture = document.getElementById('file-boutique').files[0];
+    const devantureUrl = devanture && champs.devanture !== 'cache' ? await window.uploaderImage(devanture, `${userId}/devanture.jpg`, 'photos') : null;
 
         let impotsUrl = null;
         const impots = document.getElementById('file-impots').files[0];
@@ -182,7 +218,7 @@ function validerNumeroBenin(v) {
           statut: 'en_attente',
           conditions_acceptees: true,
           date_acceptation: dateAcceptation.toISOString(),
-          localisation_verifiee: true,
+          localisation_verifiee: document.getElementById('gps-utilise').value === 'oui',
           impots_url: impotsUrl
         });
         if (vErr) throw new Error("Vendeur : " + vErr.message);
