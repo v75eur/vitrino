@@ -514,7 +514,7 @@
       if (!data) return;
       const r = JSON.parse(data.valeur);
       document.getElementById('tv-active').checked = r.active !== false;
-      ['taille', 'police', 'police-taille', 'fermeture'].forEach(k => {
+      ['taille', 'police', 'police-taille'].forEach(k => {
         const v = r[k.replace('-', '_')];
         if (v) document.getElementById('tv-' + k).value = v;
       });
@@ -522,7 +522,7 @@
     document.getElementById('form-tv').addEventListener('submit', async (e) => {
       e.preventDefault();
       const lire = k => document.getElementById('tv-' + k).value;
-      const valeur = JSON.stringify({ active: document.getElementById('tv-active').checked, taille: lire('taille'), police: lire('police'), police_taille: lire('police-taille'), fermeture: lire('fermeture') });
+      const valeur = JSON.stringify({ active: document.getElementById('tv-active').checked, taille: lire('taille'), police: lire('police'), police_taille: lire('police-taille') });
       const { error } = await window.sb.from('config').upsert({ cle: 'tv', valeur });
       alert(error ? 'Erreur : ' + error.message : 'Réglages enregistrés.');
     });

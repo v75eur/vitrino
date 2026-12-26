@@ -25,25 +25,26 @@
   const texte = el('span', `display:inline-block; color:#fff; font-weight:900; font-size:${Number(r.police_taille) || 20}px; text-shadow:0 0 4px #000, 0 0 4px #000;`, defile);
   texte.style.fontFamily = r.police || 'sans-serif';
   const bouton = 'position:absolute; top:4px; width:30px; height:30px; border:none; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:16px; cursor:pointer;';
-  const croix = el('button', bouton + 'right:4px; display:none;', ecran);
-  croix.textContent = '✕';
   const son = el('button', bouton + 'left:4px; display:none;', ecran);
   son.textContent = '🔇';
   const visiter = el('a', 'display:block; text-align:center; margin-top:4px; padding:9px; border-radius:10px; background:#22c55e; color:#fff; font-weight:800; text-decoration:none;', bulle);
   visiter.textContent = 'Visiter 👉';
   visiter.target = '_blank';
   visiter.rel = 'noopener';
-  visiter.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1000, iterations: Infinity });
+  const clignoter = e => e.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1000, iterations: Infinity });
+  clignoter(visiter);
+  const clignoteSon = clignoter(son);
+  const fermer = el('button', 'display:block; width:100%; margin-top:4px; padding:8px; border:none; border-radius:10px; background:#dc2626; color:#fff; font-weight:800; opacity:.35;', bulle);
+  fermer.textContent = 'Fermer TV ✕';
+  fermer.disabled = true;
 
-  const montrerCroix = () => { croix.style.display = 'block'; };
-  croix.onclick = () => { sessionStorage.setItem('tv-fermee', '1'); clearTimeout(minuteur); bulle.remove(); };
-  // Sécurité : la croix apparaît toujours au bout de 30 secondes
-  setTimeout(montrerCroix, r.fermeture === '5s' ? 5000 : 30000);
+  const autoriser = () => { fermer.disabled = false; fermer.style.opacity = '1'; fermer.style.cursor = 'pointer'; };
+  fermer.onclick = () => { sessionStorage.setItem('tv-fermee', '1'); clearTimeout(minuteur); bulle.remove(); };
 
   let i = 0, muet = true, minuteur;
   const suivant = () => {
-    i++;
-    if (i >= liste.length) { i = 0; montrerCroix(); }
+    autoriser(); // la première publicité est passée en entier
+    i = (i + 1) % liste.length;
     jouer();
   };
   function jouer() {
@@ -61,16 +62,19 @@
     son.style.display = video ? 'block' : 'none';
     const m = el(video ? 'video' : 'img', 'width:100%; height:100%; object-fit:contain; pointer-events:none;', media);
     m.src = p.image_url;
-    m.onerror = () => { montrerCroix(); minuteur = setTimeout(suivant, 5000); };
+    m.onerror = () => { autoriser(); minuteur = setTimeout(suivant, 5000); };
     if (!video) { minuteur = setTimeout(suivant, 8000); return; }
     m.muted = muet;
     m.playsInline = true;
     m.onended = suivant;
-    m.play().catch(montrerCroix);
+    m.play().catch(autoriser);
+    minuteur = setTimeout(() => { if (!m.currentTime) autoriser(); }, 20000);
+    m.onplaying = () => clearTimeout(minuteur);
   }
   son.onclick = () => {
     muet = !muet;
     son.textContent = muet ? '🔇' : '🔊';
+    if (muet) clignoteSon.play(); else clignoteSon.cancel();
     const v = media.querySelector('video');
     if (v) { v.muted = muet; v.play().catch(() => {}); }
   };
