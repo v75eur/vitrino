@@ -67,10 +67,10 @@
   };
 
   async function signalements() {
-    const { data, error } = await window.sb.from('signalements').select('id, motif, boutiques(nom)').eq('traite', false).order('cree_le', { ascending: false });
+    const { data, error } = await window.sb.from('signalements').select('id, motif, prenom, nom, numero, boutiques(nom)').eq('traite', false).order('cree_le', { ascending: false });
     const el = $('signalements');
     el.textContent = error ? 'Erreur : ' + error.message : (data.length ? '' : 'Aucun signalement.');
-    (data || []).forEach(x => ligne(el, (x.boutiques ? x.boutiques.nom : '?') + ' : ' + x.motif, 'Traité', async () => {
+    (data || []).forEach(x => ligne(el, (x.boutiques ? x.boutiques.nom : '?') + ' : ' + x.motif + ' — signalé par ' + x.prenom + ' ' + x.nom + ' (' + x.numero + ')', 'Traité', async () => {
       await window.sb.from('signalements').update({ traite: true }).eq('id', x.id);
       signalements();
     }));
