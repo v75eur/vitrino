@@ -25,18 +25,20 @@
   <main>
     <style>
       @keyframes seduire { 0%,100% { transform:scale(1); box-shadow:0 0 0 0 rgba(34,197,94,.6); } 50% { transform:scale(1.05); box-shadow:0 0 0 12px rgba(34,197,94,0); } }
+      .hero h1 { font-size:clamp(26px, 8vw, 40px); line-height:1.15; }
+      .hero p { font-size:15px; }
     </style>
-    <p style="text-align:center;margin:0 0 16px;"><a href="exemple.html" class="btn btn-principal" style="animation:seduire 1.2s infinite;">👀 Voir un exemple</a></p>
-    <p style="text-align:center;margin:12px 0 0;"><a href="samedi.html" style="color:#15803d;font-weight:700;">✨ Voir les nouveautés et promos</a></p>
+    <p style="text-align:center;margin:0 0 20px;"><a href="exemple.html" style="display:inline-block; padding:9px 18px; border:2px solid #15803d; border-radius:30px; color:#15803d; font-weight:800; font-size:14px; text-decoration:none; animation:seduire 1.2s infinite;">👀 Voir un exemple</a></p>
     <section class="hero">
       <h1>Ta boutique en ligne,<br><span>sans complication.</span></h1>
       <p>Crée ta vitrine en quelques minutes. Reçois tes commandes sur WhatsApp. Gratuit et libre pour tous.</p>
       <div class="actions" id="actions-hero" style="opacity:0.3; pointer-events:none; transition: opacity 0.4s ease;">
         <a href="inscription.html" id="btn-creer" class="btn btn-principal">Créer ma boutique</a>
       </div>
-      <p id="msg-case" style="font-size:15px; color:#dc2626; text-align:center; margin-top:12px;">
-        👇👇👇 ⚠️ TRÈS IMPORTANT : lis bien toutes les règles avant de cocher la case en bas pour créer ta boutique. 👇👇👇
+      <p id="msg-case" style="font-size:13px; color:#b91c1c; background:#fef2f2; border-radius:10px; padding:10px 12px; text-align:center; margin-top:12px;">
+        ⚠️ <strong>Très important :</strong> lis bien les règles, puis coche la case en bas. 👇
       </p>
+      <p style="text-align:center; margin-top:14px;"><a href="samedi.html" style="color:#15803d; font-weight:700; font-size:14px;">✨ Voir les nouveautés et promos</a></p>
     </section>
 
     <section style="max-width: 720px; margin: 0 auto 30px; padding: 0 20px;">
