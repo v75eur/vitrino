@@ -17,6 +17,14 @@
       <input id="c-numero" type="tel" placeholder="01XXXXXXXX" style="padding:10px;">
       <button type="button" id="c-bannir" class="btn btn-secondaire">Bannir</button>
       <div id="c-bannis"></div>
+      <strong>Annonce aux vendeurs</strong>
+      <textarea id="c-annonce" rows="2" placeholder="Laisser vide pour aucune annonce" style="padding:10px;"></textarea>
+      <button type="button" id="c-publier" class="btn btn-secondaire">Publier l’annonce</button>
+      <strong>Signalements</strong>
+      <div id="c-signalements"></div>
+      <strong>Produits</strong>
+      <input id="c-recherche" placeholder="Chercher un produit ou une boutique" style="padding:10px;">
+      <div id="c-produits" style="max-height:320px; overflow:auto;"></div>
     </div>`;
   repere.parentNode.insertBefore(zone, repere.parentNode.firstChild);
   const $ = id => document.getElementById('c-' + id);
@@ -45,6 +53,57 @@
     });
   }
 
+  const ligne = (parent, texte, libelle, action) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'display:flex; gap:8px; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #e2e8f0; font-size:13px;';
+    const t = document.createElement('span');
+    t.textContent = texte;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = libelle;
+    b.onclick = action;
+    d.append(t, b);
+    parent.appendChild(d);
+  };
+
+  async function signalements() {
+    const { data, error } = await window.sb.from('signalements').select('id, motif, boutiques(nom)').eq('traite', false).order('cree_le', { ascending: false });
+    const el = $('signalements');
+    el.textContent = error ? 'Erreur : ' + error.message : (data.length ? '' : 'Aucun signalement.');
+    (data || []).forEach(x => ligne(el, (x.boutiques ? x.boutiques.nom : '?') + ' : ' + x.motif, 'Traité', async () => {
+      await window.sb.from('signalements').update({ traite: true }).eq('id', x.id);
+      signalements();
+    }));
+  }
+
+  let produits = [];
+  function afficherProduits() {
+    const q = $('recherche').value.toLowerCase();
+    const el = $('produits');
+    el.textContent = '';
+    produits.filter(p => (p.nom + ' ' + (p.boutiques ? p.boutiques.nom : '')).toLowerCase().includes(q)).forEach(p => {
+      const texte = p.nom + ' · ' + (p.boutiques ? p.boutiques.nom : '?') + ' · ' + p.prix + ' F' + (p.suspendu ? ' (masqué)' : '');
+      ligne(el, texte, p.suspendu ? 'Réafficher' : 'Masquer', async () => {
+        const { error } = await window.sb.from('produits').update({ suspendu: !p.suspendu }).eq('id', p.id);
+        if (error) return alert('Erreur : ' + error.message);
+        p.suspendu = !p.suspendu;
+        afficherProduits();
+      });
+    });
+  }
+  $('recherche').oninput = afficherProduits;
+
+  async function chargerProduits() {
+    const { data } = await window.sb.from('produits').select('id, nom, prix, suspendu, boutiques(nom)').order('cree_le', { ascending: false }).limit(500);
+    produits = data || [];
+    afficherProduits();
+  }
+
+  $('publier').onclick = async () => {
+    const { error } = await window.sb.from('config').upsert({ cle: 'annonce', valeur: $('annonce').value.trim() });
+    alert(error ? 'Erreur : ' + error.message : 'Annonce enregistrée.');
+  };
+
   zone.addEventListener('toggle', async () => {
     if (!zone.open) return;
     const [i, s] = await Promise.all([lire('inscription'), lire('site')]);
@@ -54,6 +113,10 @@
     $('arret').checked = !!s.arret;
     $('msg-site').value = s.message || '';
     bannis();
+    signalements();
+    chargerProduits();
+    const { data } = await window.sb.from('config').select('valeur').eq('cle', 'annonce').maybeSingle();
+    $('annonce').value = data ? data.valeur : '';
   });
 
   $('enregistrer').onclick = async () => {
