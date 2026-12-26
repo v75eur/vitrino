@@ -17,7 +17,7 @@
 
     async function partagerBoutique() {
       if (navigator.share) {
-        try { await navigator.share({ title: 'Chez Awa - Vitrino', url: location.href }); } catch(e) {}
+        try { await navigator.share({ title: 'Chez Awa - Linksh@p', url: location.href }); } catch(e) {}
       } else { copierLien(); }
     }
     window.partagerBoutique = partagerBoutique;
@@ -118,7 +118,7 @@
           const file = new File([blob], 'linksh-location.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
-              await navigator.share({ files: [file], title: 'Localisation Vitrino', text: 'Chez Awa à Cotonou' });
+              await navigator.share({ files: [file], title: 'Localisation Linksh@p', text: 'Chez Awa à Cotonou' });
               statut.textContent = "Partagé !";
             } catch (err) { if (err.name !== 'AbortError') statut.textContent = "Partage annulé."; }
           } else {

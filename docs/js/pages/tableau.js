@@ -40,7 +40,7 @@ let userId = null, boutique = null, produits = [], edite = null;
           g.fillStyle = '#64748b'; g.font = '32px sans-serif';
           g.fillText(lien, 620, 1580, 1140);
           const a = document.createElement('a');
-          a.href = c.toDataURL('image/png'); a.download = 'affiche-vitrino.png'; a.click();
+          a.href = c.toDataURL('image/png'); a.download = 'affiche-linkshp.png'; a.click();
         };
         i.onerror = () => alert('QR code indisponible. Vérifie ta connexion.');
         i.src = qr;

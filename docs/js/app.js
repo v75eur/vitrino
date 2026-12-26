@@ -1,6 +1,6 @@
-// ============ VITRINO - APP.JS ============
+// ============ LINKSH@P - APP.JS ============
 (function() {
-  // ---- Transition entre pages (logo Vitrino qui tourne) ----
+  // ---- Transition entre pages (logo Linksh@p qui tourne) ----
   const overlay = document.createElement('div');
   overlay.id = 'linksh-transition';
   overlay.innerHTML = `
@@ -17,7 +17,7 @@
       @keyframes liensh-spin { 100% { transform: rotate(360deg); } }
     </style>
     <img src="img/logo.svg" alt="Chargement">
-    <span>Vitrino</span>
+    <span>Linksh@p</span>
   `;
   document.body.appendChild(overlay);
 

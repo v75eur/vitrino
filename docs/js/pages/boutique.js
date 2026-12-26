@@ -10,7 +10,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       if (b.bloque) { document.getElementById('chargement').textContent = "Cette boutique est temporairement suspendue."; return; }
       boutique = b;
 
-      document.title = b.nom + ' - Vitrino';
+      document.title = b.nom + ' - Linksh@p';
       document.getElementById('nom-boutique').textContent = b.nom;
       document.getElementById('lieu-categorie').textContent = b.categorie || '';
       document.getElementById('description-boutique').textContent = b.description || '';
@@ -114,6 +114,7 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       }
       const n = Object.values(panier).reduce((a, b) => a + b, 0);
       barre.style.display = n ? 'flex' : 'none';
+      document.body.style.paddingBottom = n ? '130px' : '50px';
       document.getElementById('envoyer-panier').textContent = `🛒 Commander (${n}) · ${totalPanier()} F`;
     }
 

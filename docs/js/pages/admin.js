@@ -336,7 +336,7 @@
     }
     window.prevenirVendeur = function(id) {
       const v = tousVendeurs.find(x => x.id === id);
-      envoyerWa(v, 'Bonjour ' + v.nom + ', ta boutique Vitrino est approuvée. Connecte-toi : ' + new URL('connexion.html', location.href).href);
+      envoyerWa(v, 'Bonjour ' + v.nom + ', ta boutique Linksh@p est approuvée. Connecte-toi : ' + new URL('connexion.html', location.href).href);
     };
 
     async function approuver(id) {
@@ -456,7 +456,7 @@
 
     function whatsappVendeur(numero, nom) {
       const num = (numero || '').replace(/\D/g, '');
-      const message = encodeURIComponent(`Bonjour ${nom}, ici l'administrateur de Vitrino. Pouvons-nous discuter pour vérifier votre profil ?`);
+      const message = encodeURIComponent(`Bonjour ${nom}, ici l'administrateur de Linksh@p. Pouvons-nous discuter pour vérifier votre profil ?`);
       window.open(`https://wa.me/229${num}?text=${message}`, '_blank');
     }
     window.whatsappVendeur = whatsappVendeur;
@@ -545,7 +545,7 @@
       const csv = 'data:text/csv;charset=utf-8,' + encodeURIComponent([entetes.join(','), ...lignes].join('\n'));
       const a = document.createElement('a');
       a.href = csv;
-      a.download = 'vendeurs-vitrino-' + Date.now() + '.csv';
+      a.download = 'vendeurs-linkshp-' + Date.now() + '.csv';
       a.click();
     }
     window.exporterCSV = exporterCSV;
@@ -560,7 +560,7 @@
       const { error } = await window.sb.rpc('admin_mdp', { uid: id, mdp });
       if (error) return alert('Erreur : ' + error.message);
       await logAction('mdp_reinitialise', id, v.nom);
-      if (confirm('Mot de passe changé. L\'envoyer sur WhatsApp ?')) envoyerWa(v, 'Ton nouveau mot de passe Vitrino : ' + mdp);
+      if (confirm('Mot de passe changé. L\'envoyer sur WhatsApp ?')) envoyerWa(v, 'Ton nouveau mot de passe Linksh@p : ' + mdp);
     }
     window.reinitialiserMdp = reinitialiserMdp;
 
@@ -619,7 +619,7 @@
         // Petit label "DOSSIER VENDEUR" en haut à gauche
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
-        doc.text('DOSSIER VENDEUR · CONFIDENTIEL · VITRINO', marge, 7);
+        doc.text('DOSSIER VENDEUR · CONFIDENTIEL · LINKSH@P', marge, 7);
 
         // Nom du vendeur en GRAND titre au centre
         doc.setFontSize(20);
@@ -820,7 +820,7 @@
         // Pied de page
         doc.setFontSize(8);
         doc.setTextColor(100, 100, 100);
-        doc.text('Document genere par Vitrino - Usage interne uniquement', largeurPage / 2, 290, { align: 'center' });
+        doc.text('Document genere par Linksh@p - Usage interne uniquement', largeurPage / 2, 290, { align: 'center' });
 
         doc.save('dossier-vendeur-' + (v.nom || 'vendeur').replace(/\s+/g, '-') + '.pdf');
       } catch (err) {

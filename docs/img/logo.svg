@@ -8,5 +8,5 @@
   <!-- Carré arrondi de fond -->
   <rect x="10" y="10" width="80" height="80" rx="20" fill="url(#grad)" />
   <!-- Texte Lsh@p au centre -->
-  <text x="50" y="65" font-family="Arial, sans-serif" font-size="32" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="-1">Lsh@p</text>
+  <text x="50" y="65" font-family="Arial, sans-serif" font-size="32" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="-1" textLength="68" lengthAdjust="spacingAndGlyphs">Lsh@p</text>
 </svg>
