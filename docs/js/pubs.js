@@ -27,8 +27,8 @@
   const texte = el('span', `display:inline-block; color:#fff; font-weight:900; font-size:${Number(r.police_taille) || 20}px; text-shadow:0 0 4px #000, 0 0 4px #000;`, defile);
   texte.style.fontFamily = r.police || 'sans-serif';
   const bouton = 'position:absolute; top:4px; width:30px; height:30px; border:none; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:16px; cursor:pointer;';
-  const son = el('button', bouton + 'left:4px; display:none;', ecran);
-  son.textContent = '🔇';
+  const son = el('button', 'display:none; width:100%; margin-top:4px; padding:9px; border:none; border-radius:10px; background:#facc15; color:#0f172a; font-weight:800; cursor:pointer;', bulle);
+  son.textContent = '🔇 Activer le son';
   const visiter = el('a', 'display:block; text-align:center; margin-top:4px; padding:9px; border-radius:10px; background:#22c55e; color:#fff; font-weight:800; text-decoration:none;', bulle);
   visiter.textContent = 'Visiter 👉';
   visiter.target = '_blank';
@@ -81,7 +81,7 @@
   }
   son.onclick = () => {
     muet = !muet;
-    son.textContent = muet ? '🔇' : '🔊';
+    son.textContent = muet ? '🔇 Activer le son' : '🔊 Couper le son';
     if (muet) clignoteSon.play(); else clignoteSon.cancel();
     const v = media.querySelector('video');
     if (v) { v.muted = muet; v.play().catch(() => {}); }
