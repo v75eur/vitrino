@@ -239,3 +239,16 @@ main, .form-container, #boutique-contenu { animation: apparition .35s ease both;
 :focus-visible { outline: 3px solid rgba(21,128,61,.45); outline-offset: 2px; }
 main > .carte { margin-bottom: 16px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- En-tête : jamais de chevauchement sur petit écran ---------- */
+.logo-container { flex-shrink: 0; }
+header { gap: 8px; flex-wrap: wrap; }
+@media (max-width: 420px) {
+  header { padding: 12px; }
+  .logo-container { gap: 6px; }
+  .logo-container img { width: 30px; height: 30px; }
+  .logo-texte { font-size: 17px; }
+  .lien-connexion { font-size: 13px; }
+  header div { gap: 8px !important; }
+  header a[title="Admin"] { font-size: 18px !important; }
+}

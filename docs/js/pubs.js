@@ -59,7 +59,7 @@
     if (ok) visiter.href = p.lien;
     const video = /\.(mp4|webm|mov)(\?|$)/i.test(p.image_url);
     son.style.display = video ? 'block' : 'none';
-    const m = el(video ? 'video' : 'img', 'width:100%; height:100%; object-fit:cover; pointer-events:none;', media);
+    const m = el(video ? 'video' : 'img', 'width:100%; height:100%; object-fit:contain; pointer-events:none;', media);
     m.src = p.image_url;
     m.onerror = () => { montrerCroix(); minuteur = setTimeout(suivant, 5000); };
     if (!video) { minuteur = setTimeout(suivant, 8000); return; }
