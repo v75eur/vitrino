@@ -1,6 +1,6 @@
 // Bulle TV publicitaire, réglée depuis l'admin
 (async function() {
-  if (!window.sb || sessionStorage.getItem('tv-fermee')) return;
+  if (!window.sb) return;
   const [pubs, conf] = await Promise.all([
     window.sb.from('publicites').select('*').eq('active', true).order('ordre', { ascending: true }),
     window.sb.from('config').select('valeur').eq('cle', 'tv').maybeSingle()
@@ -12,6 +12,8 @@
   if (r.active === false) return;
   const taille = Math.min(Number(r.taille) || 170, innerWidth - 24);
 
+  // libre = true quand le client rouvre lui-même la TV : il peut la fermer tout de suite
+  const ouvrir = libre => {
   const el = (balise, style, parent) => {
     const e = document.createElement(balise);
     e.style.cssText = style;
@@ -39,7 +41,13 @@
   fermer.disabled = true;
 
   const autoriser = () => { fermer.disabled = false; fermer.style.opacity = '1'; fermer.style.cursor = 'pointer'; };
-  fermer.onclick = () => { sessionStorage.setItem('tv-fermee', '1'); clearTimeout(minuteur); bulle.remove(); };
+  fermer.onclick = () => {
+    sessionStorage.setItem('tv-vues', JSON.stringify(liste.map(p => p.id)));
+    clearTimeout(minuteur);
+    bulle.remove();
+    boutonOuvrir();
+  };
+  if (libre) autoriser();
 
   let i = 0, muet = true, minuteur;
   const suivant = () => {
@@ -96,4 +104,23 @@
   ecran.addEventListener('pointerup', () => { depart = null; });
   ecran.addEventListener('pointercancel', () => { depart = null; });
   jouer();
+  };
+
+  function boutonOuvrir() {
+    const b = document.createElement('button');
+    b.textContent = '📺 Ouvrir la TV';
+    b.style.cssText = 'position:fixed; top:76px; right:10px; z-index:300; border:none; border-radius:20px; padding:9px 14px; background:#dc2626; color:#fff; font-weight:800; cursor:pointer;';
+    b.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1000, iterations: Infinity });
+    b.onclick = () => { b.remove(); ouvrir(true); };
+    document.body.appendChild(b);
+  }
+
+  let vues = null;
+  try { vues = JSON.parse(sessionStorage.getItem('tv-vues')); } catch (e) {}
+  const nouvelle = p => vues && !vues.includes(p.id);
+  // La TV s'impose : première visite, chaque ouverture d'une boutique, ou nouvelle publicité
+  if (!vues || location.pathname.endsWith('/boutique.html') || liste.some(nouvelle)) {
+    liste.sort((a, b) => Number(!!nouvelle(b)) - Number(!!nouvelle(a)));
+    ouvrir(false);
+  } else boutonOuvrir();
 })();
