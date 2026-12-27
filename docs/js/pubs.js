@@ -68,16 +68,33 @@
     if (ok) visiter.href = p.lien;
     const video = /\.(mp4|webm|mov)(\?|$)/i.test(p.image_url);
     son.style.display = video ? 'block' : 'none';
-    const m = el(video ? 'video' : 'img', 'width:100%; height:100%; object-fit:contain; pointer-events:none;', media);
-    m.src = p.image_url;
-    m.onerror = () => { autoriser(); minuteur = setTimeout(suivant, 5000); };
-    if (!video) { minuteur = setTimeout(suivant, 8000); return; }
-    m.muted = muet;
-    m.playsInline = true;
-    m.onended = suivant;
-    m.play().catch(autoriser);
-    minuteur = setTimeout(() => { if (!m.currentTime) autoriser(); }, 20000);
-    m.onplaying = () => clearTimeout(minuteur);
+    const style = 'width:100%; height:100%; object-fit:contain; pointer-events:none;';
+    if (!video) {
+      const m = el('img', style, media);
+      m.src = p.image_url;
+      m.onerror = () => { autoriser(); minuteur = setTimeout(suivant, 5000); };
+      minuteur = setTimeout(suivant, 8000);
+      return;
+    }
+    // Vidéo : rien n'est téléchargé tant que le visiteur ne la demande pas
+    autoriser();
+    son.style.display = 'none';
+    const lancer = el('button', 'position:absolute; inset:0; width:100%; border:none; background:#0f172a; color:#fff; font-weight:800; font-size:15px; cursor:pointer;', media);
+    lancer.textContent = '▶ Voir la vidéo';
+    lancer.addEventListener('pointerdown', e => e.stopPropagation());
+    if (liste.length > 1) minuteur = setTimeout(suivant, 8000);
+    lancer.onclick = () => {
+      clearTimeout(minuteur);
+      media.textContent = '';
+      son.style.display = 'block';
+      const m = el('video', style, media);
+      m.src = p.image_url;
+      m.muted = muet;
+      m.playsInline = true;
+      m.onended = suivant;
+      m.onerror = suivant;
+      m.play().catch(() => {});
+    };
   }
   son.onclick = () => {
     muet = !muet;

@@ -172,20 +172,34 @@ function validerNumeroBenin(v) {
         const emailSaisi = val('email').toLowerCase();
         const email = emailSaisi || (numero + '@vitrino.auth');
         const { data: authData, error: authError } = await window.sb.auth.signUp({ email, password: mdp });
-        if (authError) throw new Error("Compte : " + authError.message);
-        const userId = authData.user.id;
+        let userId = authData?.user?.id;
+        if (authError) {
+          // Inscription interrompue : on reprend avec le même mot de passe
+          if (!/already registered/i.test(authError.message)) throw new Error("Compte : " + authError.message);
+          const { data: reprise, error: rErr } = await window.sb.auth.signInWithPassword({ email, password: mdp });
+          if (rErr) throw new Error("Ce compte existe déjà. Reprends avec le même mot de passe ou contacte le 0160315458.");
+          userId = reprise.user.id;
+        }
+        const { data: dejaVendeur, error: e1 } = await window.sb.from('vendeurs').select('id').eq('id', userId).maybeSingle();
+        const { data: dejaBoutique, error: e2 } = await window.sb.from('boutiques').select('id').eq('vendeur_id', userId).limit(1);
+        if (e1 || e2) throw new Error("Connexion faible, réessaie.");
+        if (dejaVendeur && dejaBoutique.length) {
+          alert("Ton inscription est déjà enregistrée. Connecte-toi.");
+          window.location.href = "connexion.html";
+          return;
+        }
         await new Promise(r => setTimeout(r, 500));
 
         btn.textContent = "Upload selfie...";
         const selfie = document.getElementById('file-selfie').files[0];
-    const selfieUrl = selfie && champs.selfie !== 'cache' ? await window.uploaderImage(selfie, `${userId}/selfie.jpg`, 'selfies') : null;
+    const selfieUrl = selfie && champs.selfie !== 'cache' ? await window.uploaderImage(selfie, `${userId}/selfie-${Date.now()}.jpg`, 'selfies') : null;
 
         btn.textContent = "Upload CIP...";
         const cniFile = document.getElementById('file-cni').files[0];
         let cniUrl = null;
         if (!cniFile || champs.cip === 'cache') {}
         else if (cniFile.type.startsWith('image/')) {
-          cniUrl = await window.uploaderImage(cniFile, `${userId}/cni.jpg`, 'cip');
+          cniUrl = await window.uploaderImage(cniFile, `${userId}/cni-${Date.now()}.jpg`, 'cip');
         } else {
           const chemin = `${userId}/cni-${Date.now()}.${cniFile.name.split('.').pop()}`;
           const { error: upErr } = await window.sb.storage.from('cip').upload(chemin, cniFile);
@@ -195,7 +209,7 @@ function validerNumeroBenin(v) {
 
         btn.textContent = "Upload devanture...";
         const devanture = document.getElementById('file-boutique').files[0];
-    const devantureUrl = devanture && champs.devanture !== 'cache' ? await window.uploaderImage(devanture, `${userId}/devanture.jpg`, 'photos') : null;
+    const devantureUrl = devanture && champs.devanture !== 'cache' ? await window.uploaderImage(devanture, `${userId}/devanture-${Date.now()}.jpg`, 'photos') : null;
 
         let impotsUrl = null;
         const impots = document.getElementById('file-impots').files[0];
@@ -206,7 +220,7 @@ function validerNumeroBenin(v) {
           impotsUrl = window.sb.storage.from('cip').getPublicUrl(chemin).data.publicUrl;
         }
         btn.textContent = "Création du vendeur...";
-        const { error: vErr } = await window.sb.from('vendeurs').insert({
+        const { error: vErr } = dejaVendeur ? {} : await window.sb.from('vendeurs').insert({
           id: userId,
           email: emailSaisi || null,
           email_auth: email,
@@ -234,7 +248,7 @@ function validerNumeroBenin(v) {
           longitude: parseFloat(val('longitude')),
           whatsapp: numero, valide: false
         };
-      let { error: bErr } = await window.sb.from('boutiques').insert(fiche_boutique);
+      let { error: bErr } = dejaBoutique.length ? {} : await window.sb.from('boutiques').insert(fiche_boutique);
       // Nom déjà pris : on ajoute un suffixe au lien de la boutique
       if (bErr && bErr.code === '23505') {
         fiche_boutique.slug = slug + '-' + Math.random().toString(36).slice(2, 6);
