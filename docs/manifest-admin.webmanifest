@@ -1,0 +1,14 @@
+{
+  "name": "Linksh@p Admin",
+  "short_name": "Linksh@p Admin",
+  "description": "Ta boutique en ligne, sans complication.",
+  "start_url": "./admin.html", "id": "./admin",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#15803d",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

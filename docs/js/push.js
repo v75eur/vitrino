@@ -6,7 +6,7 @@ const sw = 'serviceWorker' in navigator ? await navigator.serviceWorker.register
 let invite = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; });
 
-if (page === 'tableau') {
+if (page === 'tableau' || page === 'admin') {
   const z = document.createElement('div'); z.style.margin = '12px'; document.body.prepend(z);
   el('button', z, '📲 Installer mon application').onclick = () => invite ? invite.prompt() : alert('Ouvre le menu du navigateur puis « Ajouter à l\'écran d\'accueil ».');
   el('button', z, '🔔 Activer les notifications').onclick = async () => {
