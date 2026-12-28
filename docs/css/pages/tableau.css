@@ -1,10 +1,32 @@
 .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-  .stat-box { background: var(--fond-alt); padding: 16px; border-radius: 12px; text-align: center; }
-  .stat-box b { font-size: 28px; color: var(--primaire); display: block; }
-  .stat-box span { font-size: 12px; color: var(--texte-clair); }
-  .produit-mini { background: var(--fond-alt); border-radius: 12px; padding: 12px; text-align: center; }
-  .produit-mini img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
-  .produit-mini h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-  .produit-mini .prix { font-size: 15px; font-weight: 800; color: var(--primaire); }
-  .produit-mini .actions { display: flex; gap: 6px; margin-top: 8px; justify-content: center; }
-  .produit-mini button { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--bordure); background: white; cursor: pointer; }
+.stat-box {
+  background: var(--fond-alt); padding: 18px 16px; border-radius: var(--radius-sm);
+  text-align: center; border: 1px solid var(--bordure);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stat-box:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+.stat-box b { font-size: 30px; font-weight: 800; color: var(--primaire); display: block; letter-spacing: -0.02em; }
+.stat-box span { font-size: 12px; color: var(--texte-clair); font-weight: 600; }
+
+.produit-mini {
+  background: var(--fond-alt); border-radius: var(--radius-sm); padding: 12px;
+  text-align: center; border: 1px solid var(--bordure);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.produit-mini:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); border-color: #d6d3d1; }
+.produit-mini img {
+  width: 100%; aspect-ratio: 1; object-fit: cover;
+  border-radius: 8px; margin-bottom: 8px;
+  transition: transform 0.3s ease;
+}
+.produit-mini:hover img { transform: scale(1.04); }
+.produit-mini h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.01em; }
+.produit-mini .prix { font-size: 15px; font-weight: 800; color: var(--primaire); }
+.produit-mini .actions { display: flex; gap: 6px; margin-top: 8px; justify-content: center; flex-wrap: wrap; }
+.produit-mini button {
+  padding: 6px 10px; font-size: 12px; border-radius: 6px;
+  border: 1px solid var(--bordure); background: white;
+  cursor: pointer; font-family: inherit; font-weight: 600;
+  transition: all 0.2s ease;
+}
+.produit-mini button:hover { background: var(--primaire); color: white; border-color: var(--primaire); }
