@@ -18,6 +18,14 @@
     }
     window.deverrouiller = deverrouiller;
 
+    // Lock renforcé : si la session expire ou est révoquée, retour à l'écran de lock
+    window.sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        document.getElementById('admin-content').classList.remove('visible');
+        document.getElementById('lock-screen').style.display = '';
+      }
+    });
+
     async function chargerTout() {
       await chargerVendeurs();
       await chargerConfig();
@@ -109,7 +117,6 @@
           if (ev) { visites = ev.filter(e => e.type === 'visite').length; clics = ev.filter(e => e.type === 'clic').length; }
         }
 
-        // Récupérer la dernière position GPS du vendeur
         const { data: positions } = await window.sb.from('positions_vendeurs').select('*').eq('vendeur_id', v.id).order('cree_le', { ascending: false }).limit(1);
         const dernierePosition = positions && positions[0];
 
@@ -137,7 +144,7 @@
             <div class="photos-grille">
               ${v.selfie_url ? `<div class="photo-item" onclick="ouvrirPhoto('${v.selfie_url}')"><img src="${v.selfie_url}"><span>Selfie</span></div>` : '<div class="photo-item"><span>❌ Pas de selfie</span></div>'}
               ${v.cni_url ? (
-              /\.(pdf|docx?|txt)(\?|$)/i.test(v.cni_url) ? 
+              /\.(pdf|docx?|txt)(\?|$)/i.test(v.cni_url) ?
                 `<div class="photo-item"><a href="${v.cni_url}" target="_blank" style="display:block; padding:20px; background:#f8fafc; border:2px dashed #cbd5e1; border-radius:10px; text-decoration:none; color:#0369a1; font-weight:700; font-size:13px;">📄 Ouvrir le document<br><span style="font-size:11px; font-weight:400;">(PDF/DOCX)</span></a><span>CIP</span></div>` :
                 `<div class="photo-item" onclick="ouvrirPhoto('${v.cni_url}')"><img src="${v.cni_url}"><span>CIP</span></div>`
             ) : '<div class="photo-item"><span>❌ Pas de CIP</span></div>'}
@@ -158,6 +165,17 @@
               <div class="info-item"><b>👁️ Visites</b>${visites}</div>
               <div class="info-item"><b>👆 Contacts</b>${clics}</div>
             </div>
+            ${(boutique.facebook || boutique.tiktok || boutique.instagram || boutique.telegram) ? `
+            <div style="margin-top:10px; padding:10px; background:#f8fafc; border-radius:10px; border:1px solid var(--bordure);">
+              <b style="font-size:11px; text-transform:uppercase; color:var(--texte-clair); letter-spacing:0.04em;">📱 Réseaux sociaux</b>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+                ${boutique.facebook ? `<a href="${boutique.facebook}" target="_blank" rel="noopener" style="padding:5px 10px; background:#1877F2; color:white; border-radius:999px; font-size:12px; font-weight:700; text-decoration:none;">📘 Facebook</a>` : ''}
+                ${boutique.tiktok ? `<a href="${boutique.tiktok.startsWith('http') ? boutique.tiktok : 'https://tiktok.com/@' + boutique.tiktok.replace(/^@/, '')}" target="_blank" rel="noopener" style="padding:5px 10px; background:#000; color:white; border-radius:999px; font-size:12px; font-weight:700; text-decoration:none;">🎵 TikTok</a>` : ''}
+                ${boutique.instagram ? `<a href="${boutique.instagram.startsWith('http') ? boutique.instagram : 'https://instagram.com/' + boutique.instagram.replace(/^@/, '')}" target="_blank" rel="noopener" style="padding:5px 10px; background:#E4405F; color:white; border-radius:999px; font-size:12px; font-weight:700; text-decoration:none;">📸 Instagram</a>` : ''}
+                ${boutique.telegram ? `<a href="${boutique.telegram.startsWith('http') ? boutique.telegram : 'https://t.me/' + boutique.telegram.replace(/^@/, '')}" target="_blank" rel="noopener" style="padding:5px 10px; background:#0088cc; color:white; border-radius:999px; font-size:12px; font-weight:700; text-decoration:none;">✈️ Telegram</a>` : ''}
+              </div>
+            </div>
+            ` : ''}
             ${boutique.latitude ? `
             ${dernierePosition ? `
               <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; margin-top:8px; font-size:12px; color:#166534;">
@@ -553,7 +571,7 @@
       } catch (err) { alert('Erreur : ' + err.message); }
       btn.disabled = false;
     });
-  
+
     // ============ EXPORT CSV ============
     function exporterCSV() {
       if (!tousVendeurs || tousVendeurs.length === 0) return alert('Aucun vendeur à exporter.');
@@ -608,13 +626,10 @@
 
     // ============ EXPORT PDF PAR VENDEUR ============
     async function exporterPDFVendeur(id) {
-      // Afficher l'overlay de chargement
       const overlay = document.getElementById('pdf-overlay');
       if (overlay) {
         overlay.style.display = 'flex';
       }
-
-      // Forcer le navigateur à peindre l'overlay avant de continuer
       await new Promise(r => setTimeout(r, 100));
 
       try {
@@ -635,23 +650,19 @@
         const marge = 15;
         let y = marge;
 
-        // En-tête avec le NOM DU VENDEUR en titre
         doc.setFillColor(15, 23, 42);
         doc.rect(0, 0, largeurPage, 28, 'F');
         doc.setTextColor(255, 255, 255);
 
-        // Petit label "DOSSIER VENDEUR" en haut à gauche
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
         doc.text('DOSSIER VENDEUR · CONFIDENTIEL · LINKSH@P', marge, 7);
 
-        // Nom du vendeur en GRAND titre au centre
         doc.setFontSize(20);
         doc.setFont('helvetica', 'bold');
         const nomVendeur = (v.nom || 'Vendeur').toUpperCase();
         doc.text(nomVendeur, largeurPage / 2, 18, { align: 'center' });
 
-        // Sous-titre : date + référence
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
         doc.text('Inscrit le ' + new Date(v.cree_le).toLocaleString('fr-FR') + ' · Généré le ' + new Date().toLocaleString('fr-FR') + ' · Réf : ' + v.id.slice(0, 8).toUpperCase(), largeurPage / 2, 24, { align: 'center' });
@@ -659,7 +670,6 @@
         doc.setTextColor(0, 0, 0);
         y = 36;
 
-        // Image statique de la carte (pas de capture dynamique, plus fiable)
         let carteCapture = null;
         if (boutique && boutique.latitude && boutique.longitude) {
           try {
@@ -673,7 +683,6 @@
           }
         }
 
-        // // Identité
         doc.setFillColor(240, 253, 244);
         doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
         doc.setFontSize(11);
@@ -706,7 +715,6 @@
         doc.text('Quota produits : ' + (v.limite_produits || 'Non defini'), xInfos, y + 31);
         y += 52;
 
-        // Localisation avec IMAGE DE LA CARTE + coordonnées
         if (boutique && boutique.latitude && boutique.longitude) {
           if (y > 180) { doc.addPage(); y = marge; }
 
@@ -719,10 +727,9 @@
           doc.setTextColor(0, 0, 0);
           y += 8;
 
-          // Image de la carte si capturée
           if (carteCapture) {
             try {
-              const ratio = 600 / 400; // ratio de la carte capturée
+              const ratio = 600 / 400;
               const w = largeurPage - marge * 2;
               const h = w / ratio;
               doc.addImage(carteCapture, 'JPEG', marge, y, w, h);
@@ -741,7 +748,6 @@
             y += 6;
           }
 
-          // Coordonnées GPS
           doc.setFontSize(10);
           doc.setFont('helvetica', 'normal');
           doc.text('Latitude : ' + boutique.latitude.toFixed(6), marge, y); y += 6;
@@ -752,7 +758,6 @@
           y += 10;
         }
 
-        // Boutique
         if (boutique) {
           doc.setFillColor(240, 253, 244);
           doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
@@ -774,7 +779,6 @@
           doc.text('Validee : ' + (boutique.valide ? 'Oui' : 'Non'), marge, y); y += 10;
         }
 
-        // Photos (CIP + devanture)
         const autresPhotos = [
           { url: v.cni_url, label: 'CIP' },
           { url: boutique?.photo_url, label: 'Devanture' }
@@ -807,7 +811,6 @@
 
         if (y > 240) { doc.addPage(); y = marge; }
 
-        // Statistiques
         doc.setFillColor(240, 253, 244);
         doc.rect(marge, y, largeurPage - marge * 2, 4, 'F');
         doc.setFontSize(11);
@@ -821,7 +824,6 @@
         doc.text('Visites : ' + visites, marge, y); y += 5;
         doc.text('Contacts WhatsApp : ' + contacts, marge, y); y += 10;
 
-        // Produits
         if (produits && produits.length > 0) {
           if (y > 240) { doc.addPage(); y = marge; }
           doc.setFillColor(240, 253, 244);
@@ -841,7 +843,6 @@
           }
         }
 
-        // Pied de page
         doc.setFontSize(8);
         doc.setTextColor(100, 100, 100);
         doc.text('Document genere par Linksh@p - Usage interne uniquement', largeurPage / 2, 290, { align: 'center' });
@@ -851,7 +852,6 @@
         alert('Erreur PDF : ' + err.message);
         console.error('Erreur complete PDF:', err);
       } finally {
-        // Cacher l'overlay
         setTimeout(() => {
           if (overlay) {
             overlay.style.display = 'none';
@@ -861,7 +861,6 @@
     }
     window.exporterPDFVendeur = exporterPDFVendeur;
 
-    // Helper : convertir une URL d'image en base64
     async function chargerImageBase64(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
