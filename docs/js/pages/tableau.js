@@ -55,6 +55,10 @@ let userId = null, boutique = null, produits = [], edite = null;
       document.getElementById('fb-categorie').value = b.categorie || 'autre';
       document.getElementById('fb-description').value = b.description || '';
       document.getElementById('fb-whatsapp').value = b.whatsapp || '';
+      document.getElementById('fb-facebook').value = b.facebook || '';
+      document.getElementById('fb-tiktok').value = b.tiktok || '';
+      document.getElementById('fb-instagram').value = b.instagram || '';
+      document.getElementById('fb-telegram').value = b.telegram || '';
 
       await chargerProduits();
       await chargerStats();
@@ -94,7 +98,6 @@ let userId = null, boutique = null, produits = [], edite = null;
       `).join('') || '<p style="color:var(--texte-clair);">Aucun produit.</p>';
     }
 
-    // Crée une image du produit à mettre en statut WhatsApp
     window.partagerStatut = async function(id) {
       const p = produits.find(x => x.id === id);
       const lien = new URL('boutique.html?b=' + boutique.slug, location.href).href;
@@ -213,7 +216,11 @@ let userId = null, boutique = null, produits = [], edite = null;
         nom: document.getElementById('fb-nom').value.trim(),
         categorie: document.getElementById('fb-categorie').value,
         description: document.getElementById('fb-description').value.trim(),
-        whatsapp: num
+        whatsapp: num,
+        facebook: document.getElementById('fb-facebook').value.trim() || null,
+        tiktok: document.getElementById('fb-tiktok').value.trim() || null,
+        instagram: document.getElementById('fb-instagram').value.trim() || null,
+        telegram: document.getElementById('fb-telegram').value.trim() || null
       }).eq('id', boutique.id);
       if (error) alert("Erreur : " + error.message);
       else alert("Enregistré !");
