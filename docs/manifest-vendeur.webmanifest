@@ -1,0 +1,14 @@
+{
+  "name": "Linksh@p Vendeur",
+  "short_name": "Linksh@p Vendeur",
+  "description": "Ta boutique en ligne, sans complication.",
+  "start_url": "./tableau.html", "id": "./vendeur",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#15803d",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
