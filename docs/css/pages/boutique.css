@@ -1,14 +1,57 @@
-#carte-client { height: 260px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; }
-  .bloc-carte { max-width: 800px; margin: 24px auto; padding: 20px; background: white; border: 1px solid var(--bordure); border-radius: 16px; }
-  .outils-carte { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .btn-outil { flex: 1; min-width: 120px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--fond-alt); color: var(--texte); padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); cursor: pointer; }
-  .btn-outil.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
-  .actions-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 auto 20px; max-width: 800px; padding: 0 20px; }
-  .btn-extra { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); background: var(--fond-alt); color: var(--texte); cursor: pointer; text-decoration: none; }
-  .btn-extra.whatsapp { background: #25D366; color: white; border-color: #25D366; }
-  .btn-extra.appel { background: #0ea5e9; color: white; border-color: #0ea5e9; }
-  .barre-recherche { width: 100%; max-width: 800px; display: block; margin: 0 auto 16px; padding: 14px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; background: var(--fond-alt); }
-  .message-vide { text-align: center; color: var(--texte-clair); padding: 40px 20px; }
+#carte-client {
+  height: 260px; width: 100%; border-radius: var(--radius-sm);
+  border: 1px solid var(--bordure); margin-top: 8px; overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.bloc-carte {
+  max-width: 800px; margin: 24px auto; padding: 22px;
+  background: white; border: 1px solid var(--bordure); border-radius: var(--radius);
+  box-shadow: var(--ombre);
+}
+.outils-carte { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.btn-outil {
+  flex: 1; min-width: 120px; display: inline-flex; align-items: center;
+  justify-content: center; gap: 6px;
+  background: var(--fond-alt); color: var(--texte);
+  padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--bordure); cursor: pointer; font-family: inherit;
+  transition: all 0.2s ease;
+}
+.btn-outil:hover { background: white; border-color: #d6d3d1; transform: translateY(-1px); }
+.btn-outil.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
+.btn-outil.principal:hover { background: var(--primaire-hover); }
 
-#chargement::after { content: ''; display: block; height: 180px; max-width: 800px; margin: 20px auto; border-radius: 16px; background: linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9); background-size: 200% 100%; animation: brille 1.2s infinite linear; }
+.actions-extra {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin: 0 auto 20px; max-width: 800px; padding: 0 20px;
+}
+.btn-extra {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 13px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--bordure); background: var(--fond-alt);
+  color: var(--texte); cursor: pointer; text-decoration: none; font-family: inherit;
+  transition: all 0.2s ease;
+}
+.btn-extra:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.10); }
+.btn-extra.whatsapp { background: #25D366; color: white; border-color: #25D366; }
+.btn-extra.whatsapp:hover { background: #20b858; }
+.btn-extra.appel { background: #0ea5e9; color: white; border-color: #0ea5e9; }
+.btn-extra.appel:hover { background: #0284c7; }
+
+.barre-recherche {
+  width: 100%; max-width: 800px; display: block; margin: 0 auto 16px;
+  padding: 14px 16px; border: 1px solid var(--bordure); border-radius: var(--radius-sm);
+  font-size: 16px; background: var(--fond-alt); font-family: inherit;
+  transition: all 0.2s ease;
+}
+.barre-recherche:focus { outline: none; border-color: var(--primaire); background: white; box-shadow: 0 0 0 3px rgba(21,128,61,0.12); }
+
+.message-vide { text-align: center; color: var(--texte-clair); padding: 40px 20px; font-size: 15px; }
+
+/* Skeleton loader */
+#chargement::after {
+  content: ''; display: block; height: 180px; max-width: 800px; margin: 20px auto;
+  border-radius: var(--radius); background: linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);
+  background-size: 200% 100%; animation: brille 1.2s infinite linear;
+}
 @keyframes brille { to { background-position: -200% 0; } }
