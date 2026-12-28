@@ -1,14 +1,17 @@
 {
   "name": "Linksh@p Vendeur",
   "short_name": "Linksh@p Vendeur",
-  "description": "Ta boutique en ligne, sans complication.",
-  "start_url": "./tableau.html", "id": "./vendeur",
+  "description": "Espace vendeur Linksh@p",
+  "start_url": "./tableau.html",
+  "id": "./vendeur",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#15803d",
   "orientation": "portrait",
   "icons": [
-    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "img/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

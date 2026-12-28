@@ -10,6 +10,31 @@ let boutique = null, produits = [], carte = null, marqueur = null, marqueurClien
       if (b.bloque) { document.getElementById('chargement').textContent = "Cette boutique est temporairement suspendue."; return; }
       boutique = b;
 
+      // ---- Manifest PWA dynamique : icône + nom de la boutique ----
+      try {
+        const iconUrl = new URL(b.photo_url || 'img/logo-512.png', location.href).href;
+        const startUrl = new URL('boutique.html?b=' + encodeURIComponent(b.slug), location.href).href;
+        const manifest = {
+          name: b.nom,
+          short_name: (b.nom || 'Boutique').slice(0, 12),
+          description: b.description || ('Boutique ' + b.nom + ' sur Linksh@p'),
+          start_url: startUrl,
+          scope: new URL('./', location.href).href,
+          display: 'standalone',
+          background_color: '#ffffff',
+          theme_color: '#15803d',
+          orientation: 'portrait',
+          icons: [
+            { src: iconUrl, sizes: '512x512', type: 'image/jpeg', purpose: 'any' },
+            { src: new URL('img/logo-maskable-512.png', location.href).href, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+        const lien = document.querySelector('link[rel="manifest"]');
+        if (lien) {
+          lien.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+        }
+      } catch (e) { /* pas bloquant */ }
+
       document.title = b.nom + ' - Linksh@p';
       document.getElementById('nom-boutique').textContent = b.nom;
       document.getElementById('lieu-categorie').textContent = b.categorie || '';
