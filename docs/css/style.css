@@ -1,14 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 :root {
-  --fond: #fafaf9;
-  --fond-alt: #f5f5f4;
-  --texte: #0c0a09;
-  --texte-clair: #57534e;
+  --fond: #ffffff;
+  --fond-alt: #f8fafc;
+  --texte: #0f172a;
+  --texte-clair: #64748b;
   --primaire: #15803d;
   --primaire-hover: #166534;
   --primaire-clair: #22c55e;
-  --bordure: #e7e5e4;
+  --bordure: #e2e8f0;
   --ombre: 0 4px 24px rgba(0,0,0,.06);
   --ombre-forte: 0 12px 40px rgba(0,0,0,.10);
   --radius: 20px;
@@ -271,15 +271,3 @@ header { gap: 8px; flex-wrap: wrap; }
   header a[title="Admin"] { font-size: 18px !important; }
 }
 
-/* THEME JAUNE BLEU VERT */
-:root { --fond: #ffe566; --fond-alt: #fff3b0; --bordure: #f2c200; --texte-clair: #334155; }
-body { background: #ffe566 !important; }
-header, .admin-header { background: #1d4ed8 !important; }
-header .logo-texte, .admin-header, .admin-header h1 { color: #fff !important; }
-h1, h2 { color: #1e3a8a; }
-header h1, header h2 { color: #fff; }
-.produit-card, .form-card, .vendeur-card, .stat, .infos-vendeur, .section-admin, .bloc-carte, .bloc-qr { background: #fffbe6 !important; border: 2px solid #f2c200; }
-.champ input, .champ select, .champ textarea { background: #fff; border: 2px solid #1d4ed8; }
-.btn-principal { background: #15803d !important; color: #fff !important; }
-.btn-secondaire { background: #1d4ed8 !important; color: #fff !important; }
-.filter-btn.active { background: #1d4ed8 !important; color: #fff !important; }
