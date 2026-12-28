@@ -44,16 +44,21 @@ if (page !== 'admin') {
 
 const { data: admin } = await window.sb.rpc('is_admin');
 if (!admin) return;
-const boite = el('div', document.body, '', 'margin:16px;padding:14px;border:2px solid #15803d;border-radius:12px;background:#fff;color:#0f172a');
-el('h2', boite, '📢 Publicités');
-const champ = (tag, indice) => { const e = el(tag, boite, '', 'display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:9px'); if (indice) e.placeholder = indice; return e; };
+
+// Zone d'injection admin : #admin-reclames-zone si présente, sinon fallback document.body
+const zone = document.getElementById('admin-reclames-zone') || document.body;
+const boite = el('div', zone, '', 'margin:0;padding:0;');
+el('div', boite, '', 'padding:14px;border:2px solid #15803d;border-radius:12px;background:#fff;color:#0f172a;');
+const contenu = boite.firstElementChild;
+el('h2', contenu, '📢 Publicités (bandeau, bannière, sponsor, vedette)');
+const champ = (tag, indice) => { const e = el(tag, contenu, '', 'display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:9px'); if (indice) e.placeholder = indice; return e; };
 const type = champ('select');
 for (const k in TYPES) el('option', type, TYPES[k]).value = k;
 const texte = champ('input', 'Texte'), lien = champ('input', 'Lien https://… (facultatif)');
 const image = champ('input'); image.type = 'file'; image.accept = 'image/*';
 const jours = champ('input', 'Durée en jours'); jours.type = 'number'; jours.value = 7;
-const publier = el('button', boite, 'Publier', 'padding:10px 16px;background:#15803d;color:#fff;border:none;border-radius:8px');
-const liste = el('div', boite);
+const publier = el('button', contenu, 'Publier', 'padding:10px 16px;background:#15803d;color:#fff;border:none;border-radius:8px');
+const liste = el('div', contenu);
 const verifier = ({ error }) => { if (error) alert('Erreur : ' + error.message); charger(); };
 async function charger() {
   const { data, error } = await window.sb.from('reclames').select('*').order('cree_le', { ascending: false });
