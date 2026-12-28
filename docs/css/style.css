@@ -252,3 +252,16 @@ header { gap: 8px; flex-wrap: wrap; }
   header div { gap: 8px !important; }
   header a[title="Admin"] { font-size: 18px !important; }
 }
+
+/* THEME JAUNE BLEU VERT */
+:root { --fond: #ffe566; --fond-alt: #fff3b0; --bordure: #f2c200; --texte-clair: #334155; }
+body { background: #ffe566 !important; }
+header, .admin-header { background: #1d4ed8 !important; }
+header .logo-texte, .admin-header, .admin-header h1 { color: #fff !important; }
+h1, h2 { color: #1e3a8a; }
+header h1, header h2 { color: #fff; }
+.produit-card, .form-card, .vendeur-card, .stat, .infos-vendeur, .section-admin, .bloc-carte, .bloc-qr { background: #fffbe6 !important; border: 2px solid #f2c200; }
+.champ input, .champ select, .champ textarea { background: #fff; border: 2px solid #1d4ed8; }
+.btn-principal { background: #15803d !important; color: #fff !important; }
+.btn-secondaire { background: #1d4ed8 !important; color: #fff !important; }
+.filter-btn.active { background: #1d4ed8 !important; color: #fff !important; }
