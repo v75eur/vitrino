@@ -49,7 +49,7 @@ if (page === 'tableau') quand('produits-liste', () => boutique, () => {
 });
 if (page === 'index' || page === 'boutiques' || page === 'admin') {
   const { data } = await window.sb.from('contacts_site').select('*').eq('id', 1).maybeSingle();
-  if (page !== 'admin') return boutons(document.body, data);
+  if (page !== 'admin') { const w = el('a', document.body, '💬 Nous écrire sur WhatsApp', 'display:block;margin:12px;padding:12px;background:#25d366;color:#fff;text-align:center;border-radius:999px;font-weight:700;text-decoration:none'); w.href = 'https://wa.me/2290160315458'; return boutons(document.body, data); }
   const { data: admin } = await window.sb.rpc('is_admin');
   if (admin) formulaire(document.body, '📇 Contacts de Linksh@p (visibles sur le site)', data, v => window.sb.from('contacts_site').upsert({ id: 1, ...v }));
 }
