@@ -1,35 +1,99 @@
-#carte-client { height: 280px; width: 100%; border-radius: 12px; border: 1px solid var(--bordure); margin-top: 8px; background: #f1f5f9; }
-  #carte-client.plein-ecran { position: fixed; inset: 0; z-index: 9999; height: 100vh; width: 100vw; border-radius: 0; margin: 0; }
-  .leaflet-container { font-family: 'Inter', sans-serif; }
-  .bloc-carte { max-width: 800px; margin: 24px auto; padding: 20px; background: white; border: 1px solid var(--bordure); border-radius: 16px; }
-  .bloc-carte h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
-  .bloc-carte p { color: var(--texte-clair); font-size: 13px; margin-bottom: 10px; }
-  .outils-carte { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .btn-outil { flex: 1; min-width: 120px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--fond-alt); color: var(--texte); padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); cursor: pointer; }
-  .btn-outil:active { transform: scale(0.97); }
-  .btn-outil.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
-  .statut-position { font-size: 12px; color: var(--texte-clair); display: block; margin-top: 10px; text-align: center; }
-  .itineraire-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--primaire); text-align: center; display: none; }
-  .itineraire-actions { display: flex; gap: 8px; margin-top: 8px; }
-  .itineraire-actions a { flex: 1; text-align: center; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; }
-  .btn-gmaps { background: #4285F4; color: white; }
-  .btn-waze { background: #33CCFF; color: white; }
-  .fermer-plein-ecran { display: none; position: fixed; top: 16px; right: 16px; z-index: 10000; background: white; color: var(--texte); border: 1px solid var(--bordure); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
-  .plein-ecran-actif .fermer-plein-ecran { display: block; }
-  .zone-capture { background: white; padding: 12px; border-radius: 12px; }
+#carte-client {
+  height: 280px; width: 100%; border-radius: var(--radius-sm);
+  border: 1px solid var(--bordure); margin-top: 8px; background: #f1f5f9;
+  overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+#carte-client.plein-ecran {
+  position: fixed; inset: 0; z-index: 9999; height: 100vh; width: 100vw;
+  border-radius: 0; margin: 0;
+}
+.leaflet-container { font-family: 'Inter', sans-serif; }
 
-  .barre-recherche { width: 100%; padding: 14px 16px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; background: var(--fond-alt); margin-bottom: 16px; }
-  .barre-recherche:focus { outline: none; border-color: var(--primaire); background: white; }
+.bloc-carte {
+  max-width: 800px; margin: 24px auto; padding: 22px;
+  background: white; border: 1px solid var(--bordure); border-radius: var(--radius);
+  box-shadow: var(--ombre);
+}
+.bloc-carte h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.01em; }
+.bloc-carte p { color: var(--texte-clair); font-size: 13px; margin-bottom: 10px; }
 
-  .actions-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
-  .actions-extra .btn-extra:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .btn-extra { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid var(--bordure); background: var(--fond-alt); color: var(--texte); cursor: pointer; text-decoration: none; }
-  .btn-extra:active { transform: scale(0.97); }
-  .btn-extra.appel { background: #0ea5e9; color: white; border-color: #0ea5e9; }
-  .btn-extra.whatsapp { background: #25D366; color: white; border-color: #25D366; }
-  .btn-extra.facebook { background: #1877F2; color: white; border-color: #1877F2; }
-  
+.outils-carte { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.btn-outil {
+  flex: 1; min-width: 120px; display: inline-flex; align-items: center;
+  justify-content: center; gap: 6px;
+  background: var(--fond-alt); color: var(--texte);
+  padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--bordure); cursor: pointer; font-family: inherit;
+  transition: all 0.2s ease;
+}
+.btn-outil:hover { background: white; border-color: #d6d3d1; transform: translateY(-1px); }
+.btn-outil:active { transform: scale(0.97); }
+.btn-outil.principal { background: var(--primaire); color: white; border-color: var(--primaire); }
+.btn-outil.principal:hover { background: var(--primaire-hover); }
 
-  .bloc-qr { text-align: center; margin: 20px auto; padding: 16px; background: white; border: 1px solid var(--bordure); border-radius: 16px; max-width: 280px; }
-  .bloc-qr img { width: 160px; height: 160px; }
-  .bloc-qr p { font-size: 12px; color: var(--texte-clair); margin-top: 6px; }
+.statut-position {
+  font-size: 12px; color: var(--texte-clair); display: block;
+  margin-top: 10px; text-align: center; font-weight: 600;
+}
+.itineraire-info {
+  background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm);
+  padding: 12px; margin-top: 10px; font-size: 13px; font-weight: 700;
+  color: var(--primaire); text-align: center; display: none;
+}
+.itineraire-actions { display: flex; gap: 8px; margin-top: 8px; }
+.itineraire-actions a {
+  flex: 1; text-align: center; padding: 11px;
+  border-radius: 8px; font-size: 13px; font-weight: 700;
+  text-decoration: none; transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.itineraire-actions a:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.btn-gmaps { background: #4285F4; color: white; }
+.btn-waze { background: #33CCFF; color: white; }
+
+.fermer-plein-ecran {
+  display: none; position: fixed; top: 16px; right: 16px; z-index: 10000;
+  background: white; color: var(--texte); border: 1px solid var(--bordure);
+  padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px;
+  cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.15); font-family: inherit;
+  transition: transform 0.15s ease;
+}
+.fermer-plein-ecran:hover { transform: scale(1.05); }
+.plein-ecran-actif .fermer-plein-ecran { display: block; }
+
+.zone-capture { background: white; padding: 12px; border-radius: var(--radius-sm); }
+
+.barre-recherche {
+  width: 100%; padding: 14px 16px; border: 1px solid var(--bordure);
+  border-radius: var(--radius-sm); font-size: 16px; background: var(--fond-alt);
+  margin-bottom: 16px; font-family: inherit; transition: all 0.2s ease;
+}
+.barre-recherche:focus { outline: none; border-color: var(--primaire); background: white; box-shadow: 0 0 0 3px rgba(21,128,61,0.12); }
+
+.actions-extra {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px;
+}
+.actions-extra .btn-extra:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.btn-extra {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 13px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--bordure); background: var(--fond-alt);
+  color: var(--texte); cursor: pointer; text-decoration: none; font-family: inherit;
+  transition: all 0.2s ease;
+}
+.btn-extra:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.10); }
+.btn-extra:active { transform: scale(0.97); }
+.btn-extra.appel { background: #0ea5e9; color: white; border-color: #0ea5e9; }
+.btn-extra.appel:hover { background: #0284c7; }
+.btn-extra.whatsapp { background: #25D366; color: white; border-color: #25D366; }
+.btn-extra.whatsapp:hover { background: #20b858; }
+.btn-extra.facebook { background: #1877F2; color: white; border-color: #1877F2; }
+.btn-extra.facebook:hover { background: #0e63d6; }
+
+.bloc-qr {
+  text-align: center; margin: 20px auto; padding: 18px;
+  background: white; border: 1px solid var(--bordure);
+  border-radius: var(--radius); max-width: 280px;
+  box-shadow: var(--ombre);
+}
+.bloc-qr img { width: 160px; height: 160px; border-radius: var(--radius-sm); }
+.bloc-qr p { font-size: 12px; color: var(--texte-clair); margin-top: 6px; font-weight: 600; }
