@@ -25,7 +25,9 @@ if (page === 'tableau' || page === 'admin') {
 if (page === 'admin') {
   const { data: admin } = await window.sb.rpc('is_admin');
   if (!admin) return;
-  const z = document.createElement('div'); z.style.margin = '16px'; document.body.appendChild(z);
+  const zone = document.getElementById('admin-push-zone') || document.body;
+  const z = document.createElement('div'); z.style.margin = '0'; zone.appendChild(z);
+  z.style.cssText = 'padding:14px;border:2px solid #15803d;border-radius:12px;background:#fff;color:#0f172a;';
   el('h3', z, '🔔 Message à tous les vendeurs');
   const titre = el('input', z), message = el('textarea', z), b = el('button', z, 'Envoyer');
   titre.placeholder = 'Titre'; message.placeholder = 'Message';
